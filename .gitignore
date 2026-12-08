@@ -1,0 +1,24 @@
+# Secrets: only .env.example is ever committed.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local data
+*.db
+*.db-*
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

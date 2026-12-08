@@ -1,0 +1,37 @@
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from app import __version__
+from app.config import Settings
+from app.main import create_app
+
+
+def make_client(frontend_dist: Path) -> TestClient:
+    return TestClient(create_app(Settings(frontend_dist=frontend_dist, _env_file=None)))
+
+
+def test_health_reports_ok(tmp_path: Path) -> None:
+    response = make_client(tmp_path / "missing").get("/api/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "version": __version__}
+
+
+def test_built_frontend_is_served_at_root(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html><title>Casefile</title>")
+
+    client = make_client(tmp_path)
+
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "Casefile" in page.text
+    # The static mount must not shadow the API.
+    assert client.get("/api/health").status_code == 200
+
+
+def test_api_works_without_a_built_frontend(tmp_path: Path) -> None:
+    client = make_client(tmp_path / "missing")
+
+    assert client.get("/").status_code == 404
+    assert client.get("/api/health").status_code == 200

@@ -1,0 +1,54 @@
+# Casefile
+
+Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
+acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
+change. Current state: milestone M0 (scaffold) done; M1 onwards not started.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make dev` | Backend on :8000 and Vite on :5173, both with reload. Open http://localhost:5173 |
+| `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
+| `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
+| `make fmt` | Auto-fix and format Python |
+| `make eval` | Offline scorecard. Not implemented until M7 (exits 1 until then) |
+
+Single test: `cd backend && uv run pytest tests/test_health.py::test_health_reports_ok`,
+or `cd frontend && npx vitest run src/App.test.tsx`.
+
+Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm install <pkg>`.
+
+## Layout
+
+- `backend/app/` — FastAPI app. Packages: `domain`, `bus`, `market`, `simulator`, `detection`,
+  `agent`, `cases`, `scoring`, `api`. Settings in `app/config.py`, read from env vars.
+- `backend/tests/` — pytest.
+- `frontend/` — React, Vite, TypeScript (strict). Tests sit next to the code as `*.test.tsx`.
+- The backend serves `frontend/dist` as static files when it exists. In dev, Vite proxies
+  `/api` and `/metrics` to the backend, so the browser is always same-origin.
+
+## Rules that must not be broken
+
+1. All customer data is synthetic. Never use, scrape or imitate real customer data. Generated
+   names must be obviously fictional.
+2. No Deriv branding: no logos, brand colours or wording implying endorsement. The footer text is
+   fixed in `frontend/src/constants.ts` and pinned by a test.
+3. The agent only recommends. A simulated action happens only after a human clicks approve.
+4. Every case file finding cites real event IDs. Enforce this in validator code, not by trusting
+   the model.
+5. Label honestly: a recorded investigation is shown as "recorded run", simulated prices as
+   "simulated prices".
+6. No secrets in the repo or the frontend. Keys come from env vars. Commit `.env.example` only.
+7. Do not deploy, push to a remote or spend money without asking the owner first.
+
+Ground-truth isolation: `detection` and `agent` must never import the simulator's ground-truth
+module or read its table. A test enforces this from M3.
+
+## Conventions
+
+- Test-driven: write the failing test first, especially for rules, the validator and scenarios.
+- Tests never call a paid API or the network. Use the fake LLM client.
+- Small commits straight to `main`, each leaving `make test` green.
+- Thresholds and time windows live in config, not in rule code.
+- After each milestone, report what was built, how it was verified and what is missing.
