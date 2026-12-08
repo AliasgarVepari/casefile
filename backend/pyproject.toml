@@ -4,8 +4,10 @@ version = "0.1.0"
 description = "Casefile: a demo AI fraud and risk investigator. All data is synthetic."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "aiosqlite>=0.22.1",
     "fastapi>=0.165.2",
     "pydantic-settings>=2.16.4",
+    "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.56.0",
 ]
 
