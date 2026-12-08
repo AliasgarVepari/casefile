@@ -24,7 +24,9 @@ COPY backend/app ./app
 # app.config resolves the frontend at <repo root>/frontend/dist, which is /app/frontend/dist here.
 COPY --from=frontend /build/dist /app/frontend/dist
 
-RUN useradd --create-home --uid 10001 casefile
+# The world's SQLite file lives in /data. It is rebuilt on every start, so no volume is needed.
+RUN useradd --create-home --uid 10001 casefile && mkdir /data && chown casefile /data
+ENV DATABASE_PATH=/data/casefile.db
 USER casefile
 
 EXPOSE 8000

@@ -22,6 +22,17 @@ class Settings(BaseSettings):
     # Built frontend, served as static files when the directory exists.
     frontend_dist: Path = REPO_ROOT / "frontend" / "dist"
 
+    # The world's SQLite file. It is wiped and rebuilt every time the app starts.
+    database_path: Path = REPO_ROOT / "data" / "casefile.db"
+
+    # Simulator. A fixed seed gives the same population and the same sequence of behaviour.
+    simulator_enabled: bool = True
+    seed: int | None = None
+    population_size: int = 200
+    traffic_min_eps: float = 2.0
+    traffic_max_eps: float = 5.0
+    tick_interval_s: float = 1.0
+
 
 @lru_cache
 def get_settings() -> Settings:

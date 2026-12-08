@@ -31,3 +31,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests poll for conditions in other tasks; a sleep loop under a timeout is fine there.
+"tests/*" = ["ASYNC110"]

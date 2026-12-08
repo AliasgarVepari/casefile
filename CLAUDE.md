@@ -2,7 +2,7 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: milestone M0 (scaffold) done; M1 onwards not started.
+change. Current state: M0 (scaffold) and M1 (event backbone) done; M2 onwards not started.
 
 ## Commands
 
@@ -21,8 +21,15 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 
 ## Layout
 
-- `backend/app/` — FastAPI app. Packages: `domain`, `bus`, `market`, `simulator`, `detection`,
-  `agent`, `cases`, `scoring`, `api`. Settings in `app/config.py`, read from env vars.
+- `backend/app/` — FastAPI app. Settings in `app/config.py`, read from env vars.
+  - `domain` — event envelope and payload models, accounts, ticks, sortable IDs, `Clock`.
+  - `bus` — `EventBus` protocol, in-memory implementation, topic definitions.
+  - `store` — SQLite through SQLAlchemy (async): event log, account profiles, the bus writer.
+    Not in the brief's layout; added so persistence has one home.
+  - `market` — price book and the random-walk fallback feed. The live Deriv client is M2.
+  - `simulator` — population, world state, background traffic. Scenarios are M3.
+  - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
+  - `detection`, `agent`, `cases`, `scoring` — empty until their milestones.
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict). Tests sit next to the code as `*.test.tsx`.
 - The backend serves `frontend/dist` as static files when it exists. In dev, Vite proxies
@@ -58,4 +65,14 @@ module or read its table. A test enforces this from M3.
 - Tests never call a paid API or the network. Use the fake LLM client.
 - Small commits straight to `main`, each leaving `make test` green.
 - Thresholds and time windows live in config, not in rule code.
+- Anything that needs the time or randomness takes a `Clock` and a `random.Random`. Never call
+  `datetime.now()` or the `random` module directly in simulator, detection or agent code, and
+  never pick randomly from a `set` (its order changes between runs). The fixed-seed evaluation
+  depends on this.
+- Bus consumers subscribe before producers start. Consumers that must see everything (stores,
+  detection) are lossless subscribers; browsers are lossy ones.
+- Events are immutable and append-only. Later state changes (a held withdrawal) are stored
+  separately, never by editing an event.
+- Money is USD as floats rounded to cents. Enough for synthetic data; say so in the write-up.
+- The SQLite file is wiped on every start: each run is a new world.
 - After each milestone, report what was built, how it was verified and what is missing.

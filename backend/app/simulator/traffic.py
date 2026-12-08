@@ -41,6 +41,10 @@ class TrafficConfig:
     signup_bonus: float = 10.0
     bonus_chance: float = 0.7
     deposit_failure_rate: float = 0.06
+    # Share of accounts logged in at once. While fewer are online, a step has `login_chance`
+    # of being someone new logging in rather than someone online doing something.
+    online_fraction: float = 0.15
+    login_chance: float = 0.5
     # Relative frequency of each action for a logged-in account.
     trade_weight: float = 62
     deposit_weight: float = 15
@@ -116,11 +120,18 @@ class BackgroundTraffic:
             _, _, kind, details = heapq.heappop(self._scheduled)
             return self._settle(now, *details) if kind == "settle" else self._bonus(now, details)
 
-        state = self._pick_account()
-        if state.session is None or state.session.expires_at <= now:
-            return self._login(state, now)
-
         config = self.config
+        online, offline = self._who_is_online(now)
+        target = max(1, round(config.online_fraction * len(self.world.states)))
+        wants_login = len(online) < target and self._rng.random() < config.login_chance
+        if offline and (not online or wants_login):
+            # Busier profiles come online more often.
+            weights = [_ACTIVITY[s.account.profile] for s in offline]
+            return self._login(self._rng.choices(offline, weights)[0], now)
+        if not online:
+            return None
+        state = self._rng.choice(online)
+
         weights = (
             config.trade_weight,
             config.deposit_weight,
@@ -139,9 +150,13 @@ class BackgroundTraffic:
             return self._credentials(state, now)
         return self._signup(now)
 
-    def _pick_account(self) -> AccountState:
-        states = list(self.world.states.values())
-        return self._rng.choices(states, [_ACTIVITY[s.account.profile] for s in states])[0]
+    def _who_is_online(self, now: datetime) -> tuple[list[AccountState], list[AccountState]]:
+        online: list[AccountState] = []
+        offline: list[AccountState] = []
+        for state in self.world.states.values():
+            logged_in = state.session is not None and state.session.expires_at > now
+            (online if logged_in else offline).append(state)
+        return online, offline
 
     def _schedule(self, due: datetime, kind: str, details: Any) -> None:
         self._sequence += 1

@@ -4,9 +4,11 @@ A demo AI fraud and risk investigator for an online trading platform. A simulato
 synthetic customer activity, deterministic rules flag suspicious accounts, and an LLM agent
 investigates each flag and writes a case file with cited evidence for a human to approve or reject.
 
-**Status: scaffold only.** The app starts and answers a health check. The simulator, detection
-rules, agent and investigation UI are not built yet. The full write-up comes with milestone M9;
-the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+**Status: work in progress.** Built so far: the event backbone. A simulator generates about 200
+synthetic accounts and 2 to 5 events per second of ordinary activity (logins, deposits, trades,
+withdrawals), priced from a simulated price feed and stored in SQLite. Not built yet: live market
+data, fraud scenarios, detection rules, the agent and the investigation UI. The full write-up
+comes with milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 ## Run it
 

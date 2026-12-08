@@ -271,3 +271,36 @@ async def test_running_traffic_publishes_events_and_new_accounts(clock: FakeCloc
 
     assert len({e.event_id for e in seen}) == 50
     assert new_account.account_id not in sim.initial_ids
+
+
+def test_logins_are_a_small_share_of_traffic_at_full_population(clock: FakeClock) -> None:
+    sim = Sim(clock, size=200)
+    sim.run(120)  # let the first sessions start
+
+    events = sim.run(600)
+
+    share = len(of_type(events, EventType.LOGIN)) / len(events)
+    assert 0.03 < share < 0.25, share
+
+
+def test_people_only_log_in_while_fewer_than_the_target_number_are_online(
+    clock: FakeClock,
+) -> None:
+    sim = Sim(clock, size=200)
+
+    def target() -> int:  # grows with the population as people sign up
+        return round(sim.traffic.config.online_fraction * len(sim.world.states))
+
+    def online() -> int:
+        now = clock()
+        return sum(1 for s in sim.world.states.values() if s.session and s.session.expires_at > now)
+
+    peak = 0
+    for _ in range(3000):
+        clock.advance(0.3)
+        event = sim.traffic.step(clock())
+        if event is not None and event.type is EventType.LOGIN:
+            assert online() <= target()
+        peak = max(peak, online())
+
+    assert peak >= target() * 0.8

@@ -15,7 +15,8 @@ def test_health_reports_ok(tmp_path: Path) -> None:
     response = make_client(tmp_path / "missing").get("/api/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "version": __version__}
+    # No world: this client never starts the app, so the simulator is not running.
+    assert response.json() == {"status": "ok", "version": __version__, "world": None}
 
 
 def test_built_frontend_is_served_at_root(tmp_path: Path) -> None:

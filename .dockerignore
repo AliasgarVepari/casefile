@@ -8,6 +8,7 @@
 **/.ruff_cache
 **/node_modules
 frontend/dist
+data
 *.db
 *.db-*
 .DS_Store

@@ -15,6 +15,7 @@ node_modules/
 frontend/dist/
 
 # Local data
+data/
 *.db
 *.db-*
 
