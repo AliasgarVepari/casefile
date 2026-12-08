@@ -12,10 +12,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
-    llm_provider: str = "anthropic"
-    llm_model: str = "claude-opus-5-5"
+    # Owner's choice: Google Gemini on the free tier (overrides the brief's Anthropic default).
+    llm_provider: str = "gemini"
+    llm_model: str = "gemini-4-hydrogen"
     # Absent key means replay mode: recorded investigations, labelled as such in the UI.
-    anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
     daily_investigation_budget: int = 150
 
     # Built frontend, served as static files when the directory exists.

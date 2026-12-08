@@ -45,6 +45,13 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 Ground-truth isolation: `detection` and `agent` must never import the simulator's ground-truth
 module or read its table. A test enforces this from M3.
 
+## Decisions made by the owner
+
+- LLM: Google Gemini on the free tier, model `gemini-4-hydrogen` (chosen 8 Dec 2026; this
+  overrides the brief's Anthropic default). No paid LLM usage. Free-tier daily request limits
+  are per project and only visible in AI Studio, so `DAILY_INVESTIGATION_BUDGET` must fit them
+  and a 429 from the provider must fall back to replay mode, labelled as a recorded run.
+
 ## Conventions
 
 - Test-driven: write the failing test first, especially for rules, the validator and scenarios.
