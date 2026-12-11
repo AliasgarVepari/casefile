@@ -2,7 +2,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import JSON, Column, DateTime, Index, MetaData, String, Table, event
+from sqlalchemy import (
+    JSON,
+    Column,
+    DateTime,
+    Float,
+    Index,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    event,
+)
 from sqlalchemy.engine import Dialect
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from sqlalchemy.types import TypeDecorator
@@ -51,6 +62,20 @@ accounts_table = Table(
     Column("devices", JSON, nullable=False),
     Column("instruments", JSON, nullable=False),
     Column("profile", String, nullable=False),
+)
+
+# One price per symbol per second: enough to say what the market did in a window.
+ticks_table = Table(
+    "ticks",
+    metadata,
+    Column("symbol", String, primary_key=True),
+    Column("epoch", Integer, primary_key=True),
+    Column("quote", Float, nullable=False),
+    Column("bid", Float, nullable=False),
+    Column("ask", Float, nullable=False),
+    Column("pip_size", Integer, nullable=False),
+    Column("source", String, nullable=False),
+    Index("ix_ticks_epoch", "epoch"),
 )
 
 

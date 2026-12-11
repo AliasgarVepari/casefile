@@ -1,9 +1,10 @@
 import logging
 
 from app.bus.base import EventBus
-from app.bus.topics import ACCOUNTS, EVENTS
+from app.bus.topics import ACCOUNTS, EVENTS, TICKS
 from app.store.accounts import AccountStore
 from app.store.events import EventStore
+from app.store.ticks import TickStore
 
 logger = logging.getLogger(__name__)
 
@@ -39,3 +40,34 @@ class StoreWriter:
                 await self._accounts.upsert_many([account])
             except Exception:
                 logger.exception("could not store account %s", account.account_id)
+
+
+class TickWriter:
+    """Persists every tick, and throws away the ones older than the retention window.
+
+    Old ticks are measured against the newest tick's own time, not the wall clock, so the
+    writer behaves the same in tests and replays.
+    """
+
+    def __init__(
+        self, bus: EventBus, ticks: TickStore, *, retention_s: int, prune_every: int = 500
+    ) -> None:
+        self.ticks_stored = 0
+        self._ticks = ticks
+        self._retention_s = retention_s
+        self._prune_every = prune_every
+        self._feed = bus.subscribe(TICKS, name="tick-store")
+
+    async def run(self) -> None:
+        async for tick in self._feed:
+            try:
+                await self._ticks.append([tick])
+            except Exception:
+                logger.exception("could not store tick for %s", tick.symbol)
+                continue
+            self.ticks_stored += 1
+            if self.ticks_stored % self._prune_every == 0:
+                try:
+                    await self._ticks.prune(tick.epoch - self._retention_s)
+                except Exception:
+                    logger.exception("could not prune old ticks")

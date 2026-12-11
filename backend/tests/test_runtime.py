@@ -1,6 +1,5 @@
 import asyncio
 import time
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +15,7 @@ from app.main import create_app
 from app.runtime import Runtime
 from app.store import Database, EventStore
 from app.store.writer import StoreWriter
-from tests.helpers import FakeClock
+from tests.helpers import FakeClock, until
 
 
 def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
@@ -30,12 +29,6 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "tick_interval_s": 0.01,
     }
     return Settings(_env_file=None, **{**values, **overrides})
-
-
-async def until(condition: Callable[[], bool]) -> None:
-    async with asyncio.timeout(5):
-        while not condition():
-            await asyncio.sleep(0.01)
 
 
 @pytest.mark.anyio
