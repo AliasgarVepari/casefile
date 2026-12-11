@@ -12,10 +12,11 @@ from app.bus import InMemoryBus
 from app.config import Settings
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
-from app.market import DEFAULT_SYMBOLS, PriceBook, RandomWalkFeed
+from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
+from app.market.deriv import Connect, open_websocket
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
-from app.store import AccountStore, Database, EventStore
-from app.store.writer import StoreWriter
+from app.store import AccountStore, Database, EventStore, TickStore
+from app.store.writer import StoreWriter, TickWriter
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,11 @@ logger = logging.getLogger(__name__)
 class WorldStatus(BaseModel):
     accounts: int
     events_stored: int
-    price_source: PriceSource
+    ticks_stored: int
+    # "live", "simulated", or null while no price has arrived yet.
+    price_source: PriceSource | None
+    # The symbols being priced by that source right now.
+    symbols: list[str]
 
 
 def _report_crash(task: asyncio.Task[None]) -> None:
@@ -32,8 +37,9 @@ def _report_crash(task: asyncio.Task[None]) -> None:
 
 
 class Runtime:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, *, connect: Connect = open_websocket) -> None:
         self.settings = settings
+        self._connect = connect
         self._producers: list[asyncio.Task[None]] = []
         self._consumers: list[asyncio.Task[None]] = []
 
@@ -46,10 +52,12 @@ class Runtime:
         await self.db.create_schema(fresh=True)
         self.events = EventStore(self.db)
         self.accounts = AccountStore(self.db)
+        self.ticks = TickStore(self.db)
 
         self.bus = InMemoryBus()
         # Consumers subscribe before any producer starts, so nothing is published unheard.
         self.writer = StoreWriter(self.bus, self.events, self.accounts)
+        self.tick_writer = TickWriter(self.bus, self.ticks, retention_s=settings.tick_retention_s)
 
         factory = AccountFactory(rng)
         population = factory.generate(settings.population_size)
@@ -57,14 +65,22 @@ class Runtime:
         self.world = World(population, factory, rng)
 
         self.prices = PriceBook()
-        self.feed = RandomWalkFeed(
-            DEFAULT_SYMBOLS,
+        self.feed = MarketFeed(
             self.prices,
             self.bus,
-            rng=random.Random(settings.seed),
+            live=settings.price_feed == "auto",
+            deriv=DerivConfig(
+                preferred_symbols=settings.symbols,
+                stale_after_s=settings.feed_stale_after_s,
+                backoff_base_s=settings.feed_backoff_base_s,
+                backoff_cap_s=settings.feed_backoff_cap_s,
+            ),
+            connect=self._connect,
+            fallback_specs=fallback_specs(settings.symbols),
+            fallback_after_s=settings.feed_fallback_after_s,
             interval_s=settings.tick_interval_s,
+            rng=random.Random(settings.seed),
         )
-        self.feed.prime()
 
         self.traffic = BackgroundTraffic(
             self.world,
@@ -80,6 +96,7 @@ class Runtime:
         self._consumers = [
             self._spawn(self.writer.run_events(), "event-store"),
             self._spawn(self.writer.run_accounts(), "account-store"),
+            self._spawn(self.tick_writer.run(), "tick-store"),
         ]
         if settings.simulator_enabled:
             self._producers = [
@@ -104,7 +121,9 @@ class Runtime:
         return WorldStatus(
             accounts=len(self.world.states),
             events_stored=self.writer.events_stored,
-            price_source="simulated",
+            ticks_stored=self.tick_writer.ticks_stored,
+            price_source=self.feed.source,
+            symbols=self.prices.symbols(),
         )
 
     @staticmethod

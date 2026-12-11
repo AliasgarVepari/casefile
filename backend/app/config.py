@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -31,7 +32,27 @@ class Settings(BaseSettings):
     population_size: int = 200
     traffic_min_eps: float = 2.0
     traffic_max_eps: float = 5.0
+
+    # Prices. "auto" uses the live public feed and falls back to simulated prices whenever it
+    # is unavailable; "simulated" never contacts it (tests, and the fixed-seed evaluation,
+    # which live prices would make unrepeatable).
+    price_feed: Literal["auto", "simulated"] = "auto"
+    # Followed if open; any that are closed are replaced by the most traded open symbols.
+    market_symbols: str = "R_50,R_75,R_100"
+    # No message for this long and the live connection is treated as dead.
+    feed_stale_after_s: float = 10.0
+    # Live prices missing for this long and simulated ones take over until they return.
+    feed_fallback_after_s: float = 5.0
+    feed_backoff_base_s: float = 1.0
+    feed_backoff_cap_s: float = 30.0
+    # Seconds between simulated ticks.
     tick_interval_s: float = 1.0
+    # How much price history is kept for "what did the market do in this window".
+    tick_retention_s: int = 6 * 60 * 60
+
+    @property
+    def symbols(self) -> tuple[str, ...]:
+        return tuple(s.strip() for s in self.market_symbols.split(",") if s.strip())
 
 
 @lru_cache

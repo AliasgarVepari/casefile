@@ -64,17 +64,20 @@ accounts_table = Table(
     Column("profile", String, nullable=False),
 )
 
-# One price per symbol per second: enough to say what the market did in a window.
+# Every tick, numbered in the order it arrived. Two ticks can share a symbol and a second
+# (a live and a simulated one at a switch between feeds), and both are kept.
 ticks_table = Table(
     "ticks",
     metadata,
-    Column("symbol", String, primary_key=True),
-    Column("epoch", Integer, primary_key=True),
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("symbol", String, nullable=False),
+    Column("epoch", Integer, nullable=False),
     Column("quote", Float, nullable=False),
     Column("bid", Float, nullable=False),
     Column("ask", Float, nullable=False),
     Column("pip_size", Integer, nullable=False),
     Column("source", String, nullable=False),
+    Index("ix_ticks_symbol_epoch", "symbol", "epoch"),
     Index("ix_ticks_epoch", "epoch"),
 )
 

@@ -2,7 +2,8 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 (scaffold) and M1 (event backbone) done; M2 onwards not started.
+change. Current state: M0 (scaffold), M1 (event backbone) and M2 (market data) done; M3 onwards not
+started.
 
 ## Commands
 
@@ -24,9 +25,11 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 - `backend/app/` — FastAPI app. Settings in `app/config.py`, read from env vars.
   - `domain` — event envelope and payload models, accounts, ticks, sortable IDs, `Clock`.
   - `bus` — `EventBus` protocol, in-memory implementation, topic definitions.
-  - `store` — SQLite through SQLAlchemy (async): event log, account profiles, the bus writer.
+  - `store` — SQLite through SQLAlchemy (async): event log, account profiles, recent ticks,
+    the bus writers.
     Not in the brief's layout; added so persistence has one home.
-  - `market` — price book and the random-walk fallback feed. The live Deriv client is M2.
+  - `market` — live tick client (`deriv.py`), random-walk fallback, `MarketFeed` (switches
+    between them) and the price book.
   - `simulator` — population, world state, background traffic. Scenarios are M3.
   - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
   - `detection`, `agent`, `cases`, `scoring` — empty until their milestones.
@@ -75,4 +78,12 @@ module or read its table. A test enforces this from M3.
   separately, never by editing an event.
 - Money is USD as floats rounded to cents. Enough for synthetic data; say so in the write-up.
 - The SQLite file is wiped on every start: each run is a new world.
+- Market data is read-only. The tick client may only send `active_symbols`, `ticks` and
+  `forget` (a test pins this). Re-read https://developers.deriv.com/llms/ticks.md before
+  changing it; `tests/fake_deriv.py` holds message shapes captured from the live API.
+- Every tick carries `source` ("live" or "simulated"). Anything that shows or reasons about a
+  price must carry that label through. The price book only offers symbols priced by the feed
+  currently in charge.
+- Tests and anything that must be repeatable (the fixed-seed evaluation) run with
+  `PRICE_FEED=simulated`. A conftest guard fails any test that opens a real connection.
 - After each milestone, report what was built, how it was verified and what is missing.

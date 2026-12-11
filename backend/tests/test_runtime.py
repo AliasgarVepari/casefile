@@ -1,5 +1,6 @@
 import asyncio
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -9,12 +10,13 @@ from fastapi.testclient import TestClient
 from app.bus import InMemoryBus
 from app.bus.topics import EVENTS
 from app.config import Settings
-from app.domain.events import Event, Login, new_event
+from app.domain.events import Event, EventType, Login, new_event
 from app.domain.ids import IdGenerator
 from app.main import create_app
 from app.runtime import Runtime
-from app.store import Database, EventStore
+from app.store import Database, EventStore, TickStore
 from app.store.writer import StoreWriter
+from tests.fake_deriv import FakeDeriv
 from tests.helpers import FakeClock, until
 
 
@@ -27,6 +29,7 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "traffic_min_eps": 200,
         "traffic_max_eps": 500,
         "tick_interval_s": 0.01,
+        "price_feed": "simulated",
     }
     return Settings(_env_file=None, **{**values, **overrides})
 
@@ -120,3 +123,96 @@ def test_health_reports_the_live_world(tmp_path: Path) -> None:
 
     assert world["accounts"] >= 200
     assert world["price_source"] == "simulated"
+    assert sorted(world["symbols"]) == ["R_100", "R_50", "R_75"]
+    assert world["ticks_stored"] > 0
+
+
+@pytest.mark.anyio
+async def test_prices_are_stored_while_the_world_runs(tmp_path: Path) -> None:
+    runtime = Runtime(fast_settings(tmp_path))
+    started = datetime.now(UTC) - timedelta(seconds=5)
+    await runtime.start()
+    try:
+        await until(lambda: runtime.tick_writer.ticks_stored >= 30)
+    finally:
+        await runtime.stop()
+
+    reopened = Database(runtime.settings.database_path)
+    try:
+        summary = await TickStore(reopened).summary("R_50", started, started + timedelta(minutes=1))
+    finally:
+        await reopened.dispose()
+    assert summary is not None
+    assert summary.sources == ["simulated"]
+    assert summary.low <= summary.open <= summary.high
+
+
+async def stored_trades(runtime: Runtime, at_least: int) -> list[Event]:
+    async with asyncio.timeout(5):
+        while True:
+            trades = await runtime.events.query(types=[EventType.TRADE_OPENED], limit=1_000)
+            if len(trades) >= at_least:
+                return trades
+            await asyncio.sleep(0.01)
+
+
+@pytest.mark.anyio
+async def test_with_the_live_feed_up_trades_are_priced_from_live_ticks(tmp_path: Path) -> None:
+    server = FakeDeriv()
+    runtime = Runtime(fast_settings(tmp_path, price_feed="auto"), connect=server.connect)
+    await runtime.start()
+    try:
+        assert runtime.status().price_source is None
+        await until(server.subscribed)
+        server.connections[0].tick("R_50", 81.61)
+        await until(lambda: runtime.status().price_source == "live")
+        trades = await stored_trades(runtime, at_least=5)
+        status = runtime.status()
+    finally:
+        await runtime.stop()
+
+    assert status.symbols == ["R_50"]
+    assert {(t.data.symbol, t.data.entry_quote) for t in trades} == {("R_50", 81.61)}
+    assert len(server.connections) == 1
+    assert server.connections[0].calls[-1] == "forget"
+    assert server.connections[0].closed
+
+
+@pytest.mark.anyio
+async def test_no_trade_is_opened_until_there_is_a_price(tmp_path: Path) -> None:
+    server = FakeDeriv()
+    settings = fast_settings(tmp_path, price_feed="auto", feed_fallback_after_s=30)
+    runtime = Runtime(settings, connect=server.connect)
+    await runtime.start()
+    try:
+        await until(lambda: runtime.writer.events_stored >= 50)
+        stored = await runtime.events.query(limit=10_000)
+    finally:
+        await runtime.stop()
+
+    assert not {e.type for e in stored} & {EventType.TRADE_OPENED, EventType.TRADE_SETTLED}
+
+
+@pytest.mark.anyio
+async def test_with_the_live_feed_unreachable_the_world_runs_on_simulated_prices(
+    tmp_path: Path,
+) -> None:
+    server = FakeDeriv()
+    server.refusing = True
+    settings = fast_settings(tmp_path, price_feed="auto", feed_fallback_after_s=0.05)
+    runtime = Runtime(settings, connect=server.connect)
+    await runtime.start()
+    try:
+        await until(lambda: runtime.status().price_source == "simulated")
+        trades = await stored_trades(runtime, at_least=5)
+    finally:
+        await runtime.stop()
+
+    assert {t.data.symbol for t in trades} <= {"R_50", "R_75", "R_100"}
+    assert server.attempts >= 1
+
+
+def test_symbols_to_follow_come_from_settings(tmp_path: Path) -> None:
+    settings = fast_settings(tmp_path, market_symbols=" R_10, 1HZ100V ,,")
+
+    assert settings.symbols == ("R_10", "1HZ100V")

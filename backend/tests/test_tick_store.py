@@ -67,14 +67,22 @@ async def test_a_window_can_be_asked_for_in_any_timezone(store: TickStore) -> No
     assert len(await store.window("R_50", same_instant_elsewhere, at(5))) == 1
 
 
-async def test_a_second_tick_in_the_same_second_replaces_the_first(store: TickStore) -> None:
-    await store.append([tick(1, 101.0, source="live")])
-    await store.append([tick(1, 101.5, source="simulated")])
+async def test_ticks_in_the_same_second_are_all_kept_in_the_order_they_arrived(
+    store: TickStore,
+) -> None:
+    # At a switch between feeds, a live and a simulated tick can share a second. A trade may
+    # have been priced from either, so neither can be thrown away.
+    await store.append([tick(1, 101.0, source="simulated")])
+    await store.append([tick(1, 101.5, source="live"), tick(0, 100.0)])
 
     window = await store.window("R_50", at(0), at(10))
 
-    assert [(t.quote, t.source) for t in window] == [(101.5, "simulated")]
-    assert await store.count() == 1
+    assert [(t.quote, t.source) for t in window] == [
+        (100.0, "live"),
+        (101.0, "simulated"),
+        (101.5, "live"),
+    ]
+    assert await store.count() == 3
 
 
 async def test_a_summary_describes_what_the_price_did(store: TickStore) -> None:

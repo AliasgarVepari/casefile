@@ -7,7 +7,7 @@ import asyncio
 import math
 import random
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from app.bus.base import EventBus
 from app.bus.topics import TICKS
@@ -24,12 +24,20 @@ class SymbolSpec:
     volatility: float  # standard deviation of one step, as a fraction of the price
 
 
-# Placeholder symbols and price levels. M2 replaces these with symbols read from the live feed.
+# Used only when the live feed has never delivered a price. The symbols are the ones the live
+# feed is asked for; the starting levels are made up, and every tick says it is simulated.
 DEFAULT_SYMBOLS = (
     SymbolSpec(symbol="R_50", start=250.0, pip_size=4, volatility=0.0004),
     SymbolSpec(symbol="R_75", start=61_000.0, pip_size=4, volatility=0.0006),
     SymbolSpec(symbol="R_100", start=1_400.0, pip_size=2, volatility=0.0008),
 )
+
+
+def fallback_specs(symbols: Sequence[str]) -> list[SymbolSpec]:
+    """What to simulate for these symbols when no live price has ever been seen."""
+    known = {spec.symbol: spec for spec in DEFAULT_SYMBOLS}
+    generic = SymbolSpec(symbol="", start=1_000.0, pip_size=2, volatility=0.0005)
+    return [known.get(symbol, replace(generic, symbol=symbol)) for symbol in symbols]
 
 
 class RandomWalkFeed:
@@ -67,11 +75,6 @@ class RandomWalkFeed:
             pip_size=spec.pip_size,
             source="simulated",
         )
-
-    def prime(self) -> None:
-        """Put one tick per symbol in the price book so trades can be priced straight away."""
-        for symbol in self._specs:
-            self.prices.update(self.next_tick(symbol))
 
     async def run(self) -> None:
         while True:

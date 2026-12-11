@@ -51,6 +51,28 @@ body {
   color: var(--muted);
 }
 
+.indicators {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.prices {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.prices-live {
+  color: var(--ok);
+}
+
+.prices-simulated {
+  color: var(--warn);
+}
+
 .status-up {
   color: var(--ok);
 }

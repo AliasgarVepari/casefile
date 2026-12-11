@@ -51,17 +51,6 @@ def test_the_same_seed_gives_the_same_prices(clock: FakeClock) -> None:
     assert [a.next_tick("R_50") for _ in range(20)] == [b.next_tick("R_50") for _ in range(20)]
 
 
-def test_the_price_book_knows_nothing_until_primed(clock: FakeClock) -> None:
-    feed = make_feed(clock)
-    assert feed.prices.latest("R_50") is None
-
-    feed.prime()
-
-    assert set(feed.prices.symbols()) == {"R_50", "R_100"}
-    latest = feed.prices.latest("R_50")
-    assert latest is not None and latest.symbol == "R_50"
-
-
 @pytest.mark.anyio
 async def test_running_feed_publishes_every_symbol_and_updates_the_book(clock: FakeClock) -> None:
     bus = InMemoryBus()
