@@ -21,9 +21,9 @@ opens the raw event and a collapsible panel shows every tool call the agent made
 scenario" button starts any of the nine scenarios. A person approves or rejects each case file;
 only an approval applies the recommended action, to the simulated accounts (a held withdrawal, a
 restricted account). A scorecard compares the rules and the agent with the simulator's ground
-truth, live on the page and offline with `make eval`. Not built yet: recorded runs for when
-there is no key, rate limits and the daily budget (M8). The full write-up comes with milestone
-M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+truth, live on the page and offline with `make eval`. Without a key, or once the day's budget of
+live investigations is spent, the app runs in replay mode (below), labelled "Recorded run". The
+full write-up comes with milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the
 detection rules look back over windows of one to five minutes. On a real platform the same
@@ -32,9 +32,9 @@ patterns unfold over hours or days, and the windows would be that long too.
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/) and Node 24.15+ or 26+ (uv fetches Python 3.12 itself). No API
-key required: without one, flags still become case files but nobody investigates them. To turn
-the agent on, put a free Gemini key in a local `.env` as `GEMINI_API_KEY` (see
-[.env.example](.env.example)).
+key required: without one the app runs in replay mode, so injected scenarios are still
+investigated, from recordings. To use the live model, put a Gemini key in a local `.env` as
+`GEMINI_API_KEY` (see [.env.example](.env.example)).
 
 ```sh
 make dev     # backend on :8000, frontend on :5173, open http://localhost:5173
@@ -46,6 +46,35 @@ The app opens one read-only connection to the public price feed. To run fully of
 
 `make run` builds the frontend and serves the whole app from the backend on :8000, which is the
 shape the Docker image uses.
+
+## Replay mode
+
+A live investigation costs about 7 cents, so a public demo cannot run the model for everyone.
+When live runs are unavailable (no key, the day's budget of 50 spent, or the provider refusing
+for the last 10 minutes), the app uses recordings instead. Each of the nine scenarios was played
+once with the real model (`make record`, $0.43 in all). The recording keeps the scenario's exact
+events and the model's whole investigation.
+
+Pasting a recorded case file onto a fresh run would not work: amounts, counts and payouts differ
+every run, so its claims would not match the evidence. So in replay mode an injected scenario
+is the recorded one. Its events are played again on new accounts, with new IDs, times, devices,
+addresses and card fingerprints. The recorded investigation is then replayed onto them: the same
+tool calls, and the same answers translated to the new IDs and values. The validator still
+checks every cited event, and the page labels these case files "Recorded run". If a tool result
+differs from the recording in any other way, the replay stops, and the case goes to the live
+model or to a person.
+
+What replay mode does not do:
+
+- **Market prices are not replayed.** Recorded trades keep their recorded quotes. Anything the
+  model said about the market describes the recording, not the prices on screen now.
+- **Only the nine scenarios are recorded.** A flag raised by background traffic, or a second
+  flag on a scenario that the recording did not have, waits in the queue, and the page says why.
+- **The budget is kept in memory.** It counts UTC days and starts again when the server
+  restarts.
+
+The world also resets every 6 hours, or once its database passes 200 MB. Every open page is told
+why and reloads into the new world.
 
 ## Evaluation
 

@@ -2,10 +2,10 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M7 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI, review and scorecard); M8 (demo hardening) onwards not started. A
-`GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use the real
-model. Its project is moving to the paid tier, so live requests now cost money.
+change. Current state: M0 to M8 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection, agent, UI, review and scorecard, demo hardening); M9 (write-up) onwards not
+started. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
+the real model. Its project is on the paid tier, so live requests cost money.
 
 ## Commands
 
@@ -14,6 +14,7 @@ model. Its project is moving to the paid tier, so live requests now cost money.
 | `make dev` | Backend on :8000 and Vite on :5173, both with reload. Open http://localhost:5173 |
 | `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
+| `make record` | Records F1 to F5 and D1 to D4 (or `CODES="F1 D4"`) with the real model for replay mode, checks each replays offline, then writes it. Costs money (all nine: $0.43 on 12 Dec 2026; stops at `MAX_USD`, default $1.85): ask the owner first |
 | `make fmt` | Auto-fix and format Python |
 | `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (the full run: 150 requests, about $3.60 and 23 minutes on 12 Dec 2026): ask the owner first |
 
@@ -38,9 +39,15 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     - `scenarios/` — F1 to F5 and D1 to D4 as scripts of timed steps (`fraud.py`,
       `lookalikes.py`), the catalogue, and the director that starts them (on request via
       `POST /api/scenarios/{id}/inject`, or at random) and reserves their accounts.
+      `recorded.py`: a recorded scenario (files in `recorded/`) replays its exact events on
+      private accounts with new IDs, times, devices, addresses and instruments.
     - `ground_truth.py` — the answers. Only `scoring` (and the runtime that writes them) may
       read it.
-  - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
+  - `runtime.py` — builds the world and owns its background tasks. `world_reset.py`
+    (`WorldKeeper`) starts it from the app lifespan and replaces it every 6 hours or once the
+    database passes 200 MB; the daily budget, metrics and inject limit outlive a world.
+  - `metrics.py` — Prometheus counters at `GET /metrics` (events, flags, investigations by
+    outcome and mode, durations, tokens, resets).
   - `detection` — `Detector` (rules R1 to R5 in `rules.py`, a rolling `History` in event time,
     deduplication), `DetectionConfig` (every threshold and window), and the bus `worker.py`.
     Flags go out on the `FLAGS` topic and into the `flags` table; `GET /api/flags` lists them.
@@ -49,26 +56,35 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     message built only from the flag's code-generated fields), `loop.py` (`Investigator`: 12
     tool calls, 120 s, one repair attempt), `validator.py` (checks every cited event in plain
     code), and `llm/`: the provider-neutral interface, `gemini.py`, `fake.py` (`ScriptedLLM`,
-    used by every test) and `throttle.py` (our per-minute request cap).
+    used by every test), `throttle.py` (our per-minute request cap) and `replay.py`
+    (`ReplayLLM`: finds a recording in `agent/recordings/` by the flag's signature, never by
+    scenario, maps recorded IDs and values to current ones through the tool results, and
+    replays the recorded turns translated; anything else raises `NotRecorded`).
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
     at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
     Case models live in `domain/cases.py`. `review.py`: approve / reject
     (`POST /api/cases/{id}/review`); only an approval applies the recommended action. Every case
     change goes through `InvestigationQueue.modify`, which re-reads the case under one lock.
+    `agents.py`: who investigates. A flag with a recording is replayed (free); otherwise the
+    live model, while the `DailyBudget` lasts and the provider has not refused in the last
+    10 minutes. Otherwise the case waits and the page says why.
   - `scoring` — `scorecard.py` (`score()`: every measure defined in its docstring, shared by the
     live panel and the evaluation), `live.py` (`GET /api/scorecard`), `evaluate.py` (`make eval`:
     seeded scenarios on a simulated clock; `EVAL_SEED` is used nowhere else and thresholds are
-    never tuned against it), `baseline.py` (the no-model investigator `make eval` uses by default).
+    never tuned against it), `baseline.py` (the no-model investigator `make eval` uses by default),
+    `record.py` (`make record`).
   - `api/` — one router per resource. `stream.py` is `GET /api/stream`, server-sent events
-    (status every 2 s, events, ticks, case changes), capped at `STREAM_MAX_CLIENTS`;
-    `events.py` serves event lookups for evidence.
+    (status every 2 s, events, ticks, case changes, then `reset` when the world ends), capped at
+    `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
+    (`InjectLimit`: one inject per visitor every 20 s, six a minute overall).
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
   `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`).
   - `live.ts` — one reducer for everything the stream sends; `format.ts` — every label that must
     stay honest (price source, "Recorded run" and the other case modes); `types.ts` mirrors the
     backend models; `components/` — top bar, feed, queue, case file (with the review
-    controls), evidence, inject menu, scorecard panel.
+    controls), evidence, inject menu, scorecard panel. On a `reset` message the page shows why
+    and reloads (`reload.ts`).
 - The backend serves `frontend/dist` as static files when it exists (`FrontendFiles` in
   `main.py`: the page is revalidated, hashed assets cached for good). In dev, Vite proxies
   `/api` and `/metrics` to the backend, so the browser is always same-origin.
@@ -103,8 +119,8 @@ written straight to their own table, never published on the bus.
   `DAILY_INVESTIGATION_BUDGET` must fit them and a 429 from the provider must fall back to
   replay mode, labelled as a recorded run.
 - Investigation queue (chosen 12 Dec 2026): high and medium flags are investigated
-  automatically; low flags wait in the queue until a visitor opens one or there is spare budget
-  (the spare-budget part needs the daily budget, M8).
+  automatically; low flags wait in the queue until a visitor opens one, or are investigated by
+  themselves while more than half the day's budget is left (`SPARE_BUDGET_SHARE`).
 - Model time limits (chosen 12 Dec 2026): 60 s per model request and 120 s per investigation,
   overriding the brief's 60 s. In the first live runs the turn that writes the case file took
   14 to 22 s and three runs timed out at 30 s / 60 s.
@@ -159,3 +175,7 @@ written straight to their own table, never published on the bus.
   `PRICE_FEED=simulated`. A conftest guard fails any test that opens a real connection,
   WebSocket or HTTP.
 - After each milestone, report what was built, how it was verified and what is missing.
+- Recordings must match the code that replays them. After changing a scenario, a tool, a tool
+  result's shape, the prompt or the flag reasons, run `make record` again (ask the owner: it
+  costs money). `tests/test_recordings.py` replays every committed recording offline and fails
+  when the events or tool results no longer match; a changed prompt it cannot notice.
