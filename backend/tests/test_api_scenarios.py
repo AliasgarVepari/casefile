@@ -68,7 +68,7 @@ def test_an_unknown_scenario_is_not_found(tmp_path: Path) -> None:
 
 
 def test_when_too_many_are_running_injection_is_refused(tmp_path: Path) -> None:
-    with client(tmp_path, scenario_max_active=1) as c:
+    with client(tmp_path, scenario_max_active=1, inject_interval_per_ip_s=0) as c:
         first = c.post("/api/scenarios/F5/inject")
         second = c.post("/api/scenarios/D3/inject")
 
@@ -91,3 +91,23 @@ def test_health_counts_running_scenarios(tmp_path: Path) -> None:
         after = c.get("/api/health").json()["world"]["scenarios_running"]
 
     assert (before, after) == (0, 1)
+
+
+def test_one_visitor_can_inject_once_every_twenty_seconds(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        wait_for(lambda: runtime_of(c).status().price_source is not None)
+        first = c.post("/api/scenarios/D4/inject")
+        second = c.post("/api/scenarios/D1/inject")
+
+    assert first.status_code == 202
+    assert second.status_code == 429
+    assert 0 < int(second.headers["retry-after"]) <= 20
+    assert "20 seconds" in second.json()["detail"]
+
+
+def test_a_refused_injection_does_not_use_up_the_visitors_turn(tmp_path: Path) -> None:
+    with client(tmp_path, simulator_enabled=False) as c:
+        refused = c.post("/api/scenarios/F1/inject")
+        again = c.post("/api/scenarios/F1/inject")
+
+    assert (refused.status_code, again.status_code) == (503, 503)

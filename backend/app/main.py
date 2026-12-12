@@ -12,6 +12,7 @@ from app.agent.llm.base import LLMClient
 from app.api.cases import router as cases_router
 from app.api.events import router as events_router
 from app.api.flags import router as flags_router
+from app.api.guards import InjectLimit
 from app.api.health import router as health_router
 from app.api.scenarios import router as scenarios_router
 from app.api.scorecard import router as scorecard_router
@@ -66,6 +67,10 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
     app.include_router(stream_router, prefix="/api")
     app.include_router(scorecard_router, prefix="/api")
     app.state.stream_limit = StreamLimit(settings.stream_max_clients)
+    app.state.inject_limit = InjectLimit(
+        per_ip_interval_s=settings.inject_interval_per_ip_s,
+        per_minute=settings.inject_per_minute,
+    )
 
     @app.get("/metrics", include_in_schema=False)
     async def prometheus() -> Response:

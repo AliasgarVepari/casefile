@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     # Browsers watching the live stream at once. More are turned away with a 503.
     stream_max_clients: int = 100
+    # Scenario injections: one per visitor (IP address) every this many seconds, and at most
+    # this many a minute overall. 0 turns either limit off.
+    inject_interval_per_ip_s: float = 20.0
+    inject_per_minute: int = 6
 
     # Investigations (brief, section 8): limits per investigation, and how many run at once.
     # The brief's 60 s was raised to 120 s by the owner (12 Dec 2026) after live runs timed out.
