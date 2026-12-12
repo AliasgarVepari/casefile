@@ -11,8 +11,11 @@ from live ticks on Deriv's public market data feed; if the feed is unavailable t
 simulated prices and says so. Five fraud patterns and four innocent look-alikes can be played into
 that traffic on demand (`POST /api/scenarios/{id}/inject`) and also happen at random a few times an
 hour; the simulator records which accounts and events each one involved, for scoring later. Five
-deterministic rules watch every event and raise flags, citing the events that triggered them. Not
-built yet: the agent and the investigation UI. The full write-up comes with
+deterministic rules watch every event and raise flags, citing the events that triggered them. Each
+flag becomes a case file. An agent (Google Gemini, free tier) investigates high and medium flags
+with six read-only tools and submits its findings; plain code rejects any finding that cites an
+event that does not exist or belongs to another account. Case files are served at `/api/cases`.
+Not built yet: the investigation UI, review and scoring. The full write-up comes with
 milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the
@@ -21,7 +24,10 @@ patterns unfold over hours or days, and the windows would be that long too.
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/) and Node 24.15+ or 26+ (uv fetches Python 3.12 itself). No API key required.
+Needs [uv](https://docs.astral.sh/uv/) and Node 24.15+ or 26+ (uv fetches Python 3.12 itself). No API
+key required: without one, flags still become case files but nobody investigates them. To turn
+the agent on, put a free Gemini key in a local `.env` as `GEMINI_API_KEY` (see
+[.env.example](.env.example)).
 
 ```sh
 make dev     # backend on :8000, frontend on :5173, open http://localhost:5173

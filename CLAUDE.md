@@ -2,8 +2,9 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M4 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection); M5 (agent) onwards not started.
+change. Current state: M0 to M5 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection, agent); M6 (UI) onwards not started. The real model has not yet been run live:
+it needs a `GEMINI_API_KEY` in `.env`.
 
 ## Commands
 
@@ -26,7 +27,7 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `domain` — event envelope and payload models, accounts, ticks, sortable IDs, `Clock`.
   - `bus` — `EventBus` protocol, in-memory implementation, topic definitions.
   - `store` — SQLite through SQLAlchemy (async): event log, account profiles, recent ticks,
-    the bus writers.
+    flags, case files, the bus writers.
     Not in the brief's layout; added so persistence has one home.
   - `market` — live tick client (`deriv.py`), random-walk fallback, `MarketFeed` (switches
     between them) and the price book.
@@ -40,7 +41,16 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `detection` — `Detector` (rules R1 to R5 in `rules.py`, a rolling `History` in event time,
     deduplication), `DetectionConfig` (every threshold and window), and the bus `worker.py`.
     Flags go out on the `FLAGS` topic and into the `flags` table; `GET /api/flags` lists them.
-  - `agent`, `cases`, `scoring` — empty until their milestones.
+  - `agent` — the investigator. `tools.py` (six read-only tools; each returns event IDs and a
+    one-line trace summary), `prompts.py` (system prompt, `submit_case_file` schema, the opening
+    message built only from the flag's code-generated fields), `loop.py` (`Investigator`: 12
+    tool calls, 60 s, one repair attempt), `validator.py` (checks every cited event in plain
+    code), and `llm/`: the provider-neutral interface, `gemini.py`, `fake.py` (`ScriptedLLM`,
+    used by every test) and `throttle.py` (our per-minute request cap).
+  - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
+    at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
+    Case models live in `domain/cases.py`.
+  - `scoring` — empty until M7.
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict). Tests sit next to the code as `*.test.tsx`.
 - The backend serves `frontend/dist` as static files when it exists. In dev, Vite proxies
@@ -72,12 +82,21 @@ written straight to their own table, never published on the bus.
   are per project and only visible in AI Studio, so `DAILY_INVESTIGATION_BUDGET` must fit them
   and a 429 from the provider must fall back to replay mode, labelled as a recorded run.
 - Investigation queue (chosen 12 Dec 2026): high and medium flags are investigated
-  automatically; low flags wait in the queue until a visitor opens one or there is spare budget.
+  automatically; low flags wait in the queue until a visitor opens one or there is spare budget
+  (the spare-budget part needs the daily budget, M8).
 
 ## Conventions
 
 - Test-driven: write the failing test first, especially for rules, the validator and scenarios.
-- Tests never call a paid API or the network. Use the fake LLM client.
+- Tests never call a paid API or the network. Use the fake LLM client (`ScriptedLLM`; an honest
+  scripted investigator is in `tests/agent_support.py`). Test settings force
+  `gemini_api_key=None`.
+- Text from the world (display names, payloads) reaches the model only inside tool results,
+  never in the system prompt or the opening message. Keep tool summaries free of it too.
+  `tests/test_prompt_injection.py` checks this.
+- Gemini goes through `google-genai`'s Interactions API in stateless mode (`store=False`); the
+  model's steps are sent back unchanged. The SDK's own retries are off: a 429 is final and the
+  case becomes `rate_limited`. The SDK and FastAPI's test client use `httpx2`, not `httpx`.
 - Small commits straight to `main`, each leaving `make test` green.
 - Thresholds and time windows live in config, not in rule code.
 - Anything that needs the time or randomness takes a `Clock` and a `random.Random`. Never call
@@ -105,5 +124,6 @@ written straight to their own table, never published on the bus.
   price must carry that label through. The price book only offers symbols priced by the feed
   currently in charge.
 - Tests and anything that must be repeatable (the fixed-seed evaluation) run with
-  `PRICE_FEED=simulated`. A conftest guard fails any test that opens a real connection.
+  `PRICE_FEED=simulated`. A conftest guard fails any test that opens a real connection,
+  WebSocket or HTTP.
 - After each milestone, report what was built, how it was verified and what is missing.
