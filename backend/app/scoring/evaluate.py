@@ -7,9 +7,9 @@ for a visitor; here they are the only way to score the look-alikes). Then the sa
 as the live panel compares it all with the ground truth.
 
 The investigator is the no-model baseline unless the real model is asked for (`--agent live`,
-which spends free-tier requests: about four per case). The simulated clock stands still while
-an investigation runs, so the latency is the flag's delay in simulated time plus the
-investigation's real duration.
+which costs money on the paid tier: about four requests per case). The simulated clock stands
+still while an investigation runs, so the latency is the flag's delay in simulated time plus
+the investigation's real duration.
 
 `EVAL_SEED` is used only here. Thresholds are never tuned against it.
 """
@@ -313,6 +313,8 @@ def table(result: EvalResult) -> str:
     cost = card.avg_cost_per_case_usd
     if cost is None:
         cost_text = "n/a"
+    elif result.agent == RuleBaseline.model:
+        cost_text = "$0 (no model)"
     elif card.priced:
         cost_text = f"${cost:.4f}"
     else:

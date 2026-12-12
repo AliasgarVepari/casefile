@@ -3,9 +3,9 @@
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
 change. Current state: M0 to M7 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI, review and scorecard); M8 (demo hardening) onwards not started. A free-tier
+truth, detection, agent, UI, review and scorecard); M8 (demo hardening) onwards not started. A
 `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use the real
-model.
+model. Its project is moving to the paid tier, so live requests now cost money.
 
 ## Commands
 
@@ -15,7 +15,7 @@ model.
 | `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
 | `make fmt` | Auto-fix and format Python |
-| `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and spends free-tier requests: ask the owner first |
+| `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (about $1.50 to $5 for the full run): ask the owner first |
 
 Single test: `cd backend && uv run pytest tests/test_health.py::test_health_reports_ok`,
 or `cd frontend && npx vitest run src/App.test.tsx`.
@@ -94,13 +94,14 @@ written straight to their own table, never published on the bus.
 
 ## Decisions made by the owner
 
-- LLM: Google Gemini on the free tier, model `gemini-4-hydrogen` (chosen 8 Dec 2026; this
-  overrides the brief's Anthropic default). No paid LLM usage. Free-tier daily request limits
-  are per project and only visible in AI Studio, so `DAILY_INVESTIGATION_BUDGET` must fit them
-  and a 429 from the provider must fall back to replay mode, labelled as a recorded run.
-  Measured 12 Dec 2026: the provider's 429 says 20 requests per day for this model (about five
-  investigations), so the `.env.example` budget of 150 is far too high, and a full live
-  `make eval` (about 220 requests) does not fit in one day.
+- LLM: Google Gemini, model `gemini-4-hydrogen` (chosen 8 Dec 2026; this overrides the
+  brief's Anthropic default). Started on the free tier; its limit turned out to be 20 requests a
+  day (measured 12 Dec 2026 from the provider's 429), too few for a full live `make eval`
+  (about 220 requests). On 12 Dec 2026 the owner moved to the paid tier: $1.50 / $7.50 per
+  million input / output tokens, the defaults in `config.py`. Paid usage still needs the
+  owner's go-ahead each time (rule 7). Rate limits are per project and shown in AI Studio, so
+  `DAILY_INVESTIGATION_BUDGET` must fit them and a 429 from the provider must fall back to
+  replay mode, labelled as a recorded run.
 - Investigation queue (chosen 12 Dec 2026): high and medium flags are investigated
   automatically; low flags wait in the queue until a visitor opens one or there is spare budget
   (the spare-budget part needs the daily budget, M8).

@@ -224,6 +224,20 @@ def test_tokens_and_cost_per_investigated_case() -> None:
     assert free.agent_modes == {"live": 5}
 
 
+def test_only_live_model_runs_cost_money() -> None:
+    # A scripted or recorded case reads its turns from a script, not from the provider.
+    cases = [
+        CASES[0],  # live: 2000 in, 300 out
+        CASES[1].model_copy(update={"mode": "recorded"}),
+        CASES[2].model_copy(update={"mode": "scripted"}),
+    ]
+    prices = Pricing(input_usd_per_million=1.0, output_usd_per_million=10.0)
+    card = scored(cases=cases, pricing=prices)
+
+    assert card.investigations == 3
+    assert card.avg_cost_per_case_usd == pytest.approx((2000 * 1.0 + 300 * 10.0) / 1e6 / 3)
+
+
 def test_an_empty_world_has_no_rates() -> None:
     card = scored(runs=[], flags=[], cases=[], last_event_at={})
 

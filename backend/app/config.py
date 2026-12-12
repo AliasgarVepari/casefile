@@ -13,21 +13,23 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=REPO_ROOT / ".env", extra="ignore")
 
-    # Owner's choice: Google Gemini on the free tier (overrides the brief's Anthropic default).
+    # Owner's choice: Google Gemini, paid tier since 12 Dec 2026 (overrides the brief's
+    # Anthropic default).
     llm_provider: str = "gemini"
     llm_model: str = "gemini-4-hydrogen"
     # Without a key no investigation runs: cases wait in the queue and the page says the agent
     # is off. (From M8, recorded runs fill in, labelled as such.)
     gemini_api_key: SecretStr | None = None
     daily_investigation_budget: int = 150
-    # Our own cap, kept under the free tier's per-minute request limit (shown in AI Studio).
+    # Our own cap, kept under the project's per-minute request limit (shown in AI Studio).
     llm_requests_per_minute: int = 10
     # The turn that writes the case file is the slow one: 14 to 22 s in the first live runs.
     llm_request_timeout_s: float = 60.0
-    # For the scorecard's cost per case. The free tier costs nothing, so these default to 0;
-    # set the paid tier's prices to see what the same traffic would cost there.
-    llm_usd_per_million_input_tokens: float = 0.0
-    llm_usd_per_million_output_tokens: float = 0.0
+    # For the scorecard's cost per case: gemini-4-hydrogen's paid-tier prices, thought tokens
+    # billed as output (https://ai.google.dev/gemini-api/docs/pricing, read 12 Dec 2026).
+    # Set both to 0 when running on the free tier.
+    llm_usd_per_million_input_tokens: float = 1.50
+    llm_usd_per_million_output_tokens: float = 7.50
 
     # Browsers watching the live stream at once. More are turned away with a 503.
     stream_max_clients: int = 100

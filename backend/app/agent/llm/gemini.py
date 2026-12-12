@@ -1,12 +1,13 @@
-"""Google Gemini through the official SDK (google-genai), on the free tier.
+"""Google Gemini through the official SDK (google-genai).
 
 Uses the Interactions API in stateless mode (`store=False`): the whole conversation is sent on
 every request and nothing is kept on Google's side. The model's own steps, including thought
 signatures, are sent back exactly as received, as the docs require.
 https://ai.google.dev/gemini-api/docs/function-calling, read on 12 Dec 2026.
 
-The SDK retries 429s on its own by default. That is switched off: on the free tier a 429 means
-the quota is spent, and retrying would only spend more of it and keep the investigation waiting.
+The SDK retries 429s on its own by default. That is switched off: a 429 means a quota is spent
+(the day's requests on the free tier, the minute's requests or spend on the paid one), and
+retrying would only keep the investigation waiting.
 """
 
 import json

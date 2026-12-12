@@ -40,7 +40,7 @@ RecommendedAction = Literal[
 # queued: waiting for an investigator. investigating: one is running.
 # awaiting_review: a validated case file is ready for a human.
 # needs_manual: the investigation failed or its case file was rejected; show the raw flag.
-# rate_limited: the provider refused the request (free-tier quota).
+# rate_limited: the provider refused the request (quota spent).
 # superseded: a stronger flag on the same accounts replaced this one before it was finished.
 # approved / rejected: a person decided. Only an approval applies the recommended action.
 CaseStatus = Literal[

@@ -15,8 +15,9 @@ The same calculation serves the live panel (`GET /api/scorecard`) and the offlin
   anything stronger than `monitor` (acceptance criterion 3).
 - First-pass validation: investigations that submitted a case file, first one accepted.
 - Latency: median seconds from a fraud run's last event to its case file being finished.
-- Tokens and cost: per investigated case (at least one model turn). Cost uses `Pricing`,
-  zero on the free tier.
+- Tokens and cost: per investigated case (at least one model turn). Cost uses `Pricing`
+  (set it to zero on the free tier) and counts live runs only: scripted and recorded turns
+  never reach the provider.
 """
 
 import statistics
@@ -136,8 +137,8 @@ def score(
             false_alarms.append(case.report.recommended_action in STRONGER_THAN_MONITOR)
 
     first_pass: list[bool] = []
-    tokens_in: list[int] = []
-    tokens_out: list[int] = []
+    tokens: list[int] = []
+    costs: list[float] = []
     modes: Counter[str] = Counter()
     for case in cases:
         validations = [entry for entry in case.trace if entry.kind == "validation"]
@@ -145,19 +146,27 @@ def score(
             first_pass.append(validations[0].error is None)
         turns = [entry for entry in case.trace if entry.kind == "model"]
         if turns:
-            tokens_in.append(sum(t.input_tokens or 0 for t in turns))
-            tokens_out.append(sum(t.output_tokens or 0 for t in turns))
+            used_in = sum(t.input_tokens or 0 for t in turns)
+            used_out = sum(t.output_tokens or 0 for t in turns)
+            tokens.append(used_in + used_out)
+            # Scripted and recorded turns never reach the provider, so they cost nothing.
+            billed = case.mode == "live"
+            costs.append(
+                (
+                    used_in * pricing.input_usd_per_million
+                    + used_out * pricing.output_usd_per_million
+                )
+                / 1e6
+                if billed
+                else 0.0
+            )
             modes[case.mode or "unknown"] += 1
 
-    investigations = len(tokens_in)
+    investigations = len(tokens)
     avg_tokens = avg_cost = None
     if investigations:
-        avg_in = sum(tokens_in) / investigations
-        avg_out = sum(tokens_out) / investigations
-        avg_tokens = avg_in + avg_out
-        avg_cost = (
-            avg_in * pricing.input_usd_per_million + avg_out * pricing.output_usd_per_million
-        ) / 1e6
+        avg_tokens = sum(tokens) / investigations
+        avg_cost = sum(costs) / investigations
 
     return Scorecard(
         fraud_runs=len(fraud),

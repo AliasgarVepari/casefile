@@ -57,7 +57,7 @@ class LLMError(Exception):
 
 
 class RateLimited(LLMError):
-    """The provider refused for quota (HTTP 429). Not retried: on the free tier it is final."""
+    """The provider refused for quota (HTTP 429). Not retried: the case ends rate limited."""
 
 
 class LLMClient(Protocol):

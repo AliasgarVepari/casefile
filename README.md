@@ -12,7 +12,7 @@ simulated prices and says so. Five fraud patterns and four innocent look-alikes 
 that traffic on demand (`POST /api/scenarios/{id}/inject`) and also happen at random a few times an
 hour; the simulator records which accounts and events each one involved, for scoring later. Five
 deterministic rules watch every event and raise flags, citing the events that triggered them. Each
-flag becomes a case file. An agent (Google Gemini, free tier) investigates high and medium flags
+flag becomes a case file. An agent (Google Gemini) investigates high and medium flags
 with six read-only tools and submits its findings; plain code rejects any finding that cites an
 event that does not exist or belongs to another account. Case files are served at `/api/cases`.
 One page shows it all live (fed by server-sent events from `/api/stream`): prices labelled live
@@ -72,7 +72,7 @@ Case outcomes: 54 awaiting review.
 | First-pass validation | 100% | 54 case files submitted |
 | Median seconds, last scenario event to case file | 0.0 | 30 case files on fraud runs |
 | Tokens per case | 0 | 54 investigations |
-| Cost per case | $0 (free tier) |  |
+| Cost per case | $0 (no model) |  |
 
 Read these numbers with care. The scenarios were written to match the rules, so the rules catch
 every fraud run and the baseline's typology is always right: this measures the simulation's

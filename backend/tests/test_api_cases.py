@@ -79,8 +79,9 @@ def test_a_fraud_scenario_ends_as_a_case_file_awaiting_review(tmp_path: Path) ->
     assert card["typology_accuracy"]["hits"] >= 1
     assert card["median_seconds_to_case_file"] is not None
     assert card["agent_modes"].get("scripted", 0) >= 1
+    # Prices are set (paid tier), but scripted turns never reach the provider.
+    assert card["priced"] is True
     assert card["avg_cost_per_case_usd"] == 0
-    assert card["priced"] is False
 
 
 def publish_flag(c: TestClient, severity: Severity) -> list[str]:
