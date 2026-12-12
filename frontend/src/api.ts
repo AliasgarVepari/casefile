@@ -25,6 +25,13 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
   return read<T>(await fetch(path, { signal }));
 }
 
-export async function postJson<T>(path: string): Promise<T> {
-  return read<T>(await fetch(path, { method: "POST" }));
+export async function postJson<T>(path: string, body?: unknown): Promise<T> {
+  if (body === undefined) return read<T>(await fetch(path, { method: "POST" }));
+  return read<T>(
+    await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  );
 }

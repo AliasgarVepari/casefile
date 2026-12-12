@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
-import type { CaseFile, PlatformEvent, Tick, WorldStatus } from "./types";
+import type { CaseFile, PlatformEvent, Scorecard, Tick, WorldStatus } from "./types";
 
 // A stand-in for the browser's EventSource, so tests can push stream messages.
 class FakeEventSource {
@@ -34,7 +34,7 @@ function emit(kind: string, data: unknown) {
 
 type Route = () => Response;
 let routes: Record<string, Route>;
-let requests: { url: string; method: string }[];
+let requests: { url: string; method: string; body?: unknown }[];
 
 beforeEach(() => {
   requests = [];
@@ -42,12 +42,15 @@ beforeEach(() => {
     "/api/events?limit=50": () => Response.json([]),
     "/api/cases?limit=200": () => Response.json([]),
     "/api/scenarios": () => Response.json([]),
+    "/api/scorecard": () => Response.json(scorecard()),
   };
   vi.stubGlobal("EventSource", FakeEventSource);
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
-      requests.push({ url, method: init?.method ?? "GET" });
+      const request: (typeof requests)[number] = { url, method: init?.method ?? "GET" };
+      if (typeof init?.body === "string") request.body = JSON.parse(init.body);
+      requests.push(request);
       const route = routes[url];
       return Promise.resolve(route ? route() : new Response("missing", { status: 404 }));
     }),
@@ -482,4 +485,150 @@ test("loads recent events and cases on first load", async () => {
 
   expect(await screen.findByText("bonus 5.00")).toBeTruthy();
   expect(await screen.findByRole("button", { name: /R1 Low-trade cash-out/ })).toBeTruthy();
+});
+
+
+function scorecard(overrides: Partial<Scorecard> = {}): Scorecard {
+  const none = { hits: 0, total: 0, value: null };
+  return {
+    fraud_runs: 0,
+    look_alike_runs: 0,
+    flags: 0,
+    rule_recall: none,
+    rule_precision: none,
+    high_flag_precision: none,
+    typology_accuracy: none,
+    false_alarm_rate: none,
+    first_pass_valid: none,
+    median_seconds_to_case_file: null,
+    timed_cases: 0,
+    investigations: 0,
+    avg_tokens_per_case: null,
+    avg_cost_per_case_usd: null,
+    priced: false,
+    agent_modes: {},
+    ...overrides,
+  };
+}
+
+const APPROVED = caseFile({
+  status: "approved",
+  review: {
+    decision: "approve",
+    reason: "Clear cash-out.",
+    reviewed_at: "2026-12-12T10:02:00Z",
+    actions: [{ kind: "hold_withdrawal", account_id: "acc_000201", event_id: "evt_wd" }],
+  },
+});
+
+test("approving a case file sends the decision and shows the action applied", async () => {
+  routes["/api/cases/case_0001/review"] = () => Response.json(APPROVED);
+  render(<App />);
+  emit("case", caseFile());
+  openCase();
+
+  fireEvent.change(screen.getByLabelText("Reason (optional)"), { target: { value: "Clear cash-out." } });
+  fireEvent.click(screen.getByRole("button", { name: "Approve: hold withdrawal" }));
+
+  const detail = screen.getByRole("region", { name: "R1 Low-trade cash-out" });
+  await within(detail).findByText("Withdrawal evt_wd held");
+  expect(requests).toContainEqual({
+    url: "/api/cases/case_0001/review",
+    method: "POST",
+    body: { decision: "approve", reason: "Clear cash-out." },
+  });
+  expect(detail.textContent).toContain("Approved");
+  expect(detail.textContent).toContain("Clear cash-out.");
+  expect(within(detail).queryByRole("button", { name: /Approve/ })).toBeNull();
+});
+
+test("rejecting a case file applies nothing", async () => {
+  routes["/api/cases/case_0001/review"] = () =>
+    Response.json(
+      caseFile({ status: "rejected", review: { decision: "reject", reason: null, reviewed_at: "2026-12-12T10:02:00Z", actions: [] } }),
+    );
+  render(<App />);
+  emit("case", caseFile());
+  openCase();
+
+  fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+
+  expect(await screen.findByText(/Rejected .* nothing was applied/)).toBeTruthy();
+  expect(requests).toContainEqual({
+    url: "/api/cases/case_0001/review",
+    method: "POST",
+    body: { decision: "reject", reason: null },
+  });
+});
+
+test("a refused review shows the server's reason", async () => {
+  routes["/api/cases/case_0001/review"] = () =>
+    Response.json({ detail: "the case is approved, not awaiting review" }, { status: 409 });
+  render(<App />);
+  emit("case", caseFile());
+  openCase();
+
+  fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+
+  expect(await screen.findByText("the case is approved, not awaiting review")).toBeTruthy();
+});
+
+test("only a case file awaiting review can be approved or rejected", () => {
+  render(<App />);
+  emit("case", caseFile({ status: "needs_manual", report: null, errors: ["the case file was rejected twice"] }));
+
+  openCase();
+
+  expect(screen.queryByRole("button", { name: /Approve/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
+});
+
+test("a reviewed case shows its status in the queue", () => {
+  render(<App />);
+
+  emit("case", APPROVED);
+
+  expect(screen.getByRole("button", { name: /R1 Low-trade cash-out/ }).textContent).toContain("Approved");
+});
+
+test("the scorecard shows each measure with what it is out of", async () => {
+  routes["/api/scorecard"] = () =>
+    Response.json(
+      scorecard({
+        fraud_runs: 30,
+        rule_recall: { hits: 29, total: 30, value: 29 / 30 },
+        high_flag_precision: { hits: 30, total: 30, value: 1 },
+        typology_accuracy: { hits: 27, total: 30, value: 0.9 },
+        false_alarm_rate: { hits: 1, total: 20, value: 0.05 },
+        first_pass_valid: { hits: 50, total: 54, value: 50 / 54 },
+        median_seconds_to_case_file: 21.4,
+        timed_cases: 30,
+        investigations: 54,
+        avg_tokens_per_case: 8300,
+        avg_cost_per_case_usd: 0,
+        agent_modes: { live: 54 },
+      }),
+    );
+  render(<App />);
+
+  const panel = screen.getByRole("region", { name: "Scorecard" });
+  const tile = async (label: string) => (await within(panel).findByText(label)).closest("div")?.textContent ?? "";
+
+  expect(await tile("Rule recall")).toContain("97%");
+  expect(await tile("Rule recall")).toContain("29 of 30 fraud runs");
+  expect(await tile("Typology accuracy")).toContain("90%");
+  expect(await tile("False alarms on look-alikes")).toContain("5%");
+  expect(await tile("Median time to case file")).toContain("21 s");
+  expect(await tile("Tokens per case")).toContain("8.3K");
+  expect(await tile("Tokens per case")).toContain("$0, free tier");
+  expect(panel.textContent).toContain("against the simulator's ground truth");
+});
+
+test("an empty scorecard says nothing has been scored yet", async () => {
+  render(<App />);
+
+  const panel = screen.getByRole("region", { name: "Scorecard" });
+
+  expect(await within(panel).findByText(/No scenario has finished yet/)).toBeTruthy();
+  expect(within(panel).getAllByText("–").length).toBeGreaterThan(0);
 });

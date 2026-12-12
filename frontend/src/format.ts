@@ -1,6 +1,15 @@
 // Wording and formatting used across the page. Labels that must stay honest (price source,
 // how a case file was produced) live here so tests can pin them.
-import type { AgentMode, CaseMode, CaseStatus, PlatformEvent, PriceSource, Severity, Tick } from "./types";
+import type {
+  AgentMode,
+  AppliedAction,
+  CaseMode,
+  CaseStatus,
+  PlatformEvent,
+  PriceSource,
+  Severity,
+  Tick,
+} from "./types";
 
 export const PRICE_LABELS: Record<PriceSource | "none", string> = {
   live: "Live prices",
@@ -28,7 +37,32 @@ export const STATUS_LABELS: Record<CaseStatus, string> = {
   needs_manual: "Needs manual review",
   rate_limited: "Rate limited",
   superseded: "Superseded",
+  approved: "Approved",
+  rejected: "Rejected",
 };
+
+// What an approved case file did to the simulated accounts.
+export function describeAction(action: AppliedAction): string {
+  switch (action.kind) {
+    case "hold_withdrawal":
+      return `Withdrawal ${action.event_id ?? "?"} held`;
+    case "restrict_account":
+      return `${action.account_id} restricted`;
+    case "request_documents":
+      return `Documents requested from ${action.account_id}`;
+    case "monitor":
+      return `${action.account_id} added to monitoring`;
+    case "escalate":
+      return `${action.account_id} escalated`;
+    case "no_action":
+      return "Nothing to apply";
+  }
+}
+
+// Large numbers, shortened: 950, 8.3K, 1.2M.
+export function compact(value: number): string {
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
 
 export const SEVERITY_LABELS: Record<Severity, string> = {
   high: "High",

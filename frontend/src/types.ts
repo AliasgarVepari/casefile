@@ -57,7 +57,9 @@ export type CaseStatus =
   | "awaiting_review"
   | "needs_manual"
   | "rate_limited"
-  | "superseded";
+  | "superseded"
+  | "approved"
+  | "rejected";
 
 export type CaseMode = "live" | "recorded" | "scripted";
 
@@ -69,7 +71,7 @@ export type CaseReport = {
   typology: string;
   innocent_explanation: string;
   confidence: number;
-  recommended_action: string;
+  recommended_action: RecommendedAction;
 };
 
 export type TraceEntry = {
@@ -81,6 +83,24 @@ export type TraceEntry = {
   input_tokens: number | null;
   output_tokens: number | null;
   error: string | null;
+};
+
+export type RecommendedAction =
+  | "no_action"
+  | "monitor"
+  | "request_documents"
+  | "hold_withdrawal"
+  | "restrict_account"
+  | "escalate";
+
+// A simulated action applied when a person approved the case file.
+export type AppliedAction = { kind: RecommendedAction; account_id: string; event_id: string | null };
+
+export type Review = {
+  decision: "approve" | "reject";
+  reason: string | null;
+  reviewed_at: string;
+  actions: AppliedAction[];
 };
 
 export type CaseFile = {
@@ -95,6 +115,8 @@ export type CaseFile = {
   report: CaseReport | null;
   errors: string[];
   trace: TraceEntry[];
+  finished_at?: string | null;
+  review?: Review | null;
 };
 
 export type ScenarioInfo = {
@@ -110,4 +132,26 @@ export type Injected = {
   name: string;
   accounts: string[];
   started_at: string;
+};
+
+export type Rate = { hits: number; total: number; value: number | null };
+
+// GET /api/scorecard (backend app/scoring/scorecard.py, where each measure is defined).
+export type Scorecard = {
+  fraud_runs: number;
+  look_alike_runs: number;
+  flags: number;
+  rule_recall: Rate;
+  rule_precision: Rate;
+  high_flag_precision: Rate;
+  typology_accuracy: Rate;
+  false_alarm_rate: Rate;
+  first_pass_valid: Rate;
+  median_seconds_to_case_file: number | null;
+  timed_cases: number;
+  investigations: number;
+  avg_tokens_per_case: number | null;
+  avg_cost_per_case_usd: number | null;
+  priced: boolean;
+  agent_modes: Record<string, number>;
 };

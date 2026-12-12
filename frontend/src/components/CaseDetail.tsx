@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { ApiError, postJson } from "../api";
-import { clockTime, humanise, MODE_LABELS, RULE_NAMES, SEVERITY_LABELS, STATUS_LABELS } from "../format";
-import type { AgentMode, CaseFile, TraceEntry } from "../types";
+import {
+  clockTime,
+  describeAction,
+  humanise,
+  MODE_LABELS,
+  RULE_NAMES,
+  SEVERITY_LABELS,
+  STATUS_LABELS,
+} from "../format";
+import type { AgentMode, CaseFile, Review, TraceEntry } from "../types";
 import { EvidenceList, RawEvent } from "./Evidence";
 
 type Props = {
@@ -9,6 +17,8 @@ type Props = {
   agent: AgentMode | null;
   evidence: string | null;
   onEvidence: (eventId: string | null) => void;
+  // A case file the server returned after a change made here (a review).
+  onCase: (file: CaseFile) => void;
 };
 
 function Trace({ trace }: { trace: TraceEntry[] }) {
@@ -75,7 +85,84 @@ function Waiting({ file, agent }: { file: CaseFile; agent: AgentMode | null }) {
   );
 }
 
-export function CaseDetail({ file, agent, evidence, onEvidence }: Props) {
+// A person's decision. The agent only recommends: approving is what applies the action.
+function Decide({ file, onCase }: { file: CaseFile; onCase: (file: CaseFile) => void }) {
+  const [reason, setReason] = useState("");
+  const [state, setState] = useState<{ sending: boolean; error: string | null }>({ sending: false, error: null });
+  if (file.status !== "awaiting_review" || !file.report) return null;
+
+  const action = file.report.recommended_action;
+  const approve = action === "no_action" ? "Approve (no action)" : `Approve: ${humanise(action).toLowerCase()}`;
+  const send = (decision: "approve" | "reject") => {
+    setState({ sending: true, error: null });
+    postJson<CaseFile>(`/api/cases/${encodeURIComponent(file.case_id)}/review`, {
+      decision,
+      reason: reason.trim() || null,
+    })
+      .then((updated) => {
+        setState({ sending: false, error: null });
+        onCase(updated);
+      })
+      .catch((error: unknown) =>
+        setState({ sending: false, error: error instanceof ApiError ? error.message : "Request failed" }),
+      );
+  };
+  return (
+    <section className="decide" aria-labelledby="decide-title">
+      <h3 id="decide-title">Your decision</h3>
+      <label htmlFor="review-reason">Reason (optional)</label>
+      <textarea
+        id="review-reason"
+        rows={2}
+        maxLength={500}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+      />
+      <div className="decide-buttons">
+        <button type="button" className="primary" disabled={state.sending} onClick={() => send("approve")}>
+          {approve}
+        </button>
+        <button type="button" className="ghost" disabled={state.sending} onClick={() => send("reject")}>
+          Reject
+        </button>
+      </div>
+      <p className="muted small">Approving acts on the simulated accounts only. Rejecting applies nothing.</p>
+      {state.error && (
+        <p className="error" role="alert">
+          {state.error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Decision({ review }: { review: Review }) {
+  const when = `${clockTime(review.reviewed_at)} UTC`;
+  return (
+    <section className={`decision decision-${review.decision}`} aria-labelledby="decision-title">
+      <h3 id="decision-title">Decision</h3>
+      {review.decision === "approve" ? (
+        <>
+          <p>Approved at {when}. Simulated actions applied:</p>
+          {review.actions.length > 0 ? (
+            <ul>
+              {review.actions.map((action, index) => (
+                <li key={index}>{describeAction(action)}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">None: the recommendation was no action.</p>
+          )}
+        </>
+      ) : (
+        <p>Rejected at {when}: nothing was applied.</p>
+      )}
+      {review.reason && <blockquote>{review.reason}</blockquote>}
+    </section>
+  );
+}
+
+export function CaseDetail({ file, agent, evidence, onEvidence, onCase }: Props) {
   if (!file) {
     return (
       <section className="panel detail" aria-labelledby="detail-title">
@@ -149,6 +236,7 @@ export function CaseDetail({ file, agent, evidence, onEvidence }: Props) {
             </div>
           </dl>
           <p className="muted small">The agent only recommends. Nothing happens to an account until a person approves.</p>
+          {file.review ? <Decision review={file.review} /> : <Decide key={file.case_id} file={file} onCase={onCase} />}
 
           <h3>Findings</h3>
           <ul className="findings">

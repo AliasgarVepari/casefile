@@ -3,6 +3,7 @@ import { CaseDetail } from "./components/CaseDetail";
 import { CaseQueue } from "./components/CaseQueue";
 import { EventFeed } from "./components/EventFeed";
 import { InjectMenu } from "./components/InjectMenu";
+import { ScorecardPanel } from "./components/ScorecardPanel";
 import { TopBar } from "./components/TopBar";
 import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
 import { RULE_NAMES } from "./format";
@@ -90,6 +91,8 @@ export function App() {
         )}
       </div>
 
+      <ScorecardPanel />
+
       <main className="board">
         <EventFeed
           events={live.events}
@@ -105,6 +108,7 @@ export function App() {
           agent={agent}
           evidence={evidence}
           onEvidence={setEvidence}
+          onCase={(updated) => dispatch({ type: "cases", cases: [updated] })}
         />
       </main>
 
