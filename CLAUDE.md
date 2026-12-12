@@ -2,8 +2,8 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M3 done (scaffold, event backbone, market data, scenarios and ground
-truth); M4 (detection) onwards not started.
+change. Current state: M0 to M4 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection); M5 (agent) onwards not started.
 
 ## Commands
 
@@ -37,7 +37,10 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
       `POST /api/scenarios/{id}/inject`, or at random) and reserves their accounts.
     - `ground_truth.py` — the answers. Only the scorecard (M7) may read it.
   - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
-  - `detection`, `agent`, `cases`, `scoring` — empty until their milestones.
+  - `detection` — `Detector` (rules R1 to R5 in `rules.py`, a rolling `History` in event time,
+    deduplication), `DetectionConfig` (every threshold and window), and the bus `worker.py`.
+    Flags go out on the `FLAGS` topic and into the `flags` table; `GET /api/flags` lists them.
+  - `agent`, `cases`, `scoring` — empty until their milestones.
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict). Tests sit next to the code as `*.test.tsx`.
 - The backend serves `frontend/dist` as static files when it exists. In dev, Vite proxies
@@ -88,6 +91,10 @@ written straight to their own table, never published on the bus.
 - Market data is read-only. The tick client may only send `active_symbols`, `ticks` and
   `forget` (a test pins this). Re-read https://developers.deriv.com/llms/ticks.md before
   changing it; `tests/fake_deriv.py` holds message shapes captured from the live API.
+- Rules are loose on purpose: each also flags its look-alike, graded low; the full fraud pattern
+  is high. One open flag per rule and account group; a more severe finding supersedes the open
+  flag. Check rule changes against background traffic too (`tests/test_detection_scenarios.py`),
+  not just hand-built sequences.
 - Scenario events must look exactly like ordinary ones: same `Actions`, no marker in the payload.
   A scenario's accounts are reserved while it runs, so background traffic does not blur its pattern.
 - Tick epochs are Deriv's server time and event times are this machine's; they can differ by a

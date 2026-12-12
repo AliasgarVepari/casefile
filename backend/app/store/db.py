@@ -81,6 +81,21 @@ ticks_table = Table(
     Index("ix_ticks_epoch", "epoch"),
 )
 
+flags_table = Table(
+    "flags",
+    metadata,
+    Column("flag_id", String, primary_key=True),
+    Column("rule_id", String, nullable=False),
+    Column("account_ids", JSON, nullable=False),
+    Column("triggering_event_ids", JSON, nullable=False),
+    Column("severity", String, nullable=False),
+    Column("reason", String, nullable=False),
+    Column("created_at", UTCDateTime, nullable=False),
+    Column("status", String, nullable=False),
+    Column("supersedes", JSON, nullable=False),
+    Index("ix_flags_status_time", "status", "created_at"),
+)
+
 
 class Database:
     """One SQLite file. The whole world lives in it and is rebuilt on every start."""

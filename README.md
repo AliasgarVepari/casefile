@@ -10,12 +10,14 @@ ordinary activity (logins, deposits, trades, withdrawals) and stores it in SQLit
 from live ticks on Deriv's public market data feed; if the feed is unavailable the app switches to
 simulated prices and says so. Five fraud patterns and four innocent look-alikes can be played into
 that traffic on demand (`POST /api/scenarios/{id}/inject`) and also happen at random a few times an
-hour; the simulator records which accounts and events each one involved, for scoring later. Not
-built yet: detection rules, the agent and the investigation UI. The full write-up comes with
+hour; the simulator records which accounts and events each one involved, for scoring later. Five
+deterministic rules watch every event and raise flags, citing the events that triggered them. Not
+built yet: the agent and the investigation UI. The full write-up comes with
 milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
-Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds. On a real
-platform the same patterns unfold over hours or days.
+Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the
+detection rules look back over windows of one to five minutes. On a real platform the same
+patterns unfold over hours or days, and the windows would be that long too.
 
 ## Run it
 

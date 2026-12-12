@@ -1,9 +1,10 @@
 import logging
 
 from app.bus.base import EventBus
-from app.bus.topics import ACCOUNTS, EVENTS, TICKS
+from app.bus.topics import ACCOUNTS, EVENTS, FLAGS, TICKS
 from app.store.accounts import AccountStore
 from app.store.events import EventStore
+from app.store.flags import FlagStore
 from app.store.ticks import TickStore
 
 logger = logging.getLogger(__name__)
@@ -71,3 +72,18 @@ class TickWriter:
                     await self._ticks.prune(tick.epoch - self._retention_s)
                 except Exception:
                     logger.exception("could not prune old ticks")
+
+
+class FlagWriter:
+    """Persists every flag as it is raised and each time its status changes."""
+
+    def __init__(self, bus: EventBus, flags: FlagStore) -> None:
+        self._flags = flags
+        self._feed = bus.subscribe(FLAGS, name="flag-store")
+
+    async def run(self) -> None:
+        async for flag in self._feed:
+            try:
+                await self._flags.save(flag)
+            except Exception:
+                logger.exception("could not store flag %s", flag.flag_id)

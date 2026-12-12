@@ -10,6 +10,8 @@ from pydantic import BaseModel
 
 from app.bus import InMemoryBus
 from app.config import Settings
+from app.detection import Detector
+from app.detection.worker import DetectionWorker
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
@@ -17,8 +19,8 @@ from app.market.deriv import Connect, open_websocket
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
-from app.store import AccountStore, Database, EventStore, TickStore
-from app.store.writer import StoreWriter, TickWriter
+from app.store import AccountStore, Database, EventStore, FlagStore, TickStore
+from app.store.writer import FlagWriter, StoreWriter, TickWriter
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,7 @@ class WorldStatus(BaseModel):
     # The symbols being priced by that source right now.
     symbols: list[str]
     scenarios_running: int
+    flags_open: int
 
 
 def _report_crash(task: asyncio.Task[None]) -> None:
@@ -56,6 +59,7 @@ class Runtime:
         self.events = EventStore(self.db)
         self.accounts = AccountStore(self.db)
         self.ticks = TickStore(self.db)
+        self.flags = FlagStore(self.db)
         # The answers, kept apart from everything detection and the agent can reach.
         self.ground_truth = GroundTruthStore(self.db)
         await self.ground_truth.create_schema(fresh=True)
@@ -64,11 +68,15 @@ class Runtime:
         # Consumers subscribe before any producer starts, so nothing is published unheard.
         self.writer = StoreWriter(self.bus, self.events, self.accounts)
         self.tick_writer = TickWriter(self.bus, self.ticks, retention_s=settings.tick_retention_s)
+        self.flag_writer = FlagWriter(self.bus, self.flags)
 
         factory = AccountFactory(rng)
         population = factory.generate(settings.population_size)
         await self.accounts.upsert_many(population)
         self.world = World(population, factory, rng)
+        # One ID sequence for everyone, so IDs sort in the order things happened.
+        ids = IdGenerator()
+        self.detection = DetectionWorker(self.bus, Detector(ids, profiles=population))
 
         self.prices = PriceBook()
         self.feed = MarketFeed(
@@ -88,8 +96,6 @@ class Runtime:
             rng=random.Random(settings.seed),
         )
 
-        # One ID sequence for everyone, so event IDs sort in the order events happened.
-        ids = IdGenerator()
         traffic_config = TrafficConfig(
             min_eps=settings.traffic_min_eps, max_eps=settings.traffic_max_eps
         )
@@ -117,6 +123,9 @@ class Runtime:
             self._spawn(self.writer.run_events(), "event-store"),
             self._spawn(self.writer.run_accounts(), "account-store"),
             self._spawn(self.tick_writer.run(), "tick-store"),
+            self._spawn(self.flag_writer.run(), "flag-store"),
+            self._spawn(self.detection.run_events(), "detection"),
+            self._spawn(self.detection.run_accounts(), "detection-accounts"),
         ]
         if settings.simulator_enabled:
             self._producers = [
@@ -146,6 +155,7 @@ class Runtime:
             price_source=self.feed.source,
             symbols=self.prices.symbols(),
             scenarios_running=len(self.director.active),
+            flags_open=len(self.detection.detector.open_flags),
         )
 
     @staticmethod
