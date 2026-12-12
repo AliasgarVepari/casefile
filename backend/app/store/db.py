@@ -97,6 +97,21 @@ flags_table = Table(
 )
 
 
+# One row per case file. The whole case (flag, report, trace) is kept as one JSON document;
+# the columns beside it are only there to look cases up.
+cases_table = Table(
+    "cases",
+    metadata,
+    Column("case_id", String, primary_key=True),
+    Column("flag_id", String, nullable=False, unique=True),
+    Column("status", String, nullable=False),
+    Column("created_at", UTCDateTime, nullable=False),
+    Column("updated_at", UTCDateTime, nullable=False),
+    Column("document", JSON, nullable=False),
+    Index("ix_cases_status_time", "status", "created_at"),
+)
+
+
 class Database:
     """One SQLite file. The whole world lives in it and is rebuilt on every start."""
 

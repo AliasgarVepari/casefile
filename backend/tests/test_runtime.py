@@ -31,6 +31,8 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "tick_interval_s": 0.01,
         "price_feed": "simulated",
         "scenario_random_per_hour": 0,
+        # Never a real model in tests, even if a key is set in the shell.
+        "gemini_api_key": None,
     }
     return Settings(_env_file=None, **{**values, **overrides})
 

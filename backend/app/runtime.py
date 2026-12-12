@@ -8,7 +8,14 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from app.agent.llm.base import LLMClient
+from app.agent.llm.gemini import GeminiClient
+from app.agent.llm.throttle import Throttled
+from app.agent.loop import Investigator, Limits
+from app.agent.tools import InvestigationTools
+from app.agent.validator import CaseValidator
 from app.bus import InMemoryBus
+from app.cases.queue import AgentMode, InvestigationQueue, QueueConfig
 from app.config import Settings
 from app.detection import Detector
 from app.detection.worker import DetectionWorker
@@ -19,7 +26,7 @@ from app.market.deriv import Connect, open_websocket
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
-from app.store import AccountStore, Database, EventStore, FlagStore, TickStore
+from app.store import AccountStore, CaseStore, Database, EventStore, FlagStore, TickStore
 from app.store.writer import FlagWriter, StoreWriter, TickWriter
 
 logger = logging.getLogger(__name__)
@@ -35,6 +42,11 @@ class WorldStatus(BaseModel):
     symbols: list[str]
     scenarios_running: int
     flags_open: int
+    # "live" (a real model), "scripted" (the test fake) or "off" (no API key).
+    agent: AgentMode
+    model: str | None
+    # Case files by status.
+    cases: dict[str, int]
 
 
 def _report_crash(task: asyncio.Task[None]) -> None:
@@ -42,10 +54,29 @@ def _report_crash(task: asyncio.Task[None]) -> None:
         logger.error("background task %s died", task.get_name(), exc_info=task.exception())
 
 
+def build_llm(settings: Settings) -> LLMClient | None:
+    """The configured model, behind our per-minute cap, or None without an API key."""
+    if settings.llm_provider != "gemini" or settings.gemini_api_key is None:
+        return None
+    key = settings.gemini_api_key.get_secret_value()
+    if not key:
+        return None
+    client = GeminiClient(key, settings.llm_model, timeout_s=settings.llm_request_timeout_s)
+    return Throttled(client, settings.llm_requests_per_minute)
+
+
 class Runtime:
-    def __init__(self, settings: Settings, *, connect: Connect = open_websocket) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        connect: Connect = open_websocket,
+        llm: LLMClient | None = None,
+    ) -> None:
+        """`llm` replaces the configured model (tests pass a scripted one)."""
         self.settings = settings
         self._connect = connect
+        self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
         self._consumers: list[asyncio.Task[None]] = []
 
@@ -60,6 +91,7 @@ class Runtime:
         self.accounts = AccountStore(self.db)
         self.ticks = TickStore(self.db)
         self.flags = FlagStore(self.db)
+        self.cases = CaseStore(self.db)
         # The answers, kept apart from everything detection and the agent can reach.
         self.ground_truth = GroundTruthStore(self.db)
         await self.ground_truth.create_schema(fresh=True)
@@ -77,6 +109,26 @@ class Runtime:
         # One ID sequence for everyone, so IDs sort in the order things happened.
         ids = IdGenerator()
         self.detection = DetectionWorker(self.bus, Detector(ids, profiles=population))
+        llm = self._llm or build_llm(settings)
+        investigator = None
+        if llm is not None:
+            investigator = Investigator(
+                llm,
+                InvestigationTools(self.events, self.accounts, self.ticks),
+                CaseValidator(self.events, self.accounts),
+                Limits(
+                    max_tool_calls=settings.agent_max_tool_calls,
+                    timeout_s=settings.agent_timeout_s,
+                ),
+            )
+        self.investigations = InvestigationQueue(
+            self.bus,
+            self.cases,
+            self.events,
+            ids,
+            investigator,
+            QueueConfig(concurrency=settings.agent_concurrency),
+        )
 
         self.prices = PriceBook()
         self.feed = MarketFeed(
@@ -126,6 +178,7 @@ class Runtime:
             self._spawn(self.flag_writer.run(), "flag-store"),
             self._spawn(self.detection.run_events(), "detection"),
             self._spawn(self.detection.run_accounts(), "detection-accounts"),
+            self._spawn(self.investigations.run(), "investigations"),
         ]
         if settings.simulator_enabled:
             self._producers = [
@@ -156,6 +209,9 @@ class Runtime:
             symbols=self.prices.symbols(),
             scenarios_running=len(self.director.active),
             flags_open=len(self.detection.detector.open_flags),
+            agent=self.investigations.agent_mode,
+            model=self.investigations.model,
+            cases=self.investigations.counts(),
         )
 
     @staticmethod

@@ -16,9 +16,18 @@ class Settings(BaseSettings):
     # Owner's choice: Google Gemini on the free tier (overrides the brief's Anthropic default).
     llm_provider: str = "gemini"
     llm_model: str = "gemini-4-hydrogen"
-    # Absent key means replay mode: recorded investigations, labelled as such in the UI.
+    # Without a key no investigation runs: cases wait in the queue and the page says the agent
+    # is off. (From M8, recorded runs fill in, labelled as such.)
     gemini_api_key: SecretStr | None = None
     daily_investigation_budget: int = 150
+    # Our own cap, kept under the free tier's per-minute request limit (shown in AI Studio).
+    llm_requests_per_minute: int = 10
+    llm_request_timeout_s: float = 30.0
+
+    # Investigations (brief, section 8): limits per investigation, and how many run at once.
+    agent_max_tool_calls: int = 12
+    agent_timeout_s: float = 60.0
+    agent_concurrency: int = 2
 
     # Built frontend, served as static files when the directory exists.
     frontend_dist: Path = REPO_ROOT / "frontend" / "dist"
