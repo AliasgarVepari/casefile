@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from app.agent.llm.base import Item, LLMClient, ModelTurn, NotRecorded, ToolSpec
+from app.agent.llm.base import Item, LLMClient, LLMError, ModelTurn, NotRecorded, ToolSpec
 from app.agent.llm.replay import DIRECTORY as AGENT_DIRECTORY
 from app.agent.llm.replay import RecordedInvestigation, ReplayLLM
 from app.agent.loop import Investigator, Limits, Outcome
@@ -80,6 +80,35 @@ class _Capture:
     def take(self) -> list[Item]:
         taken, self._conversation = self._conversation, []
         return taken
+
+
+class Spend:
+    """Counts what the model costs and refuses further requests once the cap is reached.
+
+    The check comes before each request, so a run can pass the cap by at most the requests
+    already in flight (one per investigation running at once, about $0.03 each)."""
+
+    def __init__(self, inner: LLMClient, *, usd_in: float, usd_out: float, cap_usd: float) -> None:
+        self.inner = inner
+        self.model = inner.model
+        self.mode = inner.mode
+        self.usd = 0.0
+        self.cap_usd = cap_usd
+        self._usd_in = usd_in / 1_000_000
+        self._usd_out = usd_out / 1_000_000
+
+    @property
+    def exhausted(self) -> bool:
+        return self.usd >= self.cap_usd
+
+    async def next_turn(self, system: str, history: list[Item], tools: list[ToolSpec]) -> ModelTurn:
+        if self.exhausted:
+            raise LLMError(f"the spending cap of ${self.cap_usd:.2f} for this recording is reached")
+        turn = await self.inner.next_turn(system, history, tools)
+        self.usd += (turn.input_tokens or 0) * self._usd_in + (
+            turn.output_tokens or 0
+        ) * self._usd_out
+        return turn
 
 
 async def play(
@@ -273,24 +302,34 @@ class Log:
             print(line, file=sys.stderr, flush=True)
 
 
-async def _main(codes: list[str]) -> int:
+async def _main(codes: list[str], cap_usd: float) -> int:
     from app.config import get_settings
     from app.runtime import build_llm
     from app.scoring.evaluate import LIVE_MAX_WAIT_S
 
     settings = get_settings()
-    llm = build_llm(settings, max_wait_s=LIVE_MAX_WAIT_S)
-    if llm is None:
+    live = build_llm(settings, max_wait_s=LIVE_MAX_WAIT_S)
+    if live is None:
         print("make record needs GEMINI_API_KEY in .env", file=sys.stderr)
         return 2
+    llm = Spend(
+        live,
+        usd_in=settings.llm_usd_per_million_input_tokens,
+        usd_out=settings.llm_usd_per_million_output_tokens,
+        cap_usd=cap_usd,
+    )
     limits = Limits(
         max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s
     )
     failed: dict[str, list[str]] = {}
     for index, code in enumerate(codes):
+        if llm.exhausted:
+            failed[code] = [f"not tried: the spending cap of ${cap_usd:.2f} is reached"]
+            continue
         found = await record(code, llm, seed=RECORD_SEED + index, limits=limits, log=Log())
         if found:
             failed[code] = found
+        print(f"  spent so far: ${llm.usd:.2f} of ${cap_usd:.2f}", file=sys.stderr, flush=True)
     for code, found in failed.items():
         print(f"{code} not recorded: {'; '.join(found)}", file=sys.stderr)
     return 1 if failed else 0
@@ -299,11 +338,17 @@ async def _main(codes: list[str]) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="make record", description=__doc__.splitlines()[0])
     parser.add_argument("codes", nargs="*", default=list(CATALOGUE), help="default: all nine")
+    parser.add_argument(
+        "--max-usd",
+        type=float,
+        default=1.85,
+        help="stop asking the model once this much is spent (default 1.85; owner approved $2)",
+    )
     options = parser.parse_args(argv)
     unknown = [code for code in options.codes if code not in CATALOGUE]
     if unknown:
         parser.error(f"unknown scenario {', '.join(unknown)}")
-    return asyncio.run(_main(options.codes))
+    return asyncio.run(_main(options.codes, options.max_usd))
 
 
 if __name__ == "__main__":

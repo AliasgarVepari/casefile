@@ -82,3 +82,19 @@ async def test_every_committed_recording_still_replays(code: str) -> None:
         assert done.outcome.report is not None
         if CATALOGUE[code].fraud:
             assert done.outcome.report.typology == CATALOGUE[code].typology
+
+
+async def test_recording_stops_asking_the_model_once_the_spending_cap_is_reached() -> None:
+    from app.agent.llm.base import LLMError, ModelTurn
+    from app.scoring.record import Spend
+
+    # 100,000 input and 10,000 output tokens: $0.15 + $0.075 = $0.225 a turn.
+    turn = ModelTurn(text="done", input_tokens=100_000, output_tokens=10_000)
+    spend = Spend(ScriptedLLM([turn] * 10), usd_in=1.50, usd_out=7.50, cap_usd=0.50)
+
+    for _ in range(3):  # 0, 0.225 and 0.45 are under the cap, so all three are asked
+        await spend.next_turn("system", [], [])
+
+    assert round(spend.usd, 3) == 0.675
+    with pytest.raises(LLMError, match=r"spending cap of \$0.50"):
+        await spend.next_turn("system", [], [])
