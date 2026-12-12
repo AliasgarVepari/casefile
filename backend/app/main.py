@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -22,6 +23,7 @@ from app.cases.agents import DailyBudget
 from app.config import Settings, get_settings
 from app.metrics import Metrics
 from app.runtime import Runtime
+from app.world_reset import WorldKeeper
 
 
 class FrontendFiles(StaticFiles):
@@ -45,13 +47,20 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = Runtime(settings, llm=llm, metrics=metrics, budget=budget)
-        await runtime.start()
-        app.state.runtime = runtime
+        keeper = WorldKeeper(
+            app.state,
+            lambda: Runtime(settings, llm=llm, metrics=metrics, budget=budget),
+            settings,
+        )
+        await keeper.start()
+        app.state.world = keeper
+        resets = asyncio.create_task(keeper.run(), name="world-reset")
         try:
             yield
         finally:
-            await runtime.stop()
+            resets.cancel()
+            await asyncio.gather(resets, return_exceptions=True)
+            await keeper.stop()
 
     app = FastAPI(
         title="Casefile",

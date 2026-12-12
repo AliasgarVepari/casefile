@@ -1,11 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { App } from "./App";
+import { App, RELOAD_AFTER_RESET_MS } from "./App";
+import { RECONNECT_MS } from "./live";
+import { reloadPage } from "./reload";
 import type { CaseFile, PlatformEvent, Scorecard, Tick, WorldStatus } from "./types";
+
+vi.mock("./reload", () => ({ reloadPage: vi.fn() }));
 
 // A stand-in for the browser's EventSource, so tests can push stream messages.
 class FakeEventSource {
   static last: FakeEventSource;
+  static opened = 0;
+  readyState = 0;
   readonly listeners = new Map<string, ((message: MessageEvent<string>) => void)[]>();
   onopen: (() => void) | null = null;
   onerror: (() => void) | null = null;
@@ -13,6 +19,7 @@ class FakeEventSource {
 
   constructor(readonly url: string) {
     FakeEventSource.last = this;
+    FakeEventSource.opened += 1;
   }
 
   addEventListener(kind: string, listener: (message: MessageEvent<string>) => void) {
@@ -21,6 +28,7 @@ class FakeEventSource {
 
   close() {
     this.closed = true;
+    this.readyState = 2;
   }
 }
 
@@ -330,6 +338,61 @@ test("with the agent off for another reason, the page gives that reason", () => 
   emit("status", status({ agent: "off", agent_note: "today's budget of live investigations is spent" }));
 
   expect(screen.getByTestId("agent-off").textContent).toContain("today's budget of live investigations is spent");
+});
+
+test("when the world is reset the page says why, stops listening and reloads", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    render(<App />);
+    const stream = FakeEventSource.last;
+
+    emit("reset", { reason: "the world resets every 6 hours" });
+
+    expect(screen.getByTestId("world-reset").textContent).toContain("(the world resets every 6 hours)");
+    expect(stream.closed).toBe(true);
+    expect(reloadPage).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(RELOAD_AFTER_RESET_MS));
+    expect(reloadPage).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+    vi.mocked(reloadPage).mockClear();
+  }
+});
+
+test("a refused stream is opened again a little later", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    render(<App />);
+    const refused = FakeEventSource.last;
+    const before = FakeEventSource.opened;
+
+    act(() => {
+      refused.readyState = 2; // what the browser does after a 503
+      refused.onerror?.();
+    });
+    expect(screen.getByText("Reconnecting…")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(RECONNECT_MS));
+
+    expect(FakeEventSource.opened).toBe(before + 1);
+    expect(FakeEventSource.last).not.toBe(refused);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("a dropped stream is left to the browser to reopen", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    render(<App />);
+    const before = FakeEventSource.opened;
+
+    act(() => FakeEventSource.last.onerror?.()); // still CONNECTING: the browser retries
+    act(() => vi.advanceTimersByTime(RECONNECT_MS));
+
+    expect(FakeEventSource.opened).toBe(before);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("a newer version of a case replaces the older one, and an older one is ignored", () => {

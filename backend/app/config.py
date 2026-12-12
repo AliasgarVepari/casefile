@@ -35,6 +35,11 @@ class Settings(BaseSettings):
     # Low flags are investigated live without a visitor asking only while more than this share
     # of the day's budget is left (1 turns that off).
     spare_budget_share: float = 0.5
+    # World reset (M8): a new world every this many seconds, or once the database passes this
+    # many MB, checked every `world_reset_check_s`. 0 turns either limit off.
+    world_reset_every_s: float = 6 * 3600.0
+    world_reset_db_mb: float = 200.0
+    world_reset_check_s: float = 30.0
     # Our own cap, kept under the project's per-minute request limit (shown in AI Studio).
     llm_requests_per_minute: int = 10
     # The turn that writes the case file is the slow one: 14 to 22 s in the first live runs.

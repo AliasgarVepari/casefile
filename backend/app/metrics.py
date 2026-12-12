@@ -57,6 +57,11 @@ class Metrics:
             ["direction", "mode"],
             registry=self.registry,
         )
+        self.world_resets = Counter(
+            "casefile_world_resets",
+            "Worlds replaced by a new one (every few hours, or when the database grew too big).",
+            registry=self.registry,
+        )
 
 
 class MetricsWorker:

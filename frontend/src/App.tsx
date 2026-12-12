@@ -8,7 +8,11 @@ import { TopBar } from "./components/TopBar";
 import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
 import { RECORDED_RUN_NOTE, RULE_NAMES } from "./format";
 import { useLive } from "./live";
+import { reloadPage } from "./reload";
 import type { CaseFile, Injected } from "./types";
+
+// After the server says the world was reset, the page reloads this long later.
+export const RELOAD_AFTER_RESET_MS = 4_000;
 
 function useNow(everyMs: number): number {
   const [now, setNow] = useState(() => Date.now());
@@ -72,11 +76,25 @@ export function App() {
   }, []);
 
   const agent = live.status?.agent ?? null;
+
+  // A reset world: give people a moment to read why, then load the new one.
+  useEffect(() => {
+    if (live.reset === null) return;
+    const timer = window.setTimeout(reloadPage, RELOAD_AFTER_RESET_MS);
+    return () => window.clearTimeout(timer);
+  }, [live.reset]);
   const note = live.status?.agent_note ?? null;
 
   return (
     <div className="shell">
       <TopBar status={live.status} prices={live.prices} connection={live.connection} now={now} />
+
+      {live.reset && (
+        <p className="world-reset" role="alert" data-testid="world-reset">
+          This world has ended ({live.reset}). A new one starts with new accounts, events and cases;
+          the page reloads in a moment.
+        </p>
+      )}
 
       <div className="toolbar">
         <InjectMenu onInjected={onInjected} />

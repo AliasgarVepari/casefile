@@ -6,11 +6,13 @@ events per second) is sent on connecting and then every few seconds, so the page
 something at once and notices if the stream stalls.
 
 Message kinds: `status`, `event`, `tick`, `flag`, `case`. The data line is the JSON of the
-same model the REST endpoints return.
+same model the REST endpoints return. When the world stops (a reset, or the server stopping) a
+last `reset` message says why, `{"reason": ...}`, and the stream ends.
 """
 
 import asyncio
 import itertools
+import json
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
@@ -60,6 +62,7 @@ async def sse_messages(
     *,
     status_every_s: float = 2.0,
     max_queue: int = 200,
+    ended: Callable[[], str] = lambda: "the server is restarting",
 ) -> AsyncIterator[str]:
     browser = next(_browser_numbers)
     subscriptions = [
@@ -69,7 +72,7 @@ async def sse_messages(
         )
         for kind, topic in _TOPICS
     ]
-    outbox: asyncio.Queue[str] = asyncio.Queue(maxsize=max_queue)
+    outbox: asyncio.Queue[str | None] = asyncio.Queue(maxsize=max_queue)
 
     async def pump(kind: str, subscription: AsyncIterator[BaseModel]) -> None:
         # When the outbox is full this waits, and the lossy subscription drops instead.
@@ -81,12 +84,18 @@ async def sse_messages(
             await asyncio.sleep(status_every_s)
             await outbox.put(_format("status", status()))
 
-    tasks = [asyncio.create_task(pump(kind, sub)) for kind, sub in subscriptions]
-    tasks.append(asyncio.create_task(beat()))
+    async def end() -> None:
+        # Subscriptions end only when the bus closes: the world has stopped.
+        await asyncio.gather(*pumps)
+        await outbox.put(None)
+
+    pumps = [asyncio.create_task(pump(kind, sub)) for kind, sub in subscriptions]
+    tasks = [*pumps, asyncio.create_task(beat()), asyncio.create_task(end())]
     try:
         yield _format("status", status())
-        while True:
-            yield await outbox.get()
+        while (message := await outbox.get()) is not None:
+            yield message
+        yield f"event: reset\ndata: {json.dumps({'reason': ended()})}\n\n"
     finally:
         for task in tasks:
             task.cancel()
@@ -106,7 +115,9 @@ async def stream(request: Request) -> StreamingResponse:
 
     async def body() -> AsyncIterator[str]:
         try:
-            async for message in sse_messages(runtime.bus, runtime.status):
+            async for message in sse_messages(
+                runtime.bus, runtime.status, ended=lambda: runtime.ended_because
+            ):
                 yield message
         finally:
             limit.release()

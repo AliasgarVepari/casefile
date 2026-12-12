@@ -58,7 +58,7 @@ eval: backend/.venv
 	cd backend && uv run python -m app.scoring.evaluate --agent $(AGENT)
 
 # Records every scenario (or only CODES="F1 D4") with the real model, for replay mode. Stops
-# asking the model once $$1.85 is spent (MAX_USD=... to change it).
+# asking the model once $1.85 is spent (MAX_USD=... to change it).
 record: backend/.venv
 	cd backend && uv run python -m app.scoring.record $(CODES) $(if $(MAX_USD),--max-usd $(MAX_USD),)
 

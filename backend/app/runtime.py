@@ -106,6 +106,8 @@ class Runtime:
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
         self._consumers: list[asyncio.Task[None]] = []
+        # Told to the page when this world's stream ends (a reset sets its own reason).
+        self.ended_because = "the server is restarting"
 
     async def start(self) -> None:
         settings = self.settings
