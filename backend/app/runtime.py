@@ -24,6 +24,7 @@ from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
 from app.market.deriv import Connect, open_websocket
+from app.metrics import Metrics, MetricsWorker
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
@@ -84,9 +85,12 @@ class Runtime:
         *,
         connect: Connect = open_websocket,
         llm: LLMClient | None = None,
+        metrics: Metrics | None = None,
     ) -> None:
-        """`llm` replaces the configured model (tests pass a scripted one)."""
+        """`llm` replaces the configured model (tests pass a scripted one). `metrics` outlives
+        the world, so its counters survive a reset."""
         self.settings = settings
+        self.metrics = metrics or Metrics()
         self._connect = connect
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
@@ -114,6 +118,7 @@ class Runtime:
         self.writer = StoreWriter(self.bus, self.events, self.accounts)
         self.tick_writer = TickWriter(self.bus, self.ticks, retention_s=settings.tick_retention_s)
         self.flag_writer = FlagWriter(self.bus, self.flags)
+        self.metrics_worker = MetricsWorker(self.bus, self.metrics)
 
         factory = AccountFactory(rng)
         population = factory.generate(settings.population_size)
@@ -193,6 +198,7 @@ class Runtime:
             self._spawn(self.detection.run_events(), "detection"),
             self._spawn(self.detection.run_accounts(), "detection-accounts"),
             self._spawn(self.investigations.run(), "investigations"),
+            self._spawn(self.metrics_worker.run(), "metrics"),
         ]
         if settings.simulator_enabled:
             self._producers = [

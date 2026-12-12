@@ -108,6 +108,14 @@ written straight to their own table, never published on the bus.
 - Model time limits (chosen 12 Dec 2026): 60 s per model request and 120 s per investigation,
   overriding the brief's 60 s. In the first live runs the turn that writes the case file took
   14 to 22 s and three runs timed out at 30 s / 60 s.
+- Replay mode (chosen 12 Dec 2026): a recorded investigation cannot be pasted onto a fresh
+  scenario run, since amounts, counts and payouts differ every run. In replay mode an injected
+  scenario is a recorded one instead: its exact events are played again with new IDs and times,
+  and the investigation recorded with them is replayed onto them. Claims then match the
+  evidence, and the validator still checks every ID. One recording per scenario (F1 to F5,
+  D1 to D4); recording them live was approved up to $2.
+- Daily budget (chosen 12 Dec 2026): `DAILY_INVESTIGATION_BUDGET` = 50 live investigations a
+  day (about $3.50 at $0.07 each), overriding the brief's 150. Replay mode after that.
 
 ## Conventions
 

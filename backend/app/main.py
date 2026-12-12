@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from starlette.responses import Response
 from starlette.types import Scope
 
@@ -17,6 +18,7 @@ from app.api.scorecard import router as scorecard_router
 from app.api.stream import StreamLimit
 from app.api.stream import router as stream_router
 from app.config import Settings, get_settings
+from app.metrics import Metrics
 from app.runtime import Runtime
 
 
@@ -36,10 +38,11 @@ class FrontendFiles(StaticFiles):
 def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None) -> FastAPI:
     """`llm` replaces the configured model; tests pass a scripted one."""
     settings = settings or get_settings()
+    metrics = Metrics()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = Runtime(settings, llm=llm)
+        runtime = Runtime(settings, llm=llm, metrics=metrics)
         await runtime.start()
         app.state.runtime = runtime
         try:
@@ -63,6 +66,10 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
     app.include_router(stream_router, prefix="/api")
     app.include_router(scorecard_router, prefix="/api")
     app.state.stream_limit = StreamLimit(settings.stream_max_clients)
+
+    @app.get("/metrics", include_in_schema=False)
+    async def prometheus() -> Response:
+        return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
 
     # Mounted last so it never shadows an API route. No CORS middleware: same-origin only.
     if settings.frontend_dist.is_dir():
