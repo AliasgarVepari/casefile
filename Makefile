@@ -7,7 +7,7 @@ help:
 	@echo "make dev    start backend (:$(BACKEND_PORT)) and frontend (:5173) with reload; open http://localhost:5173"
 	@echo "make run    build the frontend and serve everything from the backend on :$(BACKEND_PORT), as in production"
 	@echo "make test   lint, type-check and run all tests (no network, no API key)"
-	@echo "make eval   offline evaluation scorecard (not implemented until milestone M7)"
+	@echo "make eval   offline scorecard from a fixed seed (AGENT=live to use the real model)"
 	@echo "make fmt    format and auto-fix Python"
 
 # Dependencies reinstall only when a manifest or lockfile changes.
@@ -50,8 +50,11 @@ test-frontend: frontend/node_modules
 fmt: backend/.venv
 	cd backend && uv run ruff check --fix . && uv run ruff format .
 
-eval:
-	@echo "make eval is not implemented yet. It arrives with milestone M7 (review and scorecard)." && exit 1
+# AGENT=baseline (default): no model, free and repeatable. AGENT=live: the real model, which
+# spends free-tier requests (about four per case, some 300 for the full run).
+AGENT ?= baseline
+eval: backend/.venv
+	cd backend && uv run python -m app.scoring.evaluate --agent $(AGENT)
 
 clean:
 	rm -rf backend/.venv backend/.pytest_cache backend/.ruff_cache frontend/node_modules frontend/dist
