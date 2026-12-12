@@ -38,6 +38,10 @@ class Throttled:
         # Start times of requests made or booked, oldest first.
         self._starts: deque[float] = deque()
 
+    @property
+    def max_wait_s(self) -> float:
+        return self._max_wait_s
+
     def _book(self) -> float:
         """Reserve the earliest start time the limit allows. Returns the wait."""
         now = self._now()

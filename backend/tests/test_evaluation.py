@@ -62,3 +62,20 @@ async def test_the_table_names_the_agent_and_every_metric() -> None:
         "Cost per case",
     ):
         assert metric in text
+
+
+def test_the_live_evaluation_waits_for_a_request_slot_instead_of_refusing() -> None:
+    # In the app a request that would wait over 15 s is refused, so a visitor is not kept
+    # waiting. The evaluation runs one case after another and should wait its turn instead.
+    from app.agent.llm.throttle import Throttled
+    from app.config import Settings
+    from app.runtime import build_llm
+    from app.scoring.evaluate import LIVE_MAX_WAIT_S
+
+    settings = Settings(_env_file=None, gemini_api_key="test-key")  # type: ignore[call-arg]
+
+    app_llm = build_llm(settings)
+    eval_llm = build_llm(settings, max_wait_s=LIVE_MAX_WAIT_S)
+
+    assert isinstance(app_llm, Throttled) and app_llm.max_wait_s == 15
+    assert isinstance(eval_llm, Throttled) and eval_llm.max_wait_s == LIVE_MAX_WAIT_S == 60

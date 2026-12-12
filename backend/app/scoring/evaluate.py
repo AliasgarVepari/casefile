@@ -48,6 +48,9 @@ from app.simulator.scenarios.catalogue import CATALOGUE
 from app.store import AccountStore, Database, EventStore, TickStore
 
 EVAL_SEED = 41_017
+# With the real model, cases run one after another and wait their turn under the per-minute cap
+# (the app refuses after 15 s instead, so a visitor is not kept waiting).
+LIVE_MAX_WAIT_S = 60.0
 START = datetime(2026, 6, 1, 9, 0, tzinfo=UTC)
 AgentChoice = Literal["baseline", "live"]
 
@@ -364,7 +367,7 @@ async def _main(agent: AgentChoice, config: EvalConfig) -> int:
     settings = get_settings()
     llm: LLMClient | None = None
     if agent == "live":
-        llm = build_llm(settings)
+        llm = build_llm(settings, max_wait_s=LIVE_MAX_WAIT_S)
         if llm is None:
             print("make eval AGENT=live needs GEMINI_API_KEY in .env", file=sys.stderr)
             return 2

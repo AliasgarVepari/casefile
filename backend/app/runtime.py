@@ -65,15 +65,16 @@ def _report_crash(task: asyncio.Task[None]) -> None:
         logger.error("background task %s died", task.get_name(), exc_info=task.exception())
 
 
-def build_llm(settings: Settings) -> LLMClient | None:
-    """The configured model, behind our per-minute cap, or None without an API key."""
+def build_llm(settings: Settings, *, max_wait_s: float = 15.0) -> LLMClient | None:
+    """The configured model, behind our per-minute cap, or None without an API key. A request
+    that would wait more than `max_wait_s` for a slot under the cap is refused as rate limited."""
     if settings.llm_provider != "gemini" or settings.gemini_api_key is None:
         return None
     key = settings.gemini_api_key.get_secret_value()
     if not key:
         return None
     client = GeminiClient(key, settings.llm_model, timeout_s=settings.llm_request_timeout_s)
-    return Throttled(client, settings.llm_requests_per_minute)
+    return Throttled(client, settings.llm_requests_per_minute, max_wait_s=max_wait_s)
 
 
 class Runtime:
