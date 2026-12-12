@@ -62,7 +62,15 @@ export function TopBar({ status, prices, connection, now }: Props) {
           </span>
         )}
         {status && (
-          <span className={`pill agent-${status.agent}`} data-testid="agent-mode">
+          <span
+            className={`pill agent-${status.agent}`}
+            data-testid="agent-mode"
+            title={
+              status.live_budget_left !== null
+                ? `${status.live_budget_left} live investigations left today`
+                : undefined
+            }
+          >
             {AGENT_LABELS[status.agent]}
           </span>
         )}

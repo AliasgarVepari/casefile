@@ -223,7 +223,9 @@ button.ghost {
 
 .prices-simulated,
 .agent-scripted,
+.agent-recorded,
 .agent-off,
+.agent-note,
 .connection-reconnecting {
   color: var(--warn);
 }

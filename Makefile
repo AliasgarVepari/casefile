@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend run build test test-backend test-frontend lint fmt eval clean
+.PHONY: help install dev dev-backend dev-frontend run build test test-backend test-frontend lint fmt eval record clean
 
 BACKEND_PORT ?= 8000
 
@@ -8,6 +8,7 @@ help:
 	@echo "make run    build the frontend and serve everything from the backend on :$(BACKEND_PORT), as in production"
 	@echo "make test   lint, type-check and run all tests (no network, no API key)"
 	@echo "make eval   offline scorecard from a fixed seed (AGENT=live to use the real model)"
+	@echo "make record record scenarios and investigations for replay mode (real model, costs money)"
 	@echo "make fmt    format and auto-fix Python"
 
 # Dependencies reinstall only when a manifest or lockfile changes.
@@ -55,6 +56,10 @@ fmt: backend/.venv
 AGENT ?= baseline
 eval: backend/.venv
 	cd backend && uv run python -m app.scoring.evaluate --agent $(AGENT)
+
+# Records every scenario (or only CODES="F1 D4") with the real model, for replay mode.
+record: backend/.venv
+	cd backend && uv run python -m app.scoring.record $(CODES)
 
 clean:
 	rm -rf backend/.venv backend/.pytest_cache backend/.ruff_cache frontend/node_modules frontend/dist

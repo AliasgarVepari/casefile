@@ -60,10 +60,17 @@ class RateLimited(LLMError):
     """The provider refused for quota (HTTP 429). Not retried: the case ends rate limited."""
 
 
+class NotRecorded(LLMError):
+    """A replayed investigation does not fit this case: no recording matches the flag, or the
+    tools return something the recording never saw. The investigation is not finished; it can
+    still be done live."""
+
+
 class LLMClient(Protocol):
     # The model's name, shown with the case file.
     model: str
-    mode: Literal["live", "scripted"]
+    # live: a real model now. recorded: a replay of a live run. scripted: the test fake.
+    mode: Literal["live", "recorded", "scripted"]
 
     async def next_turn(
         self, system: str, history: list[Item], tools: list[ToolSpec]

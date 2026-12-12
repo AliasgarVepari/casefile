@@ -18,6 +18,7 @@ from app.api.scenarios import router as scenarios_router
 from app.api.scorecard import router as scorecard_router
 from app.api.stream import StreamLimit
 from app.api.stream import router as stream_router
+from app.cases.agents import DailyBudget
 from app.config import Settings, get_settings
 from app.metrics import Metrics
 from app.runtime import Runtime
@@ -40,10 +41,11 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
     """`llm` replaces the configured model; tests pass a scripted one."""
     settings = settings or get_settings()
     metrics = Metrics()
+    budget = DailyBudget(settings.daily_investigation_budget)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        runtime = Runtime(settings, llm=llm, metrics=metrics)
+        runtime = Runtime(settings, llm=llm, metrics=metrics, budget=budget)
         await runtime.start()
         app.state.runtime = runtime
         try:

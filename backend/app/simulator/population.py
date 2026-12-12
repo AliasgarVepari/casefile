@@ -68,10 +68,15 @@ class AccountFactory:
             for _ in range(count)
         ]
 
-    def make(self, signed_up_at: datetime) -> Account:
-        rng = self._rng
+    def new_id(self) -> str:
+        """The next account ID, never handed out before."""
         account_id = f"acc_{self._next_number:06d}"
         self._next_number += 1
+        return account_id
+
+    def make(self, signed_up_at: datetime) -> Account:
+        rng = self._rng
+        account_id = self.new_id()
         country_index = rng.choices(range(len(COUNTRIES)), _COUNTRY_WEIGHTS)[0]
         instruments = tuple(self._instrument() for _ in range(rng.choice((1, 1, 2))))
         return Account(

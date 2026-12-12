@@ -45,7 +45,7 @@ Policy = Callable[[Request], ModelTurn]
 class ScriptedLLM:
     """Plays a fixed list of turns, or asks a policy for each turn given the conversation."""
 
-    mode: Literal["live", "scripted"] = "scripted"
+    mode: Literal["live", "recorded", "scripted"] = "scripted"
 
     def __init__(
         self, script: Iterable[ModelTurn] | Policy, *, model: str = "scripted-model"

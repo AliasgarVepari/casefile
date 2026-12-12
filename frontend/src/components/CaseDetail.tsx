@@ -5,6 +5,7 @@ import {
   describeAction,
   humanise,
   MODE_LABELS,
+  RECORDED_RUN_NOTE,
   RULE_NAMES,
   SEVERITY_LABELS,
   STATUS_LABELS,
@@ -15,6 +16,8 @@ import { EvidenceList, RawEvent } from "./Evidence";
 type Props = {
   file: CaseFile | null;
   agent: AgentMode | null;
+  // Why the live model is not investigating, when it is not.
+  note: string | null;
   evidence: string | null;
   onEvidence: (eventId: string | null) => void;
   // A case file the server returned after a change made here (a review).
@@ -49,7 +52,7 @@ function Trace({ trace }: { trace: TraceEntry[] }) {
   );
 }
 
-function Waiting({ file, agent }: { file: CaseFile; agent: AgentMode | null }) {
+function Waiting({ file, agent, note }: { file: CaseFile; agent: AgentMode | null; note: string | null }) {
   const [state, setState] = useState<{ sending: boolean; error: string | null }>({ sending: false, error: null });
 
   if (file.status === "investigating") return <p className="note">The agent is investigating this flag…</p>;
@@ -60,7 +63,15 @@ function Waiting({ file, agent }: { file: CaseFile; agent: AgentMode | null }) {
   if (agent === "off") {
     return (
       <p className="note">
-        The agent is off: no model key is configured, so this case waits here and nobody investigates it.
+        The agent is off ({note ?? "no model key is configured"}), so this case waits here and nobody investigates it.
+      </p>
+    );
+  }
+  if (agent === "recorded") {
+    return (
+      <p className="note">
+        No recorded investigation fits this flag and the live model is unavailable
+        {note ? ` (${note})` : ""}, so it waits here.
       </p>
     );
   }
@@ -162,7 +173,7 @@ function Decision({ review }: { review: Review }) {
   );
 }
 
-export function CaseDetail({ file, agent, evidence, onEvidence, onCase }: Props) {
+export function CaseDetail({ file, agent, note, evidence, onEvidence, onCase }: Props) {
   if (!file) {
     return (
       <section className="panel detail" aria-labelledby="detail-title">
@@ -189,7 +200,11 @@ export function CaseDetail({ file, agent, evidence, onEvidence, onCase }: Props)
         {file.mode && (
           <>
             {" · "}
-            <span className={`mode mode-${file.mode}`} data-testid="case-mode">
+            <span
+              className={`mode mode-${file.mode}`}
+              data-testid="case-mode"
+              title={file.mode === "recorded" ? RECORDED_RUN_NOTE : undefined}
+            >
               {MODE_LABELS[file.mode]}
               {file.mode === "live" && file.model ? ` · ${file.model}` : ""}
             </span>
@@ -203,7 +218,9 @@ export function CaseDetail({ file, agent, evidence, onEvidence, onCase }: Props)
         Triggering events: <EvidenceList ids={flag.triggering_event_ids} selected={evidence} onSelect={select} />
       </p>
 
-      <Waiting key={file.case_id} file={file} agent={agent} />
+      {file.mode === "recorded" && <p className="muted small">{RECORDED_RUN_NOTE}</p>}
+
+      <Waiting key={file.case_id} file={file} agent={agent} note={note} />
 
       {file.errors.length > 0 && (
         <div className="problem">

@@ -5,6 +5,7 @@ import asyncio
 import contextlib
 import logging
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -17,6 +18,7 @@ from app.market.prices import PriceBook
 from app.simulator.actions import Actions
 from app.simulator.ground_truth import GroundTruthStore, Origin, ScenarioRecord
 from app.simulator.scenarios.catalogue import CATALOGUE
+from app.simulator.scenarios.recorded import RecordedScenario, replay
 from app.simulator.scenarios.script import ScenarioUnavailable, Script, UnknownScenario
 from app.simulator.world import World
 
@@ -54,7 +56,10 @@ class ScenarioDirector:
         payout_multiplier: float = 1.95,
         bus: EventBus | None = None,
         ground_truth: GroundTruthStore | None = None,
+        recorded: Callable[[str], RecordedScenario | None] = lambda _code: None,
     ) -> None:
+        """`recorded` says, when a scenario starts, whether to play a recording of it instead
+        of generating a new run (replay mode, when no live investigation is possible)."""
         self.world = world
         self.config = config or ScenarioConfig()
         self.active: list[Script] = []
@@ -65,6 +70,7 @@ class ScenarioDirector:
         self._bus = bus
         self._ground_truth = ground_truth
         self._next_random: datetime | None = None
+        self._recorded = recorded
 
     def start(self, code: str, now: datetime, origin: Origin = "injected") -> Script:
         spec = CATALOGUE.get(code)
@@ -72,7 +78,9 @@ class ScenarioDirector:
             raise UnknownScenario(code)
         if len(self.active) >= self.config.max_active:
             raise ScenarioUnavailable("too many scenarios are already running")
-        if spec.needs_prices and not self._actions.prices.symbols():
+        recording = self._recorded(code)
+        # A recording carries its own quotes, so it does not wait for prices.
+        if recording is None and spec.needs_prices and not self._actions.prices.symbols():
             raise ScenarioUnavailable("waiting for the first prices")
         script = Script(
             spec,
@@ -83,7 +91,11 @@ class ScenarioDirector:
             rng=self._rng,
             origin=origin,
         )
-        spec.build(script)  # may raise ScenarioUnavailable; nothing is reserved until it succeeds
+        if recording is not None:
+            replay(script, recording, self._ids)
+            script.recording = recording
+        else:
+            spec.build(script)  # may raise ScenarioUnavailable; nothing is reserved until then
         self.world.reserve(script.account_ids)
         self.active.append(script)
         return script

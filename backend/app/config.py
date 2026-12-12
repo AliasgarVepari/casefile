@@ -8,6 +8,7 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+BACKEND = REPO_ROOT / "backend"
 
 
 class Settings(BaseSettings):
@@ -20,7 +21,20 @@ class Settings(BaseSettings):
     # Without a key no investigation runs: cases wait in the queue and the page says the agent
     # is off. (From M8, recorded runs fill in, labelled as such.)
     gemini_api_key: SecretStr | None = None
-    daily_investigation_budget: int = 150
+    # Live investigations a day (owner's choice, 12 Dec 2026: 50, about $3.50; the brief said
+    # 150). After that, replay mode: scenarios and investigations from recordings.
+    daily_investigation_budget: int = 50
+    # Replay mode: recorded scenarios with their recorded investigations, used when no live
+    # investigation is possible (no key, budget spent, provider refusing).
+    replay_enabled: bool = True
+    # Where the two halves of each recording live (`make record` writes them).
+    recorded_scenarios_dir: Path = BACKEND / "app" / "simulator" / "scenarios" / "recorded"
+    recorded_investigations_dir: Path = BACKEND / "app" / "agent" / "recordings"
+    # After the provider refuses (HTTP 429), no live investigations for this long.
+    live_pause_after_refusal_s: float = 600.0
+    # Low flags are investigated live without a visitor asking only while more than this share
+    # of the day's budget is left (1 turns that off).
+    spare_budget_share: float = 0.5
     # Our own cap, kept under the project's per-minute request limit (shown in AI Studio).
     llm_requests_per_minute: int = 10
     # The turn that writes the case file is the slow one: 14 to 22 s in the first live runs.

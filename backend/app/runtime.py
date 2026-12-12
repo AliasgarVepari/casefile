@@ -10,11 +10,13 @@ from pydantic import BaseModel
 
 from app.agent.llm.base import LLMClient
 from app.agent.llm.gemini import GeminiClient
+from app.agent.llm.replay import ReplayLLM
 from app.agent.llm.throttle import Throttled
 from app.agent.loop import Investigator, Limits
 from app.agent.tools import InvestigationTools
 from app.agent.validator import CaseValidator
 from app.bus import InMemoryBus
+from app.cases.agents import Agents, DailyBudget
 from app.cases.queue import AgentMode, InvestigationQueue, QueueConfig
 from app.cases.review import Reviews
 from app.config import Settings
@@ -28,6 +30,8 @@ from app.metrics import Metrics, MetricsWorker
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
+from app.simulator.scenarios.recorded import RecordedScenario
+from app.simulator.scenarios.recorded import load as load_recorded_scenarios
 from app.store import (
     AccountStore,
     ActionStore,
@@ -54,9 +58,14 @@ class WorldStatus(BaseModel):
     symbols: list[str]
     scenarios_running: int
     flags_open: int
-    # "live" (a real model), "scripted" (the test fake) or "off" (no API key).
+    # Who investigates new cases: "live" (the real model), "recorded" (replays of recorded
+    # runs), "scripted" (the test fake) or "off" (nobody).
     agent: AgentMode
     model: str | None
+    # Why the live model is not investigating, when it is not.
+    agent_note: str | None = None
+    # Live investigations left today.
+    live_budget_left: int | None = None
     # Case files by status.
     cases: dict[str, int]
 
@@ -86,11 +95,13 @@ class Runtime:
         connect: Connect = open_websocket,
         llm: LLMClient | None = None,
         metrics: Metrics | None = None,
+        budget: DailyBudget | None = None,
     ) -> None:
-        """`llm` replaces the configured model (tests pass a scripted one). `metrics` outlives
-        the world, so its counters survive a reset."""
+        """`llm` replaces the configured model (tests pass a scripted one). `metrics` and
+        `budget` outlive the world, so a reset neither clears counters nor refills the budget."""
         self.settings = settings
         self.metrics = metrics or Metrics()
+        self.budget = budget or DailyBudget(settings.daily_investigation_budget)
         self._connect = connect
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
@@ -127,24 +138,33 @@ class Runtime:
         # One ID sequence for everyone, so IDs sort in the order things happened.
         ids = IdGenerator()
         self.detection = DetectionWorker(self.bus, Detector(ids, profiles=population))
+        tools = InvestigationTools(self.events, self.accounts, self.ticks)
+        validator = CaseValidator(self.events, self.accounts)
+        limits = Limits(
+            max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s
+        )
         llm = self._llm or build_llm(settings)
-        investigator = None
-        if llm is not None:
-            investigator = Investigator(
-                llm,
-                InvestigationTools(self.events, self.accounts, self.ticks),
-                CaseValidator(self.events, self.accounts),
-                Limits(
-                    max_tool_calls=settings.agent_max_tool_calls,
-                    timeout_s=settings.agent_timeout_s,
-                ),
-            )
+        live = None if llm is None else Investigator(llm, tools, validator, limits)
+        replay = None
+        self.recorded_scenarios: dict[str, RecordedScenario] = {}
+        if settings.replay_enabled:
+            replay_llm = ReplayLLM.load(settings.recorded_investigations_dir)
+            self.recorded_scenarios = load_recorded_scenarios(settings.recorded_scenarios_dir)
+            if len(replay_llm) and self.recorded_scenarios:
+                replay = Investigator(replay_llm, tools, validator, limits)
+        self.agents = Agents(
+            live,
+            replay,
+            self.budget,
+            pause_s=settings.live_pause_after_refusal_s,
+            spare_share=settings.spare_budget_share,
+        )
         self.investigations = InvestigationQueue(
             self.bus,
             self.cases,
             self.events,
             ids,
-            investigator,
+            self.agents,
             QueueConfig(concurrency=settings.agent_concurrency),
         )
         self.reviews = Reviews(self.investigations, self.events, self.actions)
@@ -188,6 +208,7 @@ class Runtime:
             payout_multiplier=traffic_config.payout_multiplier,
             bus=self.bus,
             ground_truth=self.ground_truth,
+            recorded=self._recording_for,
         )
 
         self._consumers = [
@@ -220,6 +241,12 @@ class Runtime:
             await asyncio.gather(*unfinished, return_exceptions=True)
         await self.db.dispose()
 
+    def _recording_for(self, code: str) -> RecordedScenario | None:
+        """Replay mode: when the live model cannot investigate, scenarios are recordings."""
+        if self.agents.replay is None or self.agents.live_ready():
+            return None
+        return self.recorded_scenarios.get(code)
+
     def status(self) -> WorldStatus:
         return WorldStatus(
             accounts=len(self.world.states),
@@ -232,6 +259,8 @@ class Runtime:
             flags_open=len(self.detection.detector.open_flags),
             agent=self.investigations.agent_mode,
             model=self.investigations.model,
+            agent_note=self.agents.why_not_live(),
+            live_budget_left=self.budget.remaining() if self.agents.live is not None else None,
             cases=self.investigations.counts(),
         )
 

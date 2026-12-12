@@ -26,7 +26,7 @@ CONFIDENCE = {"high": 0.8, "medium": 0.5, "low": 0.2}
 
 class RuleBaseline:
     model = "rules-baseline"
-    mode: Literal["live", "scripted"] = "scripted"
+    mode: Literal["live", "recorded", "scripted"] = "scripted"
 
     async def next_turn(self, system: str, history: list[Item], tools: list[ToolSpec]) -> ModelTurn:
         opening = next(item for item in history if isinstance(item, UserText))

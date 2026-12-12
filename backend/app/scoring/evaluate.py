@@ -21,6 +21,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -46,6 +47,7 @@ from app.simulator import AccountFactory, BackgroundTraffic, World
 from app.simulator.ground_truth import ScenarioRecord
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
 from app.simulator.scenarios.catalogue import CATALOGUE
+from app.simulator.scenarios.recorded import RecordedScenario
 from app.store import AccountStore, Database, EventStore, TickStore
 
 EVAL_SEED = 41_017
@@ -105,11 +107,20 @@ def schedule(config: EvalConfig) -> list[str]:
 
 
 class _World:
-    """The simulator, prices and detection, stepped by hand on a simulated clock."""
+    """The simulator, prices and detection, stepped by hand on a simulated clock. Without
+    `background`, only scenarios produce events (recording uses that)."""
 
-    def __init__(self, config: EvalConfig) -> None:
+    def __init__(
+        self,
+        config: EvalConfig,
+        *,
+        start: datetime = START,
+        background: bool = True,
+        recorded: Callable[[str], RecordedScenario | None] = lambda _code: None,
+    ) -> None:
         self.config = config
-        self.clock = _Clock(START)
+        self.background = background
+        self.clock = _Clock(start)
         seed = config.seed
         rng = random.Random(seed)
         self.ids = IdGenerator(self.clock, random.Random(seed))
@@ -134,6 +145,7 @@ class _World:
             rng=random.Random(f"{seed}-scenarios"),
             config=ScenarioConfig(random_per_hour=0, max_active=len(CATALOGUE)),
             clock=self.clock,
+            recorded=recorded,
         )
         self.detector = Detector(self.ids, clock=self.clock, profiles=self.population)
         self.flags: dict[str, Flag] = {}
@@ -160,7 +172,7 @@ class _World:
             self._move_prices()
         now = self.clock()
         events = self.director.step(now).events
-        if now >= self._next_background:
+        if self.background and now >= self._next_background:
             self._next_background = now + timedelta(seconds=self.traffic.next_delay())
             background = self.traffic.step(now)
             if background is not None:

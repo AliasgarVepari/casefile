@@ -1,9 +1,14 @@
 """Turns flags into case files and decides which ones get investigated, and when.
 
-Owner's decision (12 Dec 2026): high and medium flags are investigated as they arrive; low flags
-wait until a visitor asks for one. At most `concurrency` investigations run at once; requests
-from a visitor go first, then by severity, then oldest first. When a flag is superseded, its
-case stops if it has not finished; a finished case keeps its report.
+`Agents` (app.cases.agents) decides who investigates: a replay of a recorded run when one fits
+the flag, otherwise the live model within the day's budget. High and medium flags are
+investigated as they arrive; low ones wait for a visitor unless a recording fits them or there
+is spare budget. At most `concurrency` investigations run at once; requests from a visitor go
+first, then by severity, then oldest first. When a flag is superseded, its case stops if it has
+not finished; a finished case keeps its report.
+
+A replay that turns out not to fit the case (`NotRecorded`) is done again live if the live
+model is available; otherwise the case needs a person.
 """
 
 import asyncio
@@ -11,22 +16,24 @@ import itertools
 import logging
 from collections import Counter
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
-from typing import Any, Literal
+from dataclasses import dataclass
+from typing import Any
 
+from app.agent.llm.base import NotRecorded
 from app.agent.loop import Investigator, Outcome
 from app.bus.base import EventBus
 from app.bus.topics import CASES, FLAGS
+from app.cases.agents import AgentMode, Agents
 from app.domain.cases import CaseFile, CaseStatus
 from app.domain.clock import Clock, utcnow
-from app.domain.flags import Flag, Severity
+from app.domain.flags import Flag
 from app.domain.ids import IdGenerator
 from app.store import CaseStore, EventStore
 
 logger = logging.getLogger(__name__)
 
 UNFINISHED: frozenset[CaseStatus] = frozenset({"queued", "investigating"})
-AgentMode = Literal["live", "scripted", "off"]
+__all__ = ["AgentMode", "AgentOff", "CaseNotFound", "CaseNotQueued", "InvestigationQueue"]
 
 
 class CaseNotFound(Exception):
@@ -38,14 +45,12 @@ class CaseNotQueued(Exception):
 
 
 class AgentOff(Exception):
-    """No model is configured, so nothing can be investigated."""
+    """Nobody can investigate this case now: no recording fits it and the live model is not
+    available. The message says why."""
 
 
 @dataclass(frozen=True)
 class QueueConfig:
-    auto: frozenset[Severity] = field(
-        default_factory=lambda: frozenset({Severity.HIGH, Severity.MEDIUM})
-    )
     concurrency: int = 2
     # How long to wait for the flagged events to reach the event store.
     events_wait_s: float = 5.0
@@ -58,7 +63,7 @@ class InvestigationQueue:
         cases: CaseStore,
         events: EventStore,
         ids: IdGenerator,
-        investigator: Investigator | None,
+        agents: Agents | Investigator | None,
         config: QueueConfig | None = None,
         *,
         clock: Clock = utcnow,
@@ -67,7 +72,8 @@ class InvestigationQueue:
         self._cases = cases
         self._events = events
         self._ids = ids
-        self._investigator = investigator
+        # A lone investigator (tests) has no budget and leaves low flags for a visitor.
+        self._agents = agents if isinstance(agents, Agents) else Agents.only(agents)
         self._config = config or QueueConfig()
         self._clock = clock
         self._flags = bus.subscribe(FLAGS, name="investigations")
@@ -81,12 +87,16 @@ class InvestigationQueue:
         self._lock = asyncio.Lock()
 
     @property
+    def agents(self) -> Agents:
+        return self._agents
+
+    @property
     def agent_mode(self) -> AgentMode:
-        return "off" if self._investigator is None else self._investigator.llm.mode
+        return self._agents.mode
 
     @property
     def model(self) -> str | None:
-        return None if self._investigator is None else self._investigator.llm.model
+        return self._agents.model
 
     def counts(self) -> dict[str, int]:
         return dict(Counter(self._status.values()))
@@ -94,7 +104,7 @@ class InvestigationQueue:
     async def run(self) -> None:
         """Consume flags until the bus closes, then stop every investigation."""
         workers = []
-        if self._investigator is not None:
+        if self._agents.any:
             workers = [
                 asyncio.create_task(self._work(), name=f"investigator-{n}")
                 for n in range(self._config.concurrency)
@@ -123,8 +133,8 @@ class InvestigationQueue:
         case = await self._cases.get(case_id)
         if case is None:
             raise CaseNotFound(case_id)
-        if self._investigator is None:
-            raise AgentOff()
+        if not self._agents.can_investigate(case.flag):
+            raise AgentOff(self._agents.why_not_live() or "nobody can investigate it now")
         if case.status != "queued":
             raise CaseNotQueued(case.status)
         self._enqueue(case, first=True)
@@ -141,7 +151,7 @@ class InvestigationQueue:
         )
         self._by_flag[flag.flag_id] = case.case_id
         await self._save(case)
-        if self._investigator is not None and flag.severity in self._config.auto:
+        if self._agents.automatic(flag):
             self._enqueue(case)
 
     async def _flag_changed(self, case_id: str, flag: Flag) -> None:
@@ -184,19 +194,26 @@ class InvestigationQueue:
         await self._bus.publish(CASES, case)
 
     async def _work(self) -> None:
-        assert self._investigator is not None
-        llm = self._investigator.llm
         while True:
             _, _, case_id = await self._pending.get()
             if self._status.get(case_id) != "queued":
                 continue  # asked for twice, or superseded while waiting
+            case = await self._cases.get(case_id)
+            if case is None:
+                continue
+            investigator = self._agents.choose(case.flag)
+            if investigator is None:
+                continue  # no recording fits and the live model is not available: it waits
+            llm = investigator.llm
             try:
                 case = await self._update(
                     case_id, status="investigating", mode=llm.mode, model=llm.model
                 )
             except CaseNotFound:
                 continue
-            task = asyncio.create_task(self._investigate(case), name=f"investigate-{case_id}")
+            task = asyncio.create_task(
+                self._investigate(case, investigator), name=f"investigate-{case_id}"
+            )
             self._running[case_id] = task
             try:
                 # Not `await task`: a cancelled investigation must not stop this worker.
@@ -204,14 +221,18 @@ class InvestigationQueue:
             finally:
                 self._running.pop(case_id, None)
 
-    async def _investigate(self, case: CaseFile) -> None:
-        assert self._investigator is not None
+    async def _investigate(self, case: CaseFile, investigator: Investigator) -> None:
         await self._wait_for_events(case.flag.triggering_event_ids)
         try:
-            outcome = await self._investigator.investigate(case.flag)
+            try:
+                outcome = await investigator.investigate(case.flag)
+            except NotRecorded as error:
+                outcome = await self._live_instead(case, error)
         except Exception as error:
             logger.exception("investigation of %s failed", case.case_id)
             outcome = Outcome("needs_manual", errors=[f"internal error ({type(error).__name__})"])
+        if outcome.status == "rate_limited" and investigator is self._agents.live:
+            self._agents.pause()
         await self._update(
             case.case_id,
             status=outcome.status,
@@ -220,6 +241,22 @@ class InvestigationQueue:
             trace=outcome.trace,
             finished_at=self._clock(),
         )
+
+    async def _live_instead(self, case: CaseFile, why: NotRecorded) -> Outcome:
+        """A replay did not fit: investigate live if possible, else hand it to a person."""
+        logger.warning("recorded run does not fit %s: %s", case.case_id, why)
+        live = self._agents.take_live()
+        if live is None:
+            reason = self._agents.why_not_live() or "the live model is not available"
+            return Outcome(
+                "needs_manual",
+                errors=[f"no recorded run fits this case, and {reason}"],
+            )
+        await self._update(case.case_id, mode=live.llm.mode, model=live.llm.model)
+        outcome = await live.investigate(case.flag)
+        if outcome.status == "rate_limited":
+            self._agents.pause()
+        return outcome
 
     async def _wait_for_events(self, event_ids: list[str]) -> None:
         wanted = set(event_ids)

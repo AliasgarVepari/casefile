@@ -11,6 +11,7 @@ import random
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 
 from app.domain.accounts import Account, BehaviourProfile, PaymentInstrument
 from app.domain.cases import Typology
@@ -19,6 +20,9 @@ from app.simulator.actions import Actions
 from app.simulator.ground_truth import Origin, ScenarioCode, ScenarioRecord
 from app.simulator.population import AccountFactory
 from app.simulator.world import AccountState, World
+
+if TYPE_CHECKING:
+    from app.simulator.scenarios.recorded import RecordedScenario
 
 Step = Callable[[datetime], Event | None]
 # Worked out when the step runs, from the account as it is then.
@@ -74,6 +78,8 @@ class Script:
         self.events: list[Event] = []
         self._steps: list[tuple[datetime, int, Step]] = []
         self._sequence = 0
+        # Set when this run plays back a recording instead of a generated scenario.
+        self.recording: RecordedScenario | None = None
 
     @property
     def factory(self) -> AccountFactory:

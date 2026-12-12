@@ -60,7 +60,7 @@ def _declaration(spec: ToolSpec) -> dict[str, Any]:
 
 
 class GeminiClient:
-    mode: Literal["live", "scripted"] = "live"
+    mode: Literal["live", "recorded", "scripted"] = "live"
 
     def __init__(
         self, api_key: str, model: str, *, timeout_s: float = 30.0, client: Any = None

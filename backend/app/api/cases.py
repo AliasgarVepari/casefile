@@ -43,8 +43,8 @@ async def investigate(case_id: str, request: Request) -> CaseFile:
         return await _runtime(request).investigations.request(case_id)
     except CaseNotFound:
         raise HTTPException(404, f"no case {case_id}") from None
-    except AgentOff:
-        raise HTTPException(503, "no model is configured, so nothing can be investigated") from None
+    except AgentOff as why:
+        raise HTTPException(503, f"nobody can investigate this case now: {why}") from None
     except CaseNotQueued as status:
         raise HTTPException(409, f"the case is {status}, not queued") from None
 

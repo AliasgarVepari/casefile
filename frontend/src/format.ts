@@ -26,9 +26,14 @@ export const MODE_LABELS: Record<CaseMode, string> = {
 
 export const AGENT_LABELS: Record<AgentMode, string> = {
   live: "Agent on",
+  recorded: "Agent: recorded runs",
   scripted: "Agent: scripted test model",
   off: "Agent off",
 };
+
+// What replay mode means, shown wherever a recorded run appears.
+export const RECORDED_RUN_NOTE =
+  "Scenarios and investigations were recorded with the real model, then replayed here with new IDs and times. Market prices are not replayed.";
 
 export const STATUS_LABELS: Record<CaseStatus, string> = {
   queued: "Queued",

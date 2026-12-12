@@ -16,6 +16,7 @@ from app.agent.llm.base import (
     LLMClient,
     LLMError,
     ModelTurn,
+    NotRecorded,
     RateLimited,
     ToolCall,
     ToolResult,
@@ -181,5 +182,7 @@ class Investigator:
             return run.outcome("needs_manual", f"timed out after {self.limits.timeout_s:g} s")
         except RateLimited as error:
             return run.outcome("rate_limited", f"the model provider refused: {error}")
+        except NotRecorded:
+            raise  # not an outcome: the caller may investigate live instead
         except LLMError as error:
             return run.outcome("needs_manual", f"the model failed: {error}")

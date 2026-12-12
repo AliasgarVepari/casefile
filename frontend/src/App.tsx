@@ -6,7 +6,7 @@ import { InjectMenu } from "./components/InjectMenu";
 import { ScorecardPanel } from "./components/ScorecardPanel";
 import { TopBar } from "./components/TopBar";
 import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
-import { RULE_NAMES } from "./format";
+import { RECORDED_RUN_NOTE, RULE_NAMES } from "./format";
 import { useLive } from "./live";
 import type { CaseFile, Injected } from "./types";
 
@@ -72,6 +72,7 @@ export function App() {
   }, []);
 
   const agent = live.status?.agent ?? null;
+  const note = live.status?.agent_note ?? null;
 
   return (
     <div className="shell">
@@ -86,7 +87,12 @@ export function App() {
         )}
         {agent === "off" && (
           <p className="agent-off" data-testid="agent-off">
-            Agent off: no model key is configured, so flags are queued but not investigated.
+            Agent off: {note ?? "no model key is configured"}, so flags are queued but not investigated.
+          </p>
+        )}
+        {agent === "recorded" && (
+          <p className="agent-note" data-testid="agent-recorded">
+            Recorded run mode{note ? ` (${note})` : ""}: injected scenarios are recorded ones. {RECORDED_RUN_NOTE}
           </p>
         )}
       </div>
@@ -106,6 +112,7 @@ export function App() {
         <CaseDetail
           file={selected ? (live.cases[selected] ?? null) : null}
           agent={agent}
+          note={note}
           evidence={evidence}
           onEvidence={setEvidence}
           onCase={(updated) => dispatch({ type: "cases", cases: [updated] })}

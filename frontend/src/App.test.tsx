@@ -71,6 +71,8 @@ function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
     flags_open: 0,
     agent: "scripted",
     model: "scripted-model",
+    agent_note: null,
+    live_budget_left: null,
     cases: {},
     ...overrides,
   };
@@ -280,6 +282,56 @@ test.each([
   expect(screen.getByTestId("case-mode").textContent).toBe(label);
 });
 
+test("a recorded case file explains what was replayed", () => {
+  render(<App />);
+  emit("case", caseFile({ mode: "recorded", model: "gemini-4-hydrogen" }));
+
+  openCase();
+
+  expect(screen.getByTestId("case-mode").textContent).toBe("Recorded run");
+  expect(screen.getByText(/replayed here with new IDs and times. Market prices are not replayed./)).toBeTruthy();
+});
+
+test("in replay mode the page says injected scenarios are recorded ones, and why", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "recorded", agent_note: "today's budget of live investigations is spent" }));
+
+  expect(screen.getByTestId("agent-mode").textContent).toBe("Agent: recorded runs");
+  const banner = screen.getByTestId("agent-recorded").textContent ?? "";
+  expect(banner).toContain("Recorded run mode (today's budget of live investigations is spent)");
+  expect(banner).toContain("injected scenarios are recorded ones");
+  expect(banner).toContain("Market prices are not replayed");
+  expect(screen.queryByTestId("agent-off")).toBeNull();
+});
+
+test("in replay mode a case with no recording waits and offers no button", () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded", agent_note: "no model key is configured" }));
+  emit("case", caseFile({ status: "queued", report: null, mode: null, trace: [], flag: { ...FLAG, severity: "low" } }));
+
+  openCase();
+
+  expect(screen.queryByRole("button", { name: "Investigate now" })).toBeNull();
+  expect(screen.getByText(/No recorded investigation fits this flag/)).toBeTruthy();
+});
+
+test("the agent pill says how many live investigations are left today", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "live", live_budget_left: 37 }));
+
+  expect(screen.getByTestId("agent-mode").getAttribute("title")).toBe("37 live investigations left today");
+});
+
+test("with the agent off for another reason, the page gives that reason", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "off", agent_note: "today's budget of live investigations is spent" }));
+
+  expect(screen.getByTestId("agent-off").textContent).toContain("today's budget of live investigations is spent");
+});
+
 test("a newer version of a case replaces the older one, and an older one is ignored", () => {
   render(<App />);
   emit("case", caseFile({ status: "investigating", report: null, updated_at: "2026-12-12T10:00:46Z" }));
@@ -377,7 +429,7 @@ test("with the agent off a queued case says nobody will investigate it", () => {
   openCase();
 
   expect(screen.queryByRole("button", { name: "Investigate now" })).toBeNull();
-  expect(screen.getByText(/no model key is configured, so this case waits/)).toBeTruthy();
+  expect(screen.getByText(/no model key is configured\), so this case waits/)).toBeTruthy();
 });
 
 test("a case that needs a person shows why", () => {

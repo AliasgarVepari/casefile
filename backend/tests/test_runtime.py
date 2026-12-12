@@ -33,6 +33,10 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "scenario_random_per_hour": 0,
         # Never a real model in tests, even if a key is set in the shell.
         "gemini_api_key": None,
+        # Tests that want replay mode turn it on; the rest keep generated scenarios.
+        "replay_enabled": False,
+        "daily_investigation_budget": 1_000_000,
+        "spare_budget_share": 1.0,
     }
     return Settings(_env_file=None, **{**values, **overrides})
 

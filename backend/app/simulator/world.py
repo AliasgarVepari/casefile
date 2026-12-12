@@ -47,16 +47,23 @@ class World:
         self.factory = factory
         # Accounts a scenario is driving. Background traffic leaves them alone meanwhile.
         self.reserved: set[str] = set()
+        # Accounts of replayed recordings: reserved for good, so their history stays exactly
+        # what was recorded.
+        self.private: set[str] = set()
         self._new_accounts: list[Account] = []
 
     def open_account(self, now: datetime) -> AccountState:
         return self.add(self.factory.make(signed_up_at=now))
 
-    def add(self, account: Account) -> AccountState:
-        """A new account, with nothing in it yet. It is announced by `drain_new_accounts`."""
+    def add(self, account: Account, *, private: bool = False) -> AccountState:
+        """A new account, with nothing in it yet. It is announced by `drain_new_accounts`.
+        A private account is never used by background traffic or another scenario."""
         state = AccountState(account)
         self.states[account.account_id] = state
         self._new_accounts.append(account)
+        if private:
+            self.private.add(account.account_id)
+            self.reserved.add(account.account_id)
         return state
 
     def reserve(self, account_ids: Iterable[str]) -> None:
@@ -65,6 +72,8 @@ class World:
     def release(self, account_ids: Iterable[str]) -> None:
         """Hand accounts back to background traffic, logged out."""
         for account_id in account_ids:
+            if account_id in self.private:
+                continue
             self.reserved.discard(account_id)
             self.states[account_id].session = None
 

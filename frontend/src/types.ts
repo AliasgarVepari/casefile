@@ -1,7 +1,8 @@
 // Mirrors the backend's models (backend/app/domain and app/runtime.py). Times are ISO 8601 UTC.
 
 export type PriceSource = "live" | "simulated";
-export type AgentMode = "live" | "scripted" | "off";
+// Who investigates new cases: the real model, replays of recorded runs, the test fake, or nobody.
+export type AgentMode = "live" | "recorded" | "scripted" | "off";
 
 export type WorldStatus = {
   accounts: number;
@@ -14,6 +15,10 @@ export type WorldStatus = {
   flags_open: number;
   agent: AgentMode;
   model: string | null;
+  // Why the live model is not investigating, when it is not.
+  agent_note: string | null;
+  // Live investigations left today (null with no model key).
+  live_budget_left: number | null;
   cases: Record<string, number>;
 };
 
