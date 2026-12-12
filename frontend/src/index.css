@@ -655,8 +655,17 @@ button.ghost {
   }
 
   .case-row,
-  .menu-item {
+  .menu-item,
+  .primary,
+  .ghost,
+  .note button {
     min-height: 44px;
+  }
+
+  /* Evidence chips come in runs; full 44px would bury the findings, so they get a taller
+     target and room between them instead. */
+  .chip {
+    min-height: 32px;
   }
 }
 

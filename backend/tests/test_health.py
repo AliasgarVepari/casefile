@@ -31,6 +31,25 @@ def test_built_frontend_is_served_at_root(tmp_path: Path) -> None:
     assert client.get("/api/health").status_code == 200
 
 
+def test_page_is_revalidated_and_hashed_assets_are_cached(tmp_path: Path) -> None:
+    # A cached index.html would keep loading the previous build's bundle after a rebuild.
+    (tmp_path / "index.html").write_text("<!doctype html><title>Casefile</title>")
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "index-abc123.js").write_text("console.log(1)")
+
+    client = make_client(tmp_path)
+
+    assert client.get("/").headers["cache-control"] == "no-cache"
+    assert client.get("/index.html").headers["cache-control"] == "no-cache"
+    asset = client.get("/assets/index-abc123.js")
+    assert asset.status_code == 200
+    assert asset.headers["cache-control"] == "public, max-age=31536000, immutable"
+    # A missing asset must not be remembered as missing for a year.
+    missing = client.get("/assets/index-gone.js")
+    assert missing.status_code == 404
+    assert missing.headers.get("cache-control") != "public, max-age=31536000, immutable"
+
+
 def test_api_works_without_a_built_frontend(tmp_path: Path) -> None:
     client = make_client(tmp_path / "missing")
 

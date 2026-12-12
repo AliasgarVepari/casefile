@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getJson } from "../api";
 import { clockTime, humanise } from "../format";
 import type { PlatformEvent } from "../types";
@@ -42,6 +42,14 @@ type Loaded = { state: "loading" } | { state: "found"; event: PlatformEvent } | 
 // The raw event behind an evidence ID, exactly as stored.
 export function RawEvent({ eventId, onClose }: { eventId: string; onClose: () => void }) {
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
+  const panel = useRef<HTMLElement>(null);
+
+  // The panel opens below the report, usually off-screen: bring it into view, and again once
+  // the payload has arrived and made it taller.
+  useEffect(() => {
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    panel.current?.scrollIntoView?.({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+  }, [eventId, loaded.state]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,7 +65,7 @@ export function RawEvent({ eventId, onClose }: { eventId: string; onClose: () =>
   }, [eventId]);
 
   return (
-    <section className="raw-event" aria-labelledby="raw-title" aria-live="polite" data-testid="raw-event">
+    <section ref={panel} className="raw-event" aria-labelledby="raw-title" aria-live="polite" data-testid="raw-event">
       <div className="panel-head">
         <h3 id="raw-title">
           Raw event <span className="mono">{eventId}</span>

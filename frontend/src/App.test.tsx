@@ -313,6 +313,22 @@ test("clicking an evidence ID shows the raw event and highlights it in the feed"
   expect(document.querySelector('[data-event-id="evt_wd"]')?.className).not.toContain("highlighted");
 });
 
+test("the raw event is scrolled into view when it opens, since it sits below the report", async () => {
+  const scrolled: Element[] = [];
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolled.push(this);
+  };
+  render(<App />);
+  emit("case", caseFile());
+  openCase();
+
+  fireEvent.click(firstOf(screen.getAllByRole("button", { name: "evt_wd" })));
+
+  expect(scrolled).toContain(await screen.findByTestId("raw-event"));
+  // jsdom has no scrollIntoView of its own.
+  delete (Element.prototype as Partial<Element>).scrollIntoView;
+});
+
 test("an evidence ID that cannot be loaded says so", async () => {
   render(<App />);
   emit("case", caseFile());

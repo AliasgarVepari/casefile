@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app import __version__
 from app.agent.llm.base import LLMClient
@@ -15,6 +17,19 @@ from app.api.stream import StreamLimit
 from app.api.stream import router as stream_router
 from app.config import Settings, get_settings
 from app.runtime import Runtime
+
+
+class FrontendFiles(StaticFiles):
+    """The built page. Vite puts a content hash in every asset's name, so assets can be cached
+    for good; the page itself is revalidated, or a browser keeps loading the previous build."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        if path.startswith("assets/") and response.status_code == 200:
+            response.headers["cache-control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["cache-control"] = "no-cache"
+        return response
 
 
 def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None) -> FastAPI:
@@ -49,7 +64,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
 
     # Mounted last so it never shadows an API route. No CORS middleware: same-origin only.
     if settings.frontend_dist.is_dir():
-        app.mount("/", StaticFiles(directory=settings.frontend_dist, html=True), name="frontend")
+        app.mount("/", FrontendFiles(directory=settings.frontend_dist, html=True), name="frontend")
 
     return app
 
