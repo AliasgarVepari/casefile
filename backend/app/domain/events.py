@@ -44,6 +44,7 @@ MoneyOrZero = Annotated[float, Field(ge=0), AfterValidator(_to_cents)]
 
 PaymentMethod = Literal["card", "ewallet", "bank_transfer", "crypto"]
 Direction = Literal["up", "down"]
+CredentialsChange = Literal["password", "email", "phone", "two_factor"]
 
 
 class Payload(BaseModel):
@@ -72,7 +73,7 @@ class Login(Payload):
 class CredentialsChanged(Payload):
     event_type = EventType.CREDENTIALS_CHANGED
 
-    changed: Literal["password", "email", "phone", "two_factor"]
+    changed: CredentialsChange
     device_fp: str
     ip: str
 

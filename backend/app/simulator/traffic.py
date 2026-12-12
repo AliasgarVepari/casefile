@@ -11,21 +11,11 @@ from app.bus.base import EventBus
 from app.bus.topics import ACCOUNTS, EVENTS
 from app.domain.accounts import BehaviourProfile
 from app.domain.clock import Clock, utcnow
-from app.domain.events import (
-    AccountOpened,
-    BonusCredited,
-    CredentialsChanged,
-    DepositAttempt,
-    Event,
-    Login,
-    TradeOpened,
-    TradeSettled,
-    WithdrawalRequested,
-    new_event,
-)
+from app.domain.events import CredentialsChange, Event, TradeOpened
 from app.domain.ids import IdGenerator
 from app.market.prices import PriceBook
-from app.simulator.world import AccountState, Session, World
+from app.simulator.actions import Actions
+from app.simulator.world import AccountState, World
 
 
 @dataclass(frozen=True)
@@ -74,7 +64,7 @@ _DEPOSIT = {
 _MIN_STAKE = 1.0
 _MIN_WITHDRAWAL = 20.0
 _FAILURE_REASONS = ("insufficient_funds", "issuer_declined", "authentication_failed")
-_CREDENTIALS = ("password", "email", "phone", "two_factor")
+_CREDENTIALS: tuple[CredentialsChange, ...] = ("password", "email", "phone", "two_factor")
 _ACTIONS = ("trade", "deposit", "withdrawal", "credentials", "signup")
 
 
@@ -91,15 +81,23 @@ class BackgroundTraffic:
         config: TrafficConfig | None = None,
     ) -> None:
         self.world = world
-        self.prices = prices
         self.config = config or TrafficConfig()
         self._bus = bus
         self._ids = ids
         self._clock = clock
         self._rng = rng or random.Random()
+        self.actions = Actions(prices, ids, payout_multiplier=self.config.payout_multiplier)
         # Things that must happen later: (due time, tie-breaker, kind, details).
         self._scheduled: list[tuple[datetime, int, str, Any]] = []
         self._sequence = 0
+
+    @property
+    def prices(self) -> PriceBook:
+        return self.actions.prices
+
+    @prices.setter
+    def prices(self, book: PriceBook) -> None:
+        self.actions.prices = book
 
     async def run(self) -> None:
         while True:
@@ -153,7 +151,10 @@ class BackgroundTraffic:
     def _who_is_online(self, now: datetime) -> tuple[list[AccountState], list[AccountState]]:
         online: list[AccountState] = []
         offline: list[AccountState] = []
+        reserved = self.world.reserved
         for state in self.world.states.values():
+            if state.account.account_id in reserved:
+                continue
             logged_in = state.session is not None and state.session.expires_at > now
             (online if logged_in else offline).append(state)
         return online, offline
@@ -162,20 +163,16 @@ class BackgroundTraffic:
         self._sequence += 1
         heapq.heappush(self._scheduled, (due, self._sequence, kind, details))
 
-    def _session(self, state: AccountState, now: datetime) -> Session:
+    def _login(self, state: AccountState, now: datetime) -> Event:
         account = state.account
-        length = self._rng.uniform(*self.config.session_length_s)
-        return Session(
+        return self.actions.login(
+            state,
+            now,
             device_fp=self._rng.choice(account.devices),
             ip=account.home_ip,
             country=account.country,
-            expires_at=now + timedelta(seconds=length),
+            length_s=self._rng.uniform(*self.config.session_length_s),
         )
-
-    def _login(self, state: AccountState, now: datetime) -> Event:
-        session = state.session = self._session(state, now)
-        payload = Login(device_fp=session.device_fp, ip=session.ip, country=session.country)
-        return new_event(self._ids, state.account.account_id, now, payload)
 
     def _trade(self, state: AccountState, now: datetime) -> Event | None:
         symbols = self.prices.symbols()
@@ -183,55 +180,34 @@ class BackgroundTraffic:
             return None
         if state.balance < _MIN_STAKE:
             return self._deposit(state, now)
-        tick = self.prices.latest(self._rng.choice(symbols))
-        assert tick is not None
-        wanted = self._rng.uniform(*_STAKE[state.account.profile])
-        payload = TradeOpened(
-            trade_id=self._ids.new("trd"),
-            symbol=tick.symbol,
+        opened = self.actions.open_trade(
+            state,
+            now,
+            symbol=self._rng.choice(symbols),
             direction=self._rng.choice(("up", "down")),
-            stake=min(wanted, state.balance),
-            entry_quote=tick.quote,
-            duration_s=round(self._rng.uniform(*self.config.trade_duration_s), 1),
+            stake=self._rng.uniform(*_STAKE[state.account.profile]),
+            duration_s=self._rng.uniform(*self.config.trade_duration_s),
         )
-        event = new_event(self._ids, state.account.account_id, now, payload)
-        state.balance = round(max(state.balance - payload.stake, 0.0), 2)
-        due = now + timedelta(seconds=payload.duration_s)
-        self._schedule(due, "settle", (state.account.account_id, event.event_id, payload))
+        if opened is None:
+            return None
+        event, trade = opened
+        due = now + timedelta(seconds=trade.duration_s)
+        self._schedule(due, "settle", (state.account.account_id, event.event_id, trade))
         return event
 
     def _settle(self, now: datetime, account_id: str, opened_id: str, trade: TradeOpened) -> Event:
-        tick = self.prices.latest(trade.symbol)
-        exit_quote = tick.quote if tick is not None else trade.entry_quote
-        if trade.direction == "up":
-            won = exit_quote > trade.entry_quote
-        else:
-            won = exit_quote < trade.entry_quote
-        payload = TradeSettled(
-            trade_id=trade.trade_id,
-            opened_event_id=opened_id,
-            symbol=trade.symbol,
-            exit_quote=exit_quote,
-            payout=trade.stake * self.config.payout_multiplier if won else 0.0,
-        )
-        state = self.world.states[account_id]
-        state.balance = round(state.balance + payload.payout, 2)
-        return new_event(self._ids, account_id, now, payload)
+        return self.actions.settle(self.world.states[account_id], now, opened_id, trade)
 
     def _deposit(self, state: AccountState, now: datetime) -> Event:
         instrument = self._rng.choice(state.account.instruments)
         failed = self._rng.random() < self.config.deposit_failure_rate
-        payload = DepositAttempt(
+        return self.actions.deposit(
+            state,
+            now,
+            instrument=instrument,
             amount=float(self._rng.randint(*_DEPOSIT[state.account.profile])),
-            method=instrument.method,
-            instrument_fp=instrument.fingerprint,
-            status="failed" if failed else "succeeded",
             failure_reason=self._rng.choice(_FAILURE_REASONS) if failed else None,
         )
-        if not failed:
-            state.balance = round(state.balance + payload.amount, 2)
-            state.last_deposit_fp = instrument.fingerprint
-        return new_event(self._ids, state.account.account_id, now, payload)
 
     def _withdrawal(self, state: AccountState, now: datetime) -> Event:
         if state.balance < _MIN_WITHDRAWAL:
@@ -240,40 +216,27 @@ class BackgroundTraffic:
         # Back to the instrument the money last came from, or the main one on file.
         fallback = state.account.instruments[0]
         destination = instruments.get(state.last_deposit_fp or "", fallback)
-        payload = WithdrawalRequested(
-            amount=state.balance * self._rng.uniform(0.2, 0.8),
-            method=destination.method,
-            destination_fp=destination.fingerprint,
+        return self.actions.withdraw(
+            state, now, destination=destination, amount=state.balance * self._rng.uniform(0.2, 0.8)
         )
-        state.balance = round(max(state.balance - payload.amount, 0.0), 2)
-        return new_event(self._ids, state.account.account_id, now, payload)
 
     def _credentials(self, state: AccountState, now: datetime) -> Event:
-        assert state.session is not None
-        payload = CredentialsChanged(
-            changed=self._rng.choice(_CREDENTIALS),
-            device_fp=state.session.device_fp,
-            ip=state.session.ip,
-        )
-        return new_event(self._ids, state.account.account_id, now, payload)
+        return self.actions.change_credentials(state, now, self._rng.choice(_CREDENTIALS))
 
     def _signup(self, now: datetime) -> Event:
         state = self.world.open_account(now)
-        session = state.session = self._session(state, now)
         account = state.account
+        event = self.actions.signup(
+            state,
+            now,
+            device_fp=self._rng.choice(account.devices),
+            ip=account.home_ip,
+            length_s=self._rng.uniform(*self.config.session_length_s),
+        )
         if self._rng.random() < self.config.bonus_chance:
             delay = self._rng.uniform(*self.config.bonus_delay_s)
             self._schedule(now + timedelta(seconds=delay), "bonus", account.account_id)
-        payload = AccountOpened(
-            display_name=account.display_name,
-            country=account.country,
-            device_fp=session.device_fp,
-            ip=session.ip,
-        )
-        return new_event(self._ids, account.account_id, now, payload)
+        return event
 
     def _bonus(self, now: datetime, account_id: str) -> Event:
-        payload = BonusCredited(amount=self.config.signup_bonus)
-        state = self.world.states[account_id]
-        state.balance = round(state.balance + payload.amount, 2)
-        return new_event(self._ids, account_id, now, payload)
+        return self.actions.bonus(self.world.states[account_id], now, self.config.signup_bonus)

@@ -304,3 +304,38 @@ def test_people_only_log_in_while_fewer_than_the_target_number_are_online(
         peak = max(peak, online())
 
     assert peak >= target() * 0.8
+
+
+def test_background_traffic_leaves_reserved_accounts_alone(clock: FakeClock) -> None:
+    sim = Sim(clock)
+    sim.run(300)
+    reserved = list(sim.world.states)[:30]
+    sim.world.reserve(reserved)
+    # A trade opened before the reservation still settles: that is the market, not the person.
+    due = {details[0] for _, _, kind, details in sim.traffic._scheduled if kind == "settle"} & set(
+        reserved
+    )
+
+    events = sim.run(600)
+
+    acted = {e.account_id for e in events if e.type is not EventType.TRADE_SETTLED}
+    assert not acted & set(reserved)
+    settled = {e.account_id for e in of_type(events, EventType.TRADE_SETTLED)} & set(reserved)
+    assert settled == due
+
+    sim.world.release(reserved)
+    later = {e.account_id for e in sim.run(600)}
+    assert later & set(reserved)
+
+
+def test_a_released_account_is_logged_out(clock: FakeClock) -> None:
+    sim = Sim(clock)
+    sim.run(300)
+    online = [s for s in sim.world.states.values() if s.session][:3]
+    ids = [s.account.account_id for s in online]
+    sim.world.reserve(ids)
+
+    sim.world.release(ids)
+
+    assert all(sim.world.states[i].session is None for i in ids)
+    assert not sim.world.reserved

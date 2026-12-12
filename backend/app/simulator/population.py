@@ -25,7 +25,7 @@ LAST_NAMES = (
     "Pumpernick", "Skedaddle", "Thingamabob", "Whatchamacall",
 )  # fmt: skip
 
-_COUNTRIES = ("GB", "DE", "FR", "ES", "BR", "MX", "ZA", "NG", "KE", "IN", "ID", "MY", "AE", "AU")
+COUNTRIES = ("GB", "DE", "FR", "ES", "BR", "MX", "ZA", "NG", "KE", "IN", "ID", "MY", "AE", "AU")
 _COUNTRY_WEIGHTS = (10, 9, 8, 7, 10, 6, 8, 9, 6, 10, 8, 6, 5, 5)
 
 _PROFILES = tuple(BehaviourProfile)
@@ -72,12 +72,12 @@ class AccountFactory:
         rng = self._rng
         account_id = f"acc_{self._next_number:06d}"
         self._next_number += 1
-        country_index = rng.choices(range(len(_COUNTRIES)), _COUNTRY_WEIGHTS)[0]
+        country_index = rng.choices(range(len(COUNTRIES)), _COUNTRY_WEIGHTS)[0]
         instruments = tuple(self._instrument() for _ in range(rng.choice((1, 1, 2))))
         return Account(
             account_id=account_id,
             display_name=self._name(),
-            country=_COUNTRIES[country_index],
+            country=COUNTRIES[country_index],
             signed_up_at=signed_up_at,
             home_ip=self._ip(country_index),
             devices=tuple(self.fingerprint("dev") for _ in range(rng.choice((1, 1, 1, 2)))),
@@ -89,9 +89,18 @@ class AccountFactory:
         """A new opaque fingerprint such as card_fp_8f2a11, never handed out before."""
         return self._unique(lambda: f"{prefix}_fp_{self._rng.getrandbits(24):06x}")
 
-    def _instrument(self) -> PaymentInstrument:
-        method, prefix, _ = self._rng.choices(_METHODS, [weight for *_, weight in _METHODS])[0]
+    def instrument(self, method: PaymentMethod) -> PaymentInstrument:
+        """A new payment instrument of this kind, never handed out before."""
+        prefix = next(prefix for name, prefix, _ in _METHODS if name == method)
         return PaymentInstrument(fingerprint=self.fingerprint(prefix), method=method)
+
+    def address(self, country: str) -> str:
+        """A new IP address in this country, never handed out before."""
+        return self._ip(COUNTRIES.index(country))
+
+    def _instrument(self) -> PaymentInstrument:
+        method, _, _ = self._rng.choices(_METHODS, [weight for *_, weight in _METHODS])[0]
+        return self.instrument(method)
 
     def _ip(self, country_index: int) -> str:
         # Private address space: these can never be a real customer's address.

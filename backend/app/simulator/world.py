@@ -1,7 +1,7 @@
 """The simulator's private picture of the world: who exists, what they hold, who is logged in."""
 
 import random
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -43,15 +43,29 @@ class World:
             )
             for account in accounts
         }
-        self._factory = factory
+        self.factory = factory
+        # Accounts a scenario is driving. Background traffic leaves them alone meanwhile.
+        self.reserved: set[str] = set()
         self._new_accounts: list[Account] = []
 
     def open_account(self, now: datetime) -> AccountState:
-        account = self._factory.make(signed_up_at=now)
+        return self.add(self.factory.make(signed_up_at=now))
+
+    def add(self, account: Account) -> AccountState:
+        """A new account, with nothing in it yet. It is announced by `drain_new_accounts`."""
         state = AccountState(account)
         self.states[account.account_id] = state
         self._new_accounts.append(account)
         return state
+
+    def reserve(self, account_ids: Iterable[str]) -> None:
+        self.reserved.update(account_ids)
+
+    def release(self, account_ids: Iterable[str]) -> None:
+        """Hand accounts back to background traffic, logged out."""
+        for account_id in account_ids:
+            self.reserved.discard(account_id)
+            self.states[account_id].session = None
 
     def drain_new_accounts(self) -> list[Account]:
         """Accounts opened since the last call, so they can be announced to the rest of the app."""

@@ -3,7 +3,7 @@ import re
 from collections import Counter
 
 from app.simulator import AccountFactory
-from app.simulator.population import FIRST_NAMES, LAST_NAMES
+from app.simulator.population import COUNTRIES, FIRST_NAMES, LAST_NAMES
 from tests.helpers import FakeClock
 
 FINGERPRINT = re.compile(r"^(card|wallet|bank|crypto)_fp_[0-9a-f]{6}$")
@@ -67,3 +67,29 @@ def test_the_population_mixes_countries_and_behaviour_profiles(clock: FakeClock)
 
     assert len({a.country for a in accounts}) >= 5
     assert len({a.profile for a in accounts}) == 4
+
+
+def test_an_address_can_be_made_for_a_chosen_country(clock: FakeClock) -> None:
+    factory = AccountFactory(random.Random(1), clock)
+    home = factory.generate(50)
+
+    addresses = [factory.address("BR") for _ in range(20)]
+
+    assert len(set(addresses)) == 20
+    assert not set(addresses) & {a.home_ip for a in home}
+    assert all(a.startswith("10.") for a in addresses)
+    # The second number encodes the country, as it does for home addresses.
+    country_number = str(COUNTRIES.index("BR") + 1)
+    assert {a.split(".")[1] for a in addresses} == {country_number}
+    assert all(a.home_ip.split(".")[1] == str(COUNTRIES.index(a.country) + 1) for a in home)
+
+
+def test_an_instrument_can_be_made_for_a_chosen_method(clock: FakeClock) -> None:
+    factory = AccountFactory(random.Random(1), clock)
+
+    instrument = factory.instrument("crypto")
+
+    assert instrument.method == "crypto"
+    assert FINGERPRINT.match(instrument.fingerprint)
+    assert instrument.fingerprint.startswith("crypto_fp_")
+    assert factory.instrument("crypto") != instrument
