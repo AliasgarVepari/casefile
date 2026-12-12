@@ -126,3 +126,37 @@ def test_unknown_cases_are_404(tmp_path: Path) -> None:
     with client(tmp_path) as c:
         assert c.get("/api/cases/case_nope").status_code == 404
         assert c.post("/api/cases/case_nope/investigate").status_code == 404
+
+
+def test_a_person_approves_a_case_file_and_its_action_is_applied(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        mine = publish_flag(c, Severity.HIGH)
+        case = wait_for(lambda: case_for(c, mine, "awaiting_review"))
+        approved = c.post(
+            f"/api/cases/{case['case_id']}/review",
+            json={"decision": "approve", "reason": "Matches the pattern."},
+        )
+        again = c.post(f"/api/cases/{case['case_id']}/review", json={"decision": "reject"})
+        listed = case_for(c, mine, "approved")
+
+    assert approved.status_code == 200, approved.text
+    body = approved.json()
+    assert body["status"] == "approved"
+    assert body["review"]["decision"] == "approve"
+    assert body["review"]["reason"] == "Matches the pattern."
+    assert [a["kind"] for a in body["review"]["actions"]] == [body["report"]["recommended_action"]]
+    assert listed == body
+    assert again.status_code == 409
+
+
+def test_a_review_needs_a_valid_decision_and_a_short_reason(tmp_path: Path) -> None:
+    with client(tmp_path, agent=False) as c:
+        mine = publish_flag(c, Severity.HIGH)
+        case = wait_for(lambda: case_for(c, mine, "queued"))
+        url = f"/api/cases/{case['case_id']}/review"
+
+        assert c.post(url, json={"decision": "maybe"}).status_code == 422
+        assert c.post(url, json={"decision": "approve", "reason": "x" * 501}).status_code == 422
+        assert c.post(url, json={"decision": "approve"}).status_code == 409
+        unknown = c.post("/api/cases/case_nope/review", json={"decision": "approve"})
+        assert unknown.status_code == 404

@@ -1,9 +1,11 @@
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from app.cases.queue import AgentOff, CaseNotFound, CaseNotQueued
-from app.domain.cases import CaseFile, CaseStatus
+from app.cases.review import REASON_MAX, NotReviewable
+from app.domain.cases import CaseFile, CaseStatus, Decision
 from app.runtime import Runtime
 
 router = APIRouter()
@@ -45,3 +47,21 @@ async def investigate(case_id: str, request: Request) -> CaseFile:
         raise HTTPException(503, "no model is configured, so nothing can be investigated") from None
     except CaseNotQueued as status:
         raise HTTPException(409, f"the case is {status}, not queued") from None
+
+
+class ReviewRequest(BaseModel):
+    decision: Decision
+    # Kept with the case for people to read. It never reaches the model.
+    reason: Annotated[str | None, Field(max_length=REASON_MAX)] = None
+
+
+@router.post("/cases/{case_id}/review")
+async def review(case_id: str, body: ReviewRequest, request: Request) -> CaseFile:
+    """Approve or reject a case file awaiting review. Approving applies its recommended action
+    to the simulated accounts; rejecting applies nothing."""
+    try:
+        return await _runtime(request).reviews.review(case_id, body.decision, body.reason)
+    except CaseNotFound:
+        raise HTTPException(404, f"no case {case_id}") from None
+    except NotReviewable as status:
+        raise HTTPException(409, f"the case is {status}, not awaiting review") from None

@@ -16,6 +16,7 @@ from app.agent.tools import InvestigationTools
 from app.agent.validator import CaseValidator
 from app.bus import InMemoryBus
 from app.cases.queue import AgentMode, InvestigationQueue, QueueConfig
+from app.cases.review import Reviews
 from app.config import Settings
 from app.detection import Detector
 from app.detection.worker import DetectionWorker
@@ -26,7 +27,15 @@ from app.market.deriv import Connect, open_websocket
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
-from app.store import AccountStore, CaseStore, Database, EventStore, FlagStore, TickStore
+from app.store import (
+    AccountStore,
+    ActionStore,
+    CaseStore,
+    Database,
+    EventStore,
+    FlagStore,
+    TickStore,
+)
 from app.store.writer import FlagWriter, StoreWriter, TickWriter
 
 logger = logging.getLogger(__name__)
@@ -94,6 +103,7 @@ class Runtime:
         self.ticks = TickStore(self.db)
         self.flags = FlagStore(self.db)
         self.cases = CaseStore(self.db)
+        self.actions = ActionStore(self.db)
         # The answers, kept apart from everything detection and the agent can reach.
         self.ground_truth = GroundTruthStore(self.db)
         await self.ground_truth.create_schema(fresh=True)
@@ -131,6 +141,7 @@ class Runtime:
             investigator,
             QueueConfig(concurrency=settings.agent_concurrency),
         )
+        self.reviews = Reviews(self.investigations, self.events, self.actions)
 
         self.prices = PriceBook()
         self.feed = MarketFeed(

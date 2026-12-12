@@ -42,6 +42,7 @@ RecommendedAction = Literal[
 # needs_manual: the investigation failed or its case file was rejected; show the raw flag.
 # rate_limited: the provider refused the request (free-tier quota).
 # superseded: a stronger flag on the same accounts replaced this one before it was finished.
+# approved / rejected: a person decided. Only an approval applies the recommended action.
 CaseStatus = Literal[
     "queued",
     "investigating",
@@ -49,7 +50,10 @@ CaseStatus = Literal[
     "needs_manual",
     "rate_limited",
     "superseded",
+    "approved",
+    "rejected",
 ]
+Decision = Literal["approve", "reject"]
 # live: a real model ran now. recorded: a replay of an earlier run (shown as "recorded run").
 # scripted: the deterministic fake model, used by tests.
 CaseMode = Literal["live", "recorded", "scripted"]
@@ -123,6 +127,26 @@ class TraceEntry(BaseModel):
     error: str | None = None
 
 
+class AppliedAction(BaseModel):
+    """A simulated action taken on an approved case: one account, or one withdrawal."""
+
+    model_config = ConfigDict(frozen=True)
+
+    kind: RecommendedAction
+    account_id: str
+    # The withdrawal held, for hold_withdrawal.
+    event_id: str | None = None
+
+
+class Review(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    decision: Decision
+    reason: str | None = None
+    reviewed_at: AwareDatetime
+    actions: list[AppliedAction] = []
+
+
 class CaseFile(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -137,6 +161,9 @@ class CaseFile(BaseModel):
     # Why the case needs manual investigation, or what the validator rejected.
     errors: list[str] = []
     trace: list[TraceEntry] = []
+    # When the investigation ended, whatever its outcome. A review does not change it.
+    finished_at: AwareDatetime | None = None
+    review: Review | None = None
 
     @computed_field  # type: ignore[prop-decorator]
     @property

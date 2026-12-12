@@ -10,6 +10,7 @@ import asyncio
 import itertools
 import logging
 from collections import Counter
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -75,6 +76,9 @@ class InvestigationQueue:
         self._status: dict[str, CaseStatus] = {}
         self._by_flag: dict[str, str] = {}
         self._running: dict[str, asyncio.Task[None]] = {}
+        # Every change re-reads the case under this lock, so a review, a flag update and an
+        # investigation's result never overwrite one another.
+        self._lock = asyncio.Lock()
 
     @property
     def agent_mode(self) -> AgentMode:
@@ -141,25 +145,37 @@ class InvestigationQueue:
             self._enqueue(case)
 
     async def _flag_changed(self, case_id: str, flag: Flag) -> None:
-        case = await self._cases.get(case_id)
-        if case is None:
-            return
         changes: dict[str, Any] = {"flag": flag}
         if flag.status == "superseded" and self._status.get(case_id) in UNFINISHED:
             task = self._running.get(case_id)
             if task is not None:
                 task.cancel()
             changes["status"] = "superseded"
-        await self._update(case, **changes)
+        await self._update(case_id, **changes)
 
     def _enqueue(self, case: CaseFile, *, first: bool = False) -> None:
         rank = -1 if first else -case.flag.severity.rank
         self._pending.put_nowait((rank, next(self._order), case.case_id))
 
-    async def _update(self, case: CaseFile, **changes: Any) -> CaseFile:
-        updated = case.model_copy(update={**changes, "updated_at": self._clock()})
-        await self._save(updated)
-        return updated
+    async def modify(
+        self, case_id: str, change: Callable[[CaseFile], Awaitable[dict[str, Any]]]
+    ) -> CaseFile:
+        """Apply `change` to the stored case and save the result. `change` may raise to
+        refuse; nothing is saved then."""
+        async with self._lock:
+            case = await self._cases.get(case_id)
+            if case is None:
+                raise CaseNotFound(case_id)
+            changes = await change(case)
+            updated = case.model_copy(update={**changes, "updated_at": self._clock()})
+            await self._save(updated)
+            return updated
+
+    async def _update(self, case_id: str, **changes: Any) -> CaseFile:
+        async def fixed(_: CaseFile) -> dict[str, Any]:
+            return changes
+
+        return await self.modify(case_id, fixed)
 
     async def _save(self, case: CaseFile) -> None:
         """Store the case and tell the browsers. Every change goes through here."""
@@ -174,10 +190,12 @@ class InvestigationQueue:
             _, _, case_id = await self._pending.get()
             if self._status.get(case_id) != "queued":
                 continue  # asked for twice, or superseded while waiting
-            case = await self._cases.get(case_id)
-            if case is None:
+            try:
+                case = await self._update(
+                    case_id, status="investigating", mode=llm.mode, model=llm.model
+                )
+            except CaseNotFound:
                 continue
-            case = await self._update(case, status="investigating", mode=llm.mode, model=llm.model)
             task = asyncio.create_task(self._investigate(case), name=f"investigate-{case_id}")
             self._running[case_id] = task
             try:
@@ -195,11 +213,12 @@ class InvestigationQueue:
             logger.exception("investigation of %s failed", case.case_id)
             outcome = Outcome("needs_manual", errors=[f"internal error ({type(error).__name__})"])
         await self._update(
-            case,
+            case.case_id,
             status=outcome.status,
             report=outcome.report,
             errors=outcome.errors,
             trace=outcome.trace,
+            finished_at=self._clock(),
         )
 
     async def _wait_for_events(self, event_ids: list[str]) -> None:

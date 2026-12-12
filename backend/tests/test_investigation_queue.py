@@ -40,6 +40,7 @@ async def story(db: Database, clock: FakeClock) -> Story:
 
 class Harness:
     def __init__(self, db: Database, story: Story, clock: FakeClock) -> None:
+        self.db = db
         self.bus = InMemoryBus()
         self.cases = CaseStore(db)
         self.story = story

@@ -111,6 +111,21 @@ cases_table = Table(
     Index("ix_cases_status_time", "status", "created_at"),
 )
 
+# Simulated actions applied when a person approves a case file. Events are never edited: a
+# held withdrawal is a row here that names the withdrawal event.
+actions_table = Table(
+    "actions",
+    metadata,
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("case_id", String, nullable=False),
+    Column("kind", String, nullable=False),
+    Column("account_id", String, nullable=False),
+    Column("event_id", String, nullable=True),
+    Column("applied_at", UTCDateTime, nullable=False),
+    Index("ix_actions_account", "account_id"),
+    Index("ix_actions_event", "event_id"),
+)
+
 
 class Database:
     """One SQLite file. The whole world lives in it and is rebuilt on every start."""
