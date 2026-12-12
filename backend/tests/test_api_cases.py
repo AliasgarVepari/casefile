@@ -59,6 +59,11 @@ def test_a_fraud_scenario_ends_as_a_case_file_awaiting_review(tmp_path: Path) ->
         case = wait_for(lambda: case_for(c, accounts, "awaiting_review"), seconds=60)
         one = c.get(f"/api/cases/{case['case_id']}").json()
         health = c.get("/api/health").json()
+        # The same scenario, scored against ground truth. (Checked here: scenarios take 30 s.)
+        card = wait_for(
+            lambda: (s := c.get("/api/scorecard").json())["typology_accuracy"]["total"] and s,
+            seconds=10,
+        )
 
     assert one == case
     assert case["flag"]["severity"] == "high"
@@ -69,6 +74,13 @@ def test_a_fraud_scenario_ends_as_a_case_file_awaiting_review(tmp_path: Path) ->
     assert {entry["kind"] for entry in case["trace"]} == {"model", "tool", "validation"}
     assert health["world"]["agent"] == "scripted"
     assert health["world"]["cases"]["awaiting_review"] >= 1
+    assert card["fraud_runs"] >= 1
+    assert card["rule_recall"]["hits"] >= 1
+    assert card["typology_accuracy"]["hits"] >= 1
+    assert card["median_seconds_to_case_file"] is not None
+    assert card["agent_modes"].get("scripted", 0) >= 1
+    assert card["avg_cost_per_case_usd"] == 0
+    assert card["priced"] is False
 
 
 def publish_flag(c: TestClient, severity: Severity) -> list[str]:

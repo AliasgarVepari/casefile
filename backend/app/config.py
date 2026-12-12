@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     llm_requests_per_minute: int = 10
     # The turn that writes the case file is the slow one: 14 to 22 s in the first live runs.
     llm_request_timeout_s: float = 60.0
+    # For the scorecard's cost per case. The free tier costs nothing, so these default to 0;
+    # set the paid tier's prices to see what the same traffic would cost there.
+    llm_usd_per_million_input_tokens: float = 0.0
+    llm_usd_per_million_output_tokens: float = 0.0
 
     # Browsers watching the live stream at once. More are turned away with a 503.
     stream_max_clients: int = 100
