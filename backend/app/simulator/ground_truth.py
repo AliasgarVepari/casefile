@@ -12,18 +12,11 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import JSON, Boolean, Column, MetaData, String, Table, select
 from sqlalchemy.dialects.sqlite import insert
 
+from app.domain.cases import Typology
 from app.store.db import Database, UTCDateTime
 
 ScenarioCode = Literal["F1", "F2", "F3", "F4", "F5", "D1", "D2", "D3", "D4"]
-# The case file typologies (brief, section 8). Look-alikes are "no_fraud_found".
-Typology = Literal[
-    "low_trade_cashout",
-    "bonus_abuse",
-    "mirror_trading",
-    "card_testing",
-    "account_takeover",
-    "no_fraud_found",
-]
+# Look-alikes are recorded as "no_fraud_found", the answer a correct case file gives.
 Origin = Literal["injected", "random"]
 
 

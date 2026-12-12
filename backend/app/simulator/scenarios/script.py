@@ -13,9 +13,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from app.domain.accounts import Account, BehaviourProfile, PaymentInstrument
+from app.domain.cases import Typology
 from app.domain.events import CredentialsChange, Direction, Event
 from app.simulator.actions import Actions
-from app.simulator.ground_truth import Origin, ScenarioCode, ScenarioRecord, Typology
+from app.simulator.ground_truth import Origin, ScenarioCode, ScenarioRecord
 from app.simulator.population import AccountFactory
 from app.simulator.world import AccountState, World
 
