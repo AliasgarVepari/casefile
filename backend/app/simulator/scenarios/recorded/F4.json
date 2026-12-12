@@ -1,0 +1,171 @@
+{
+ "code": "F4",
+ "recorded_at": "2026-12-12T12:44:23.760757Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000061",
+    "display_name": "Skittle Snugglethorpe",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.10.110.250",
+    "devices": [
+     "dev_fp_61d168"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_56ba62",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 0.0,
+   "opened_by_scenario": true
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMWDD7P7B",
+   "offset_s": 0.1,
+   "account_id": "acc_000061",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Skittle Snugglethorpe",
+    "country": "IN",
+    "device_fp": "dev_fp_61d168",
+    "ip": "10.10.110.250"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JRWR0YWMMF",
+   "offset_s": 2.4,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 5.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_738eea",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JTYC40AXX5",
+   "offset_s": 4.5,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_e08214",
+    "status": "failed",
+    "failure_reason": "issuer_declined"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JWWWFNS7GP",
+   "offset_s": 6.5,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_facdbc",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JZMC9KR7BN",
+   "offset_s": 9.3,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 1.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_436653",
+    "status": "failed",
+    "failure_reason": "insufficient_funds"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K2BW4YFQXQ",
+   "offset_s": 12.1,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 2.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_5510de",
+    "status": "failed",
+    "failure_reason": "issuer_declined"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K5082Y6RRJ",
+   "offset_s": 14.8,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 2.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_3dd0d3",
+    "status": "failed",
+    "failure_reason": "issuer_declined"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7MMD5NEG5",
+   "offset_s": 17.5,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 5.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_5002db",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K9WG9AFDNV",
+   "offset_s": 19.8,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 2.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_693af0",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16KD9W15H7PC",
+   "offset_s": 23.3,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 15.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_6fc1b1",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  }
+ ],
+ "investigations": [
+  "R4-high-f76751cdc5.json"
+ ]
+}

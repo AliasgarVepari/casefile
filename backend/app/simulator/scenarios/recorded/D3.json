@@ -1,0 +1,139 @@
+{
+ "code": "D3",
+ "recorded_at": "2026-12-12T12:45:41.744831Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000007",
+    "display_name": "Plonk Wobbleton",
+    "country": "ID",
+    "signed_up_at": "2025-05-14T22:41:45.959828Z",
+    "home_ip": "10.11.90.29",
+    "devices": [
+     "dev_fp_0d2570",
+     "dev_fp_79d40f"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_43fcee",
+      "method": "card"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -33041897.040172,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW3ZY9GA",
+   "offset_s": 0.1,
+   "account_id": "acc_000007",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_0d2570",
+    "ip": "10.9.198.106",
+    "country": "KE"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JWGC8Q3SSW",
+   "offset_s": 6.1,
+   "account_id": "acc_000007",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JWGC8Q3SSV",
+    "symbol": "R_75",
+    "direction": "down",
+    "stake": 8.0,
+    "entry_quote": 60912.3296,
+    "duration_s": 5.7
+   }
+  },
+  {
+   "event_id": "evt_01KT16JYN444Z5CM",
+   "offset_s": 8.3,
+   "account_id": "acc_000007",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JYN444Z5CK",
+    "symbol": "R_50",
+    "direction": "down",
+    "stake": 3.0,
+    "entry_quote": 250.0318,
+    "duration_s": 5.3
+   }
+  },
+  {
+   "event_id": "evt_01KT16JZ1MD1TFYP",
+   "offset_s": 8.7,
+   "account_id": "acc_000007",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JZ1MD1TFYN",
+    "symbol": "R_50",
+    "direction": "down",
+    "stake": 5.0,
+    "entry_quote": 250.0318,
+    "duration_s": 5.8
+   }
+  },
+  {
+   "event_id": "evt_01KT16K22GBB22EQ",
+   "offset_s": 11.8,
+   "account_id": "acc_000007",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JWGC8Q3SSV",
+    "opened_event_id": "evt_01KT16JWGC8Q3SSW",
+    "symbol": "R_75",
+    "exit_quote": 60783.4746,
+    "payout": 15.6
+   }
+  },
+  {
+   "event_id": "evt_01KT16K3TR50QQBQ",
+   "offset_s": 13.6,
+   "account_id": "acc_000007",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JYN444Z5CK",
+    "opened_event_id": "evt_01KT16JYN444Z5CM",
+    "symbol": "R_50",
+    "exit_quote": 250.1543,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K4PW0DKBHW",
+   "offset_s": 14.5,
+   "account_id": "acc_000007",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JZ1MD1TFYN",
+    "opened_event_id": "evt_01KT16JZ1MD1TFYP",
+    "symbol": "R_50",
+    "exit_quote": 249.9607,
+    "payout": 9.75
+   }
+  },
+  {
+   "event_id": "evt_01KT16KFEM1XHTER",
+   "offset_s": 25.5,
+   "account_id": "acc_000007",
+   "type": "withdrawal_requested",
+   "payload": {
+    "amount": 185.84,
+    "currency": "USD",
+    "method": "card",
+    "destination_fp": "card_fp_43fcee",
+    "status": "pending"
+   }
+  }
+ ],
+ "investigations": [
+  "R5-low-cf9cca6f22.json"
+ ]
+}

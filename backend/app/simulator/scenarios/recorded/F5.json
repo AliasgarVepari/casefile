@@ -1,0 +1,79 @@
+{
+ "code": "F5",
+ "recorded_at": "2026-12-12T12:44:35.545656Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000033",
+    "display_name": "Skittle Picklewidget",
+    "country": "ES",
+    "signed_up_at": "2025-03-10T00:40:30.889466Z",
+    "home_ip": "10.4.67.68",
+    "devices": [
+     "dev_fp_a9a42a"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_c46520",
+      "method": "card"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -38737172.110534,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW0XGY25",
+   "offset_s": 0.1,
+   "account_id": "acc_000033",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_f2da33",
+    "ip": "10.11.14.196",
+    "country": "ID"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JVQC9C8CTR",
+   "offset_s": 5.3,
+   "account_id": "acc_000033",
+   "type": "credentials_changed",
+   "payload": {
+    "changed": "password",
+    "device_fp": "dev_fp_f2da33",
+    "ip": "10.11.14.196"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K07463SDQA",
+   "offset_s": 9.9,
+   "account_id": "acc_000033",
+   "type": "credentials_changed",
+   "payload": {
+    "changed": "two_factor",
+    "device_fp": "dev_fp_f2da33",
+    "ip": "10.11.14.196"
+   }
+  },
+  {
+   "event_id": "evt_01KT16KFY8CR7H5B",
+   "offset_s": 26.0,
+   "account_id": "acc_000033",
+   "type": "withdrawal_requested",
+   "payload": {
+    "amount": 197.04,
+    "currency": "USD",
+    "method": "ewallet",
+    "destination_fp": "wallet_fp_739852",
+    "status": "pending"
+   }
+  }
+ ],
+ "investigations": [
+  "R5-high-864e8ee67a.json"
+ ]
+}

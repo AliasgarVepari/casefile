@@ -1,0 +1,291 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:45:54.816090Z",
+ "flag": {
+  "flag_id": "flg_01KT16KD9W9J50WG",
+  "rule": "R4 card testing",
+  "severity": "low",
+  "reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+  "account_ids": [
+   "acc_000045"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JT5CFM65RP",
+   "evt_01KT16K19GCY309F",
+   "evt_01KT16K7EC4YR483",
+   "evt_01KT16KD9W9J50WF"
+  ],
+  "raised_at": "2026-06-01T09:00:26.300000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000045"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000045",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000045",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000045",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000045"
+     }
+    }
+   ],
+   "input_tokens": 1952,
+   "output_tokens": 263,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000045",
+    "display_name": "Hobnob Fluffernut",
+    "country": "MY",
+    "signed_up_at": "2025-08-19T16:17:19.467840Z",
+    "home_ip": "10.12.31.253",
+    "devices": [
+     "dev_fp_5a00e3"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_3ee66c",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000045",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JT5CFM65RP",
+      "time": "2026-06-01T09:00:06.700000Z",
+      "type": "deposit_attempt",
+      "amount": 60.0,
+      "method": "card",
+      "instrument_fp": "card_fp_3ee66c",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16K19GCY309F",
+      "time": "2026-06-01T09:00:14Z",
+      "type": "deposit_attempt",
+      "amount": 60.0,
+      "method": "card",
+      "instrument_fp": "card_fp_3ee66c",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16K7EC4YR483",
+      "time": "2026-06-01T09:00:20.300000Z",
+      "type": "deposit_attempt",
+      "amount": 60.0,
+      "method": "card",
+      "instrument_fp": "card_fp_3ee66c",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16KD9W9J50WF",
+      "time": "2026-06-01T09:00:26.300000Z",
+      "type": "deposit_attempt",
+      "amount": 30.0,
+      "method": "card",
+      "instrument_fp": "card_fp_3ee66c",
+      "status": "succeeded"
+     }
+    ],
+    "totals": {
+     "deposited": 30.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000045",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000045",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMWC7J9G1",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_5a00e3",
+      "ip": "10.12.31.253",
+      "country": "MY"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000045",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000045"
+      ],
+      "confidence": 0.95,
+      "findings": [
+       {
+        "claim": "The account holder logged in from their registered device (dev_fp_5a00e3), home IP (10.12.31.253), and registered country (MY) immediately prior to the deposit attempts, indicating legitimate account access.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWC7J9G1"
+        ]
+       },
+       {
+        "claim": "Three consecutive $60.00 deposit attempts failed with authentication_failed on a single registered card (card_fp_3ee66c), followed immediately by a successful $30.00 deposit on the same card.",
+        "evidence_event_ids": [
+         "evt_01KT16JT5CFM65RP",
+         "evt_01KT16K19GCY309F",
+         "evt_01KT16K7EC4YR483",
+         "evt_01KT16KD9W9J50WF"
+        ]
+       },
+       {
+        "claim": "Only one payment instrument (card_fp_3ee66c) was used across all attempts, which does not match card testing across multiple cards, and no withdrawal was requested after the successful $30.00 deposit.",
+        "evidence_event_ids": [
+         "evt_01KT16JT5CFM65RP",
+         "evt_01KT16K19GCY309F",
+         "evt_01KT16K7EC4YR483",
+         "evt_01KT16KD9W9J50WF"
+        ]
+       }
+      ],
+      "innocent_explanation": "The legitimate owner of acc_000045 (an aged account opened in August 2025 with no linked accounts) logged in from their home IP and registered device, repeatedly failed card authentication (such as 3DS/OTP or a card limit) on three $60.00 deposit attempts using their single registered card, and then successfully deposited a smaller amount of $30.00 on the same card. The evidence supports and does not rule out this innocent explanation, as only one card was involved, access matched the customer's established profile, and no withdrawal was attempted.",
+      "recommended_action": "no_action",
+      "summary": "Account acc_000045 triggered the R4 card testing rule after three $60.00 card deposit attempts failed authentication within 20 seconds before a $30.00 deposit succeeded. However, all attempts used the account's single registered card from its registered device, home IP, and country, with no linked accounts or withdrawal attempts. This pattern reflects ordinary payment authentication friction rather than card testing across multiple cards, so no fraud was found.",
+      "timeline": [
+       {
+        "description": "Account acc_000045 logged in from registered device dev_fp_5a00e3 and home IP 10.12.31.253 in MY.",
+        "event_ids": [
+         "evt_01KT16JPMWC7J9G1"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "First $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "event_ids": [
+         "evt_01KT16JT5CFM65RP"
+        ],
+        "time": "2026-06-01T09:00:06.700000Z"
+       },
+       {
+        "description": "Second $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "event_ids": [
+         "evt_01KT16K19GCY309F"
+        ],
+        "time": "2026-06-01T09:00:14Z"
+       },
+       {
+        "description": "Third $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "event_ids": [
+         "evt_01KT16K7EC4YR483"
+        ],
+        "time": "2026-06-01T09:00:20.300000Z"
+       },
+       {
+        "description": "A $30.00 card deposit attempt on the same card (card_fp_3ee66c) succeeded.",
+        "event_ids": [
+         "evt_01KT16KD9W9J50WF"
+        ],
+        "time": "2026-06-01T09:00:26.300000Z"
+       }
+      ],
+      "typology": "no_fraud_found"
+     }
+    }
+   ],
+   "input_tokens": 3120,
+   "output_tokens": 2660,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

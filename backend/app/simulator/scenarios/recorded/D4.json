@@ -1,0 +1,127 @@
+{
+ "code": "D4",
+ "recorded_at": "2026-12-12T12:45:54.816090Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000045",
+    "display_name": "Hobnob Fluffernut",
+    "country": "MY",
+    "signed_up_at": "2025-08-19T16:17:19.467840Z",
+    "home_ip": "10.12.31.253",
+    "devices": [
+     "dev_fp_5a00e3"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_3ee66c",
+      "method": "card"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -24684163.53216,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMWC7J9G1",
+   "offset_s": 0.1,
+   "account_id": "acc_000045",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_5a00e3",
+    "ip": "10.12.31.253",
+    "country": "MY"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JT5CFM65RP",
+   "offset_s": 3.7,
+   "account_id": "acc_000045",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 60.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_3ee66c",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K19GCY309F",
+   "offset_s": 11.0,
+   "account_id": "acc_000045",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 60.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_3ee66c",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7EC4YR483",
+   "offset_s": 17.3,
+   "account_id": "acc_000045",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 60.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_3ee66c",
+    "status": "failed",
+    "failure_reason": "authentication_failed"
+   }
+  },
+  {
+   "event_id": "evt_01KT16KD9W9J50WF",
+   "offset_s": 23.3,
+   "account_id": "acc_000045",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 30.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_3ee66c",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16KH0MA6FKXM",
+   "offset_s": 27.1,
+   "account_id": "acc_000045",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16KH0MA6FKXK",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 11.0,
+    "entry_quote": 1401.91,
+    "duration_s": 5.9
+   }
+  },
+  {
+   "event_id": "evt_01KT16KPS078D9WC",
+   "offset_s": 33.0,
+   "account_id": "acc_000045",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16KH0MA6FKXK",
+    "opened_event_id": "evt_01KT16KH0MA6FKXM",
+    "symbol": "R_100",
+    "exit_quote": 1398.2,
+    "payout": 21.45
+   }
+  }
+ ],
+ "investigations": [
+  "R4-low-796e337d2d.json"
+ ]
+}

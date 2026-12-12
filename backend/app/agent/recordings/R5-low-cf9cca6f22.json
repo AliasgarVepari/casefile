@@ -1,0 +1,293 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:45:41.744831Z",
+ "flag": {
+  "flag_id": "flg_01KT16KFEM1XHTES",
+  "rule": "R5 account takeover",
+  "severity": "low",
+  "reason": "Logged in from a new country (KE); 0 credential changes; withdrawal 25s later to a known destination.",
+  "account_ids": [
+   "acc_000007"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JPMW3ZY9GA",
+   "evt_01KT16KFEM1XHTER"
+  ],
+  "raised_at": "2026-06-01T09:00:28.500000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000007"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000007",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000007",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000007",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000007"
+     }
+    }
+   ],
+   "input_tokens": 1920,
+   "output_tokens": 216,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000007",
+    "display_name": "Plonk Wobbleton",
+    "country": "ID",
+    "signed_up_at": "2025-05-14T22:41:45.959828Z",
+    "home_ip": "10.11.90.29",
+    "devices": [
+     "dev_fp_0d2570",
+     "dev_fp_79d40f"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_43fcee",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000007",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW3ZY9GA",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_0d2570",
+      "ip": "10.9.198.106",
+      "country": "KE"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000007",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16KFEM1XHTER",
+      "time": "2026-06-01T09:00:28.500000Z",
+      "type": "withdrawal_requested",
+      "amount": 185.84,
+      "method": "card",
+      "destination_fp": "card_fp_43fcee",
+      "status": "pending"
+     }
+    ],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 185.84
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000007",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16JWGC8Q3SSV",
+      "symbol": "R_75",
+      "direction": "down",
+      "stake": 8.0,
+      "entry_quote": 60912.3296,
+      "duration_s": 5.7,
+      "opened_at": "2026-06-01T09:00:09.100000Z",
+      "opened_event_id": "evt_01KT16JWGC8Q3SSW",
+      "settled_at": "2026-06-01T09:00:14.800000Z",
+      "settled_event_id": "evt_01KT16K22GBB22EQ",
+      "exit_quote": 60783.4746,
+      "payout": 15.6
+     },
+     {
+      "trade_id": "trd_01KT16JYN444Z5CK",
+      "symbol": "R_50",
+      "direction": "down",
+      "stake": 3.0,
+      "entry_quote": 250.0318,
+      "duration_s": 5.3,
+      "opened_at": "2026-06-01T09:00:11.300000Z",
+      "opened_event_id": "evt_01KT16JYN444Z5CM",
+      "settled_at": "2026-06-01T09:00:16.600000Z",
+      "settled_event_id": "evt_01KT16K3TR50QQBQ",
+      "exit_quote": 250.1543,
+      "payout": 0.0
+     },
+     {
+      "trade_id": "trd_01KT16JZ1MD1TFYN",
+      "symbol": "R_50",
+      "direction": "down",
+      "stake": 5.0,
+      "entry_quote": 250.0318,
+      "duration_s": 5.8,
+      "opened_at": "2026-06-01T09:00:11.700000Z",
+      "opened_event_id": "evt_01KT16JZ1MD1TFYP",
+      "settled_at": "2026-06-01T09:00:17.500000Z",
+      "settled_event_id": "evt_01KT16K4PW0DKBHW",
+      "exit_quote": 249.9607,
+      "payout": 9.75
+     }
+    ],
+    "total_staked": 16.0,
+    "total_paid_out": 25.35,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000007",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000007"
+      ],
+      "confidence": 0.95,
+      "findings": [
+       {
+        "claim": "The login from Kenya (country KE, IP 10.9.198.106) used the account's already-registered device dev_fp_0d2570, and no credential changes occurred.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW3ZY9GA"
+        ]
+       },
+       {
+        "claim": "After logging in, the user placed three small trades on R_75 and R_50 totaling $16.00 staked and $25.35 paid out before requesting a withdrawal.",
+        "evidence_event_ids": [
+         "evt_01KT16JWGC8Q3SSW",
+         "evt_01KT16K22GBB22EQ",
+         "evt_01KT16JYN444Z5CM",
+         "evt_01KT16K3TR50QQBQ",
+         "evt_01KT16JZ1MD1TFYP",
+         "evt_01KT16K4PW0DKBHW"
+        ]
+       },
+       {
+        "claim": "The $185.84 withdrawal request was directed to the account's existing registered card instrument (card_fp_43fcee) rather than a new or third-party destination.",
+        "evidence_event_ids": [
+         "evt_01KT16KFEM1XHTER"
+        ]
+       }
+      ],
+      "innocent_explanation": "The legitimate account holder logged in from their own registered device (dev_fp_0d2570) while traveling or using a VPN/proxy routed through Kenya, placed a few normal trades, and requested a withdrawal back to their own registered card (card_fp_43fcee). Accepted because there were no new devices, no credential changes, no linked suspicious accounts, and the withdrawal destination belongs to the account owner.",
+      "recommended_action": "no_action",
+      "summary": "Account acc_000007 triggered a low-severity account takeover flag after logging in from Kenya and requesting a withdrawal 25 seconds later. Investigation shows the login used a registered device with no credential changes, was followed by three small trades, and the withdrawal was sent to the account's own registered card. The activity is consistent with legitimate user behavior via travel or VPN, so no fraud is found.",
+      "timeline": [
+       {
+        "description": "Login from IP 10.9.198.106 (country KE) using registered device dev_fp_0d2570.",
+        "event_ids": [
+         "evt_01KT16JPMW3ZY9GA"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Placed and settled three small trades on R_75 and R_50 ($16.00 total stake, $25.35 total payout).",
+        "event_ids": [
+         "evt_01KT16JWGC8Q3SSW",
+         "evt_01KT16JYN444Z5CM",
+         "evt_01KT16JZ1MD1TFYP",
+         "evt_01KT16K22GBB22EQ",
+         "evt_01KT16K3TR50QQBQ",
+         "evt_01KT16K4PW0DKBHW"
+        ],
+        "time": "2026-06-01T09:00:09.100000Z"
+       },
+       {
+        "description": "Requested $185.84 withdrawal to registered card card_fp_43fcee.",
+        "event_ids": [
+         "evt_01KT16KFEM1XHTER"
+        ],
+        "time": "2026-06-01T09:00:28.500000Z"
+       }
+      ],
+      "typology": "no_fraud_found"
+     }
+    }
+   ],
+   "input_tokens": 3364,
+   "output_tokens": 2412,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

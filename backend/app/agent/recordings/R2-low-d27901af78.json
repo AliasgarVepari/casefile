@@ -1,0 +1,409 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:45:28.273771Z",
+ "flag": {
+  "flag_id": "flg_01KT16JSZ4F4F64T",
+  "rule": "R2 linked new accounts",
+  "severity": "low",
+  "reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+  "account_ids": [
+   "acc_000058",
+   "acc_000061"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JPMWCQHBNR",
+   "evt_01KT16JSZ4F4F64S"
+  ],
+  "raised_at": "2026-06-01T09:00:06.500000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    }
+   ],
+   "input_tokens": 1940,
+   "output_tokens": 485,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000058",
+    "display_name": "Zib Knickerbock",
+    "country": "MX",
+    "signed_up_at": "2024-07-30T21:58:05.172604Z",
+    "home_ip": "10.6.213.222",
+    "devices": [
+     "dev_fp_6984d4"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "wallet_fp_2c24e9",
+      "method": "ewallet"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000061",
+    "display_name": "Tolliver Jellybottom",
+    "country": "MX",
+    "signed_up_at": "2026-06-01T09:00:06.458666Z",
+    "home_ip": "10.6.213.222",
+    "devices": [
+     "dev_fp_6984d4"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_216479",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": "evt_01KT16JSZ4F4F64S"
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000058",
+    "links": [
+     {
+      "account_id": "acc_000061",
+      "shared": "device",
+      "value": "dev_fp_6984d4",
+      "their_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ]
+     },
+     {
+      "account_id": "acc_000061",
+      "shared": "ip",
+      "value": "10.6.213.222",
+      "their_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ]
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000061",
+    "links": [
+     {
+      "account_id": "acc_000058",
+      "shared": "device",
+      "value": "dev_fp_6984d4",
+      "their_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ]
+     },
+     {
+      "account_id": "acc_000058",
+      "shared": "ip",
+      "value": "10.6.213.222",
+      "their_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ]
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    }
+   ],
+   "input_tokens": 3185,
+   "output_tokens": 254,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000058",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMWCQHBNR",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_6984d4",
+      "ip": "10.6.213.222",
+      "country": "MX"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000061",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JSZ4F4F64S",
+      "time": "2026-06-01T09:00:06.500000Z",
+      "type": "account_opened",
+      "display_name": "Tolliver Jellybottom",
+      "country": "MX",
+      "device_fp": "dev_fp_6984d4",
+      "ip": "10.6.213.222"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000058",
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000061",
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000058",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000061",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000058",
+       "acc_000061"
+      ],
+      "confidence": 0.9,
+      "findings": [
+       {
+        "claim": "Account acc_000058, registered since 2024-07-30 in MX, logged in from its registered device dev_fp_6984d4 and home IP 10.6.213.222 on 2026-06-01T09:00:03.100000Z.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWCQHBNR"
+        ]
+       },
+       {
+        "claim": "Account acc_000061 was opened 3.4 seconds later on 2026-06-01T09:00:06.500000Z in MX using the same device dev_fp_6984d4 and IP 10.6.213.222, while holding a distinct registered payment instrument (card vs. e-wallet on acc_000058).",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWCQHBNR",
+         "evt_01KT16JSZ4F4F64S"
+        ]
+       },
+       {
+        "claim": "Neither account has any deposits, sign-up bonuses, withdrawals, or trades, showing no bonus abuse, trading manipulation, or fund movement associated with the shared device and IP event.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWCQHBNR",
+         "evt_01KT16JSZ4F4F64S"
+        ]
+       }
+      ],
+      "innocent_explanation": "The most plausible innocent explanation is that two household members or individuals sharing a home device (dev_fp_6984d4) and home network (10.6.213.222) in Mexico accessed the platform around the same time, with an existing user logging into acc_000058 and another person opening acc_000061 using their own payment method. The evidence supports rather than rules out this explanation: acc_000058 is a longstanding account from 2024, the accounts have different payment instrument types, and neither account has claimed any bonuses, deposited funds, placed trades, or attempted withdrawals.",
+      "recommended_action": "no_action",
+      "summary": "Established account acc_000058 logged in from its registered device and home IP in MX, and three seconds later new account acc_000061 was opened from the same device and IP. Neither account has collected a sign-up bonus, made any deposits or withdrawals, or placed any trades, and each has a distinct payment instrument type. Because there is no financial activity or bonus exploitation, the evidence is consistent with innocent shared-device usage and no fraud is found.",
+      "timeline": [
+       {
+        "description": "acc_000058 logged in from MX using device dev_fp_6984d4 and IP 10.6.213.222.",
+        "event_ids": [
+         "evt_01KT16JPMWCQHBNR"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "acc_000061 was opened in MX using the same device dev_fp_6984d4 and IP 10.6.213.222.",
+        "event_ids": [
+         "evt_01KT16JSZ4F4F64S"
+        ],
+        "time": "2026-06-01T09:00:06.500000Z"
+       }
+      ],
+      "typology": "no_fraud_found"
+     }
+    }
+   ],
+   "input_tokens": 4016,
+   "output_tokens": 2824,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

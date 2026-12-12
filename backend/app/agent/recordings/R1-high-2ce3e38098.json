@@ -1,0 +1,317 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:43:06.466878Z",
+ "flag": {
+  "flag_id": "flg_01KT16KK8G93AYGM",
+  "rule": "R1 low-trade cash-out",
+  "severity": "high",
+  "reason": "Deposited 1,250.00 USD by card, staked 4% of it in trades, then asked to withdraw 1,213.81 USD to bank_transfer 24s after depositing.",
+  "account_ids": [
+   "acc_000061"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JWA4DDMCZ7",
+   "evt_01KT16K1ZC87GH29",
+   "evt_01KT16K2J4B0D079",
+   "evt_01KT16KK8G93AYGK"
+  ],
+  "raised_at": "2026-06-01T09:00:32.400000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    }
+   ],
+   "input_tokens": 1986,
+   "output_tokens": 201,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000061",
+    "display_name": "Hobnob Vandersnoot",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.10.3.106",
+    "devices": [
+     "dev_fp_8c871b"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_e33b13",
+      "method": "card"
+     },
+     {
+      "fingerprint": "bank_fp_a8cbd6",
+      "method": "bank_transfer"
+     }
+    ],
+    "opened_event_id": "evt_01KT16JPMW2QWDNQ"
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000061",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JRG860Z4ZG",
+      "time": "2026-06-01T09:00:05Z",
+      "type": "bonus_credited",
+      "amount": 10.0,
+      "bonus_type": "signup"
+     },
+     {
+      "event_id": "evt_01KT16JWA4DDMCZ7",
+      "time": "2026-06-01T09:00:08.900000Z",
+      "type": "deposit_attempt",
+      "amount": 1250.0,
+      "method": "card",
+      "instrument_fp": "card_fp_e33b13",
+      "status": "succeeded"
+     },
+     {
+      "event_id": "evt_01KT16KK8G93AYGK",
+      "time": "2026-06-01T09:00:32.400000Z",
+      "type": "withdrawal_requested",
+      "amount": 1213.81,
+      "method": "bank_transfer",
+      "destination_fp": "bank_fp_a8cbd6",
+      "status": "pending"
+     }
+    ],
+    "totals": {
+     "deposited": 1250.0,
+     "bonuses": 10.0,
+     "withdrawals_requested": 1213.81
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000061",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16K1ZC87GH28",
+      "symbol": "R_50",
+      "direction": "up",
+      "stake": 24.0,
+      "entry_quote": 249.7601,
+      "duration_s": 5.8,
+      "opened_at": "2026-06-01T09:00:14.700000Z",
+      "opened_event_id": "evt_01KT16K1ZC87GH29",
+      "settled_at": "2026-06-01T09:00:20.500000Z",
+      "settled_event_id": "evt_01KT16K7MM9XQH77",
+      "exit_quote": 250.1544,
+      "payout": 46.8
+     },
+     {
+      "trade_id": "trd_01KT16K2J4B0D078",
+      "symbol": "R_75",
+      "direction": "up",
+      "stake": 22.0,
+      "entry_quote": 61205.0684,
+      "duration_s": 5.4,
+      "opened_at": "2026-06-01T09:00:15.300000Z",
+      "opened_event_id": "evt_01KT16K2J4B0D079",
+      "settled_at": "2026-06-01T09:00:20.700000Z",
+      "settled_event_id": "evt_01KT16K7TWCJ84PC",
+      "exit_quote": 61048.7976,
+      "payout": 0.0
+     }
+    ],
+    "total_staked": 46.0,
+    "total_paid_out": 46.8,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000061",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW2QWDNQ",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "account_opened",
+      "display_name": "Hobnob Vandersnoot",
+      "country": "IN",
+      "device_fp": "dev_fp_8c871b",
+      "ip": "10.10.3.106"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000061",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000061"
+      ],
+      "confidence": 0.88,
+      "findings": [
+       {
+        "claim": "Account acc_000061 was opened and immediately received a $10.00 signup bonus, followed within 6 seconds by a $1,250.00 card deposit (card_fp_e33b13).",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW2QWDNQ",
+         "evt_01KT16JRG860Z4ZG",
+         "evt_01KT16JWA4DDMCZ7"
+        ]
+       },
+       {
+        "claim": "The account placed only two brief trades lasting ~5.4-5.8 seconds with a combined stake of $46.00 (3.68% of the deposit), yielding a total payout of $46.80.",
+        "evidence_event_ids": [
+         "evt_01KT16K1ZC87GH29",
+         "evt_01KT16K2J4B0D079",
+         "evt_01KT16K7MM9XQH77",
+         "evt_01KT16K7TWCJ84PC"
+        ]
+       },
+       {
+        "claim": "Just 23.5 seconds after the card deposit, the account requested a pending withdrawal of $1,213.81 via a different payment method (bank_transfer to bank_fp_a8cbd6).",
+        "evidence_event_ids": [
+         "evt_01KT16JWA4DDMCZ7",
+         "evt_01KT16KK8G93AYGK"
+        ]
+       }
+      ],
+      "innocent_explanation": "A new customer could have deposited more than intended, tested the platform with two small trades, decided not to continue, and requested to withdraw their funds. However, the 29-second end-to-end sequence from sign-up to withdrawal request, minimal staking (3.68% of deposit), and immediate switch from card deposit to bank_transfer withdrawal make a benign change of mind unlikely and fail to rule out low-trade cash-out risk without verification.",
+      "recommended_action": "hold_withdrawal",
+      "summary": "Newly registered account acc_000061 deposited $1,250.00 by card, staked only $46.00 across two 5-second trades, and requested a $1,213.81 bank transfer withdrawal 23.5 seconds after depositing. This rapid cross-method cash-out with minimal trading matches the low_trade_cashout typology, so the pending withdrawal (evt_01KT16KK8G93AYGK) should be held pending review.",
+      "timeline": [
+       {
+        "description": "Account acc_000061 opened from IN (IP 10.10.3.106, device dev_fp_8c871b).",
+        "event_ids": [
+         "evt_01KT16JPMW2QWDNQ"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "$10.00 signup bonus credited.",
+        "event_ids": [
+         "evt_01KT16JRG860Z4ZG"
+        ],
+        "time": "2026-06-01T09:00:05Z"
+       },
+       {
+        "description": "$1,250.00 deposited via card (card_fp_e33b13).",
+        "event_ids": [
+         "evt_01KT16JWA4DDMCZ7"
+        ],
+        "time": "2026-06-01T09:00:08.900000Z"
+       },
+       {
+        "description": "Opened two short trades ($24.00 up on R_50 and $22.00 up on R_75).",
+        "event_ids": [
+         "evt_01KT16K1ZC87GH29",
+         "evt_01KT16K2J4B0D079"
+        ],
+        "time": "2026-06-01T09:00:14.700000Z"
+       },
+       {
+        "description": "Both trades settled with total payout $46.80 ($46.80 on R_50, $0.00 on R_75).",
+        "event_ids": [
+         "evt_01KT16K7MM9XQH77",
+         "evt_01KT16K7TWCJ84PC"
+        ],
+        "time": "2026-06-01T09:00:20.500000Z"
+       },
+       {
+        "description": "Requested pending withdrawal of $1,213.81 via bank_transfer (bank_fp_a8cbd6).",
+        "event_ids": [
+         "evt_01KT16KK8G93AYGK"
+        ],
+        "time": "2026-06-01T09:00:32.400000Z"
+       }
+      ],
+      "typology": "low_trade_cashout"
+     }
+    }
+   ],
+   "input_tokens": 3432,
+   "output_tokens": 3039,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

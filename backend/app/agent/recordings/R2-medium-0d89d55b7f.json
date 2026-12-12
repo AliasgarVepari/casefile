@@ -1,0 +1,441 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:43:47.921934Z",
+ "flag": {
+  "flag_id": "flg_01KT16JXZ85J5N5R",
+  "rule": "R2 linked new accounts",
+  "severity": "medium",
+  "reason": "2 accounts used the same payment instrument within 300s; 2 of them opened in that time and 1 collected a signup bonus.",
+  "account_ids": [
+   "acc_000061",
+   "acc_000062"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JPMW4CA7A8",
+   "evt_01KT16JRD4DPR3JX",
+   "evt_01KT16JSZ4CXC25D",
+   "evt_01KT16JW3W7RJYV2",
+   "evt_01KT16JXZ85J5N5Q"
+  ],
+  "raised_at": "2026-06-01T09:00:10.600000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000062"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000062"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000062"
+     }
+    }
+   ],
+   "input_tokens": 1992,
+   "output_tokens": 281,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000061",
+    "display_name": "Fizz Fluffernut",
+    "country": "NG",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.8.16.216",
+    "devices": [
+     "dev_fp_763cbf"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": "evt_01KT16JPMW4CA7A8"
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000062",
+    "display_name": "Rumpus Clatterbuck",
+    "country": "MX",
+    "signed_up_at": "2026-06-01T09:00:08.641916Z",
+    "home_ip": "10.6.161.151",
+    "devices": [
+     "dev_fp_7226ce"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": "evt_01KT16JW3W7RJYV2"
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000061",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JRD4DPR3JX",
+      "time": "2026-06-01T09:00:04.900000Z",
+      "type": "deposit_attempt",
+      "amount": 30.0,
+      "method": "card",
+      "instrument_fp": "card_fp_86f960",
+      "status": "succeeded"
+     },
+     {
+      "event_id": "evt_01KT16JSZ4CXC25D",
+      "time": "2026-06-01T09:00:06.500000Z",
+      "type": "bonus_credited",
+      "amount": 10.0,
+      "bonus_type": "signup"
+     }
+    ],
+    "totals": {
+     "deposited": 30.0,
+     "bonuses": 10.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000062",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JXZ85J5N5Q",
+      "time": "2026-06-01T09:00:10.600000Z",
+      "type": "deposit_attempt",
+      "amount": 25.0,
+      "method": "card",
+      "instrument_fp": "card_fp_86f960",
+      "status": "succeeded"
+     }
+    ],
+    "totals": {
+     "deposited": 25.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000061",
+    "links": [
+     {
+      "account_id": "acc_000062",
+      "shared": "instrument",
+      "value": "card_fp_86f960",
+      "their_event_ids": [
+       "evt_01KT16JXZ85J5N5Q"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JRD4DPR3JX"
+      ]
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000062",
+    "links": [
+     {
+      "account_id": "acc_000061",
+      "shared": "instrument",
+      "value": "card_fp_86f960",
+      "their_event_ids": [
+       "evt_01KT16JRD4DPR3JX"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JXZ85J5N5Q"
+      ]
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000062"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000062"
+     }
+    }
+   ],
+   "input_tokens": 3295,
+   "output_tokens": 212,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000061",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000062",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000061",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW4CA7A8",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "account_opened",
+      "display_name": "Fizz Fluffernut",
+      "country": "NG",
+      "device_fp": "dev_fp_763cbf",
+      "ip": "10.8.16.216"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000062",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JW3W7RJYV2",
+      "time": "2026-06-01T09:00:08.700000Z",
+      "type": "account_opened",
+      "display_name": "Rumpus Clatterbuck",
+      "country": "MX",
+      "device_fp": "dev_fp_7226ce",
+      "ip": "10.6.161.151"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000061",
+       "acc_000062"
+      ],
+      "confidence": 0.85,
+      "findings": [
+       {
+        "claim": "Two new accounts, acc_000061 and acc_000062, were opened within 6 seconds of each other from different countries (Nigeria and Mexico), using distinct devices (dev_fp_763cbf and dev_fp_7226ce) and IP addresses (10.8.16.216 and 10.6.161.151).",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW4CA7A8",
+         "evt_01KT16JW3W7RJYV2"
+        ]
+       },
+       {
+        "claim": "Both accounts successfully deposited funds within 5.7 seconds of each other using the exact same payment card (card_fp_86f960): $30.00 on acc_000061 and $25.00 on acc_000062.",
+        "evidence_event_ids": [
+         "evt_01KT16JRD4DPR3JX",
+         "evt_01KT16JXZ85J5N5Q"
+        ]
+       },
+       {
+        "claim": "Account acc_000061 received a $10.00 sign-up bonus less than two seconds after its deposit, while acc_000062 did not receive a bonus; neither account has placed any trades or requested withdrawals yet.",
+        "evidence_event_ids": [
+         "evt_01KT16JSZ4CXC25D",
+         "evt_01KT16JRD4DPR3JX",
+         "evt_01KT16JXZ85J5N5Q"
+        ]
+       }
+      ],
+      "innocent_explanation": "A plausible innocent explanation is that two family or household members shared the same payment card, or a single customer inadvertently registered a second account. However, the evidence rules this out because the two accounts were opened 5.6 seconds apart from completely different countries (NG and MX), different IP addresses, and different devices, and then funded with the same card 5.7 seconds apart—behavior consistent with coordinated multi-accounting or proxy-masked bonus abuse rather than normal household card sharing.",
+      "recommended_action": "restrict_account",
+      "summary": "Two newly registered accounts, acc_000061 (Nigeria) and acc_000062 (Mexico), were opened within 6 seconds of each other on different devices and IPs, and both deposited funds within 6 seconds using the same payment card (card_fp_86f960). Account acc_000061 collected a $10.00 sign-up bonus immediately after depositing, and neither account has placed any trades or requested a withdrawal yet. The cross-border timing and shared card strongly indicate coordinated multi-accounting and bonus abuse, warranting account restriction.",
+      "timeline": [
+       {
+        "description": "Account acc_000061 opened from Nigeria (IP 10.8.16.216, device dev_fp_763cbf).",
+        "event_ids": [
+         "evt_01KT16JPMW4CA7A8"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Account acc_000061 deposited $30.00 via card card_fp_86f960.",
+        "event_ids": [
+         "evt_01KT16JRD4DPR3JX"
+        ],
+        "time": "2026-06-01T09:00:04.900000Z"
+       },
+       {
+        "description": "Account acc_000061 was credited a $10.00 sign-up bonus.",
+        "event_ids": [
+         "evt_01KT16JSZ4CXC25D"
+        ],
+        "time": "2026-06-01T09:00:06.500000Z"
+       },
+       {
+        "description": "Account acc_000062 opened from Mexico (IP 10.6.161.151, device dev_fp_7226ce).",
+        "event_ids": [
+         "evt_01KT16JW3W7RJYV2"
+        ],
+        "time": "2026-06-01T09:00:08.700000Z"
+       },
+       {
+        "description": "Account acc_000062 deposited $25.00 via the same card card_fp_86f960.",
+        "event_ids": [
+         "evt_01KT16JXZ85J5N5Q"
+        ],
+        "time": "2026-06-01T09:00:10.600000Z"
+       }
+      ],
+      "typology": "bonus_abuse"
+     }
+    }
+   ],
+   "input_tokens": 3948,
+   "output_tokens": 4186,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

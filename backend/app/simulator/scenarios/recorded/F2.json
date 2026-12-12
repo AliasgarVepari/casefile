@@ -1,0 +1,303 @@
+{
+ "code": "F2",
+ "recorded_at": "2026-12-12T12:43:47.921934Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000061",
+    "display_name": "Fizz Fluffernut",
+    "country": "NG",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.8.16.216",
+    "devices": [
+     "dev_fp_763cbf"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 0.0,
+   "opened_by_scenario": true
+  },
+  {
+   "account": {
+    "account_id": "acc_000062",
+    "display_name": "Rumpus Clatterbuck",
+    "country": "MX",
+    "signed_up_at": "2026-06-01T09:00:08.641916Z",
+    "home_ip": "10.6.161.151",
+    "devices": [
+     "dev_fp_7226ce"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 5.641916,
+   "opened_by_scenario": true
+  },
+  {
+   "account": {
+    "account_id": "acc_000063",
+    "display_name": "Oddny Skedaddle",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:14.925352Z",
+    "home_ip": "10.10.147.13",
+    "devices": [
+     "dev_fp_583bfe"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 11.925352,
+   "opened_by_scenario": true
+  },
+  {
+   "account": {
+    "account_id": "acc_000064",
+    "display_name": "Rumpus Picklewidget",
+    "country": "FR",
+    "signed_up_at": "2026-06-01T09:00:20.153514Z",
+    "home_ip": "10.3.226.21",
+    "devices": [
+     "dev_fp_4b4ed1"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 17.153514,
+   "opened_by_scenario": true
+  },
+  {
+   "account": {
+    "account_id": "acc_000065",
+    "display_name": "Flim Tiddlywink",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:26.679640Z",
+    "home_ip": "10.10.133.63",
+    "devices": [
+     "dev_fp_f58d5b"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_86f960",
+      "method": "card"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 23.67964,
+   "opened_by_scenario": true
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW4CA7A8",
+   "offset_s": 0.1,
+   "account_id": "acc_000061",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Fizz Fluffernut",
+    "country": "NG",
+    "device_fp": "dev_fp_763cbf",
+    "ip": "10.8.16.216"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JRD4DPR3JX",
+   "offset_s": 1.9,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 30.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_86f960",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16JSZ4CXC25D",
+   "offset_s": 3.5,
+   "account_id": "acc_000061",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JW3W7RJYV2",
+   "offset_s": 5.7,
+   "account_id": "acc_000062",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Rumpus Clatterbuck",
+    "country": "MX",
+    "device_fp": "dev_fp_7226ce",
+    "ip": "10.6.161.151"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JXZ85J5N5Q",
+   "offset_s": 7.6,
+   "account_id": "acc_000062",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 25.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_86f960",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16JZE4EQQR5E",
+   "offset_s": 9.1,
+   "account_id": "acc_000062",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K28R8WA7RD",
+   "offset_s": 12.0,
+   "account_id": "acc_000063",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Oddny Skedaddle",
+    "country": "IN",
+    "device_fp": "dev_fp_583bfe",
+    "ip": "10.10.147.13"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K3B4717DMX",
+   "offset_s": 13.1,
+   "account_id": "acc_000063",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 20.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_86f960",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16K5K0FMNR9G",
+   "offset_s": 15.4,
+   "account_id": "acc_000063",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7B82EJF0X",
+   "offset_s": 17.2,
+   "account_id": "acc_000064",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Rumpus Picklewidget",
+    "country": "FR",
+    "device_fp": "dev_fp_4b4ed1",
+    "ip": "10.3.226.21"
+   }
+  },
+  {
+   "event_id": "evt_01KT16K8X8CJXQ5Z",
+   "offset_s": 18.8,
+   "account_id": "acc_000064",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 25.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_86f960",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16KAJCFKFQZ8",
+   "offset_s": 20.5,
+   "account_id": "acc_000064",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  },
+  {
+   "event_id": "evt_01KT16KDPCEWBM35",
+   "offset_s": 23.7,
+   "account_id": "acc_000065",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Flim Tiddlywink",
+    "country": "IN",
+    "device_fp": "dev_fp_f58d5b",
+    "ip": "10.10.133.63"
+   }
+  },
+  {
+   "event_id": "evt_01KT16KFEM9RVZW9",
+   "offset_s": 25.5,
+   "account_id": "acc_000065",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 20.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_86f960",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16KHG8968VJ4",
+   "offset_s": 27.6,
+   "account_id": "acc_000065",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  }
+ ],
+ "investigations": [
+  "R2-medium-0d89d55b7f.json",
+  "R2-high-3c398e61cd.json"
+ ]
+}

@@ -1,0 +1,351 @@
+{
+ "code": "F3",
+ "recorded_at": "2026-12-12T12:44:10.608886Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000051",
+    "display_name": "Lollo Hullabaloo",
+    "country": "GB",
+    "signed_up_at": "2024-07-09T03:15:43.035605Z",
+    "home_ip": "10.1.60.219",
+    "devices": [
+     "dev_fp_851dd5",
+     "dev_fp_216135"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_a20310",
+      "method": "card"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -59809459.964395,
+   "opened_by_scenario": false
+  },
+  {
+   "account": {
+    "account_id": "acc_000025",
+    "display_name": "Tazzle Quibblesnatch",
+    "country": "BR",
+    "signed_up_at": "2024-07-18T13:11:27.346409Z",
+    "home_ip": "10.5.172.244",
+    "devices": [
+     "dev_fp_0afaaf"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_d1d339",
+      "method": "card"
+     },
+     {
+      "fingerprint": "card_fp_321854",
+      "method": "card"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -58996115.653591,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW6EJ1R0",
+   "offset_s": 0.1,
+   "account_id": "acc_000051",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_851dd5",
+    "ip": "10.1.60.219",
+    "country": "GB"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JRG8FA9GCA",
+   "offset_s": 2.0,
+   "account_id": "acc_000025",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_0afaaf",
+    "ip": "10.5.172.244",
+    "country": "BR"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JVE00CWED4",
+   "offset_s": 5.0,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JVE00CWED3",
+    "symbol": "R_100",
+    "direction": "up",
+    "stake": 150.0,
+    "entry_quote": 1398.91,
+    "duration_s": 5.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16JW70EYTJZR",
+   "offset_s": 5.8,
+   "account_id": "acc_000025",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JW70EYTJZQ",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 150.0,
+    "entry_quote": 1398.91,
+    "duration_s": 5.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K0A812FFZB",
+   "offset_s": 10.0,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JVE00CWED3",
+    "opened_event_id": "evt_01KT16JVE00CWED4",
+    "symbol": "R_100",
+    "exit_quote": 1397.0,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K1048RD025",
+   "offset_s": 10.7,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K1048RD024",
+    "symbol": "R_100",
+    "direction": "up",
+    "stake": 60.0,
+    "entry_quote": 1397.0,
+    "duration_s": 6.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K13889KXSA",
+   "offset_s": 10.8,
+   "account_id": "acc_000025",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JW70EYTJZQ",
+    "opened_event_id": "evt_01KT16JW70EYTJZR",
+    "symbol": "R_100",
+    "exit_quote": 1397.0,
+    "payout": 292.5
+   }
+  },
+  {
+   "event_id": "evt_01KT16K1FR89W3YW",
+   "offset_s": 11.2,
+   "account_id": "acc_000025",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K1FR89W3YV",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 60.0,
+    "entry_quote": 1396.92,
+    "duration_s": 6.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K6J81WCDGA",
+   "offset_s": 16.4,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K6J81WCDG9",
+    "symbol": "R_100",
+    "direction": "up",
+    "stake": 100.0,
+    "entry_quote": 1396.61,
+    "duration_s": 8.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K6VM160ABG",
+   "offset_s": 16.7,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K1048RD024",
+    "opened_event_id": "evt_01KT16K1048RD025",
+    "symbol": "R_100",
+    "exit_quote": 1396.61,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7B89YGNB4",
+   "offset_s": 17.2,
+   "account_id": "acc_000025",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K1FR89W3YV",
+    "opened_event_id": "evt_01KT16K1FR89W3YW",
+    "symbol": "R_100",
+    "exit_quote": 1396.57,
+    "payout": 117.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K87CB2ZH7D",
+   "offset_s": 18.1,
+   "account_id": "acc_000025",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K87CB2ZH7C",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 100.0,
+    "entry_quote": 1399.62,
+    "duration_s": 8.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KC4CA3ZK02",
+   "offset_s": 22.1,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16KC4CA3ZK01",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 35.0,
+    "entry_quote": 1399.36,
+    "duration_s": 7.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KD6R36YXY9",
+   "offset_s": 23.2,
+   "account_id": "acc_000025",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16KD6R36YXY8",
+    "symbol": "R_100",
+    "direction": "up",
+    "stake": 35.0,
+    "entry_quote": 1399.09,
+    "duration_s": 7.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KEC84F4EJ0",
+   "offset_s": 24.4,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K6J81WCDG9",
+    "opened_event_id": "evt_01KT16K6J81WCDGA",
+    "symbol": "R_100",
+    "exit_quote": 1398.88,
+    "payout": 195.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KG1C2HF9XF",
+   "offset_s": 26.1,
+   "account_id": "acc_000025",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K87CB2ZH7C",
+    "opened_event_id": "evt_01KT16K87CB2ZH7D",
+    "symbol": "R_100",
+    "exit_quote": 1398.66,
+    "payout": 195.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KHSMAVE02N",
+   "offset_s": 27.9,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16KHSMAVE02M",
+    "symbol": "R_75",
+    "direction": "down",
+    "stake": 110.0,
+    "entry_quote": 60817.234,
+    "duration_s": 6.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KJ98AETH2B",
+   "offset_s": 28.4,
+   "account_id": "acc_000025",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16KJ98AETH2A",
+    "symbol": "R_75",
+    "direction": "up",
+    "stake": 110.0,
+    "entry_quote": 60739.1786,
+    "duration_s": 6.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KJZ481SBAG",
+   "offset_s": 29.1,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16KC4CA3ZK01",
+    "opened_event_id": "evt_01KT16KC4CA3ZK02",
+    "symbol": "R_100",
+    "exit_quote": 1397.26,
+    "payout": 68.25
+   }
+  },
+  {
+   "event_id": "evt_01KT16KM1G4AEJNQ",
+   "offset_s": 30.2,
+   "account_id": "acc_000025",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16KD6R36YXY8",
+    "opened_event_id": "evt_01KT16KD6R36YXY9",
+    "symbol": "R_100",
+    "exit_quote": 1397.78,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KQN45VXVWE",
+   "offset_s": 33.9,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16KHSMAVE02M",
+    "opened_event_id": "evt_01KT16KHSMAVE02N",
+    "symbol": "R_75",
+    "exit_quote": 60574.9252,
+    "payout": 214.5
+   }
+  },
+  {
+   "event_id": "evt_01KT16KR4R72C3E8",
+   "offset_s": 34.4,
+   "account_id": "acc_000025",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16KJ98AETH2A",
+    "opened_event_id": "evt_01KT16KJ98AETH2B",
+    "symbol": "R_75",
+    "exit_quote": 60570.7326,
+    "payout": 0.0
+   }
+  }
+ ],
+ "investigations": [
+  "R3-high-f7e2684709.json"
+ ]
+}

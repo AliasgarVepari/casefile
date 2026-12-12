@@ -1,0 +1,141 @@
+{
+ "code": "F1",
+ "recorded_at": "2026-12-12T12:43:06.466878Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000061",
+    "display_name": "Hobnob Vandersnoot",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.10.3.106",
+    "devices": [
+     "dev_fp_8c871b"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_e33b13",
+      "method": "card"
+     },
+     {
+      "fingerprint": "bank_fp_a8cbd6",
+      "method": "bank_transfer"
+     }
+    ],
+    "profile": "casual"
+   },
+   "signed_up_offset_s": 0.0,
+   "opened_by_scenario": true
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW2QWDNQ",
+   "offset_s": 0.1,
+   "account_id": "acc_000061",
+   "type": "account_opened",
+   "payload": {
+    "display_name": "Hobnob Vandersnoot",
+    "country": "IN",
+    "device_fp": "dev_fp_8c871b",
+    "ip": "10.10.3.106"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JRG860Z4ZG",
+   "offset_s": 2.0,
+   "account_id": "acc_000061",
+   "type": "bonus_credited",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "bonus_type": "signup"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JWA4DDMCZ7",
+   "offset_s": 5.9,
+   "account_id": "acc_000061",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 1250.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_e33b13",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16K1ZC87GH29",
+   "offset_s": 11.7,
+   "account_id": "acc_000061",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K1ZC87GH28",
+    "symbol": "R_50",
+    "direction": "up",
+    "stake": 24.0,
+    "entry_quote": 249.7601,
+    "duration_s": 5.8
+   }
+  },
+  {
+   "event_id": "evt_01KT16K2J4B0D079",
+   "offset_s": 12.3,
+   "account_id": "acc_000061",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K2J4B0D078",
+    "symbol": "R_75",
+    "direction": "up",
+    "stake": 22.0,
+    "entry_quote": 61205.0684,
+    "duration_s": 5.4
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7MM9XQH77",
+   "offset_s": 17.5,
+   "account_id": "acc_000061",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K1ZC87GH28",
+    "opened_event_id": "evt_01KT16K1ZC87GH29",
+    "symbol": "R_50",
+    "exit_quote": 250.1544,
+    "payout": 46.8
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7TWCJ84PC",
+   "offset_s": 17.7,
+   "account_id": "acc_000061",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K2J4B0D078",
+    "opened_event_id": "evt_01KT16K2J4B0D079",
+    "symbol": "R_75",
+    "exit_quote": 61048.7976,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KK8G93AYGK",
+   "offset_s": 29.4,
+   "account_id": "acc_000061",
+   "type": "withdrawal_requested",
+   "payload": {
+    "amount": 1213.81,
+    "currency": "USD",
+    "method": "bank_transfer",
+    "destination_fp": "bank_fp_a8cbd6",
+    "status": "pending"
+   }
+  }
+ ],
+ "investigations": [
+  "R1-high-2ce3e38098.json"
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:44:35.545656Z",
+ "flag": {
+  "flag_id": "flg_01KT16KFY8CR7H5C",
+  "rule": "R5 account takeover",
+  "severity": "high",
+  "reason": "Logged in from a new device and a new country (ID); 2 credential changes; withdrawal 26s later to a destination never used before.",
+  "account_ids": [
+   "acc_000033"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JPMW0XGY25",
+   "evt_01KT16JVQC9C8CTR",
+   "evt_01KT16K07463SDQA",
+   "evt_01KT16KFY8CR7H5B"
+  ],
+  "raised_at": "2026-06-01T09:00:29Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000033"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000033",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000033",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000033",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000033"
+     }
+    }
+   ],
+   "input_tokens": 1956,
+   "output_tokens": 210,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000033",
+    "display_name": "Skittle Picklewidget",
+    "country": "ES",
+    "signed_up_at": "2025-03-10T00:40:30.889466Z",
+    "home_ip": "10.4.67.68",
+    "devices": [
+     "dev_fp_a9a42a"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_c46520",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000033",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW0XGY25",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_f2da33",
+      "ip": "10.11.14.196",
+      "country": "ID"
+     },
+     {
+      "event_id": "evt_01KT16JVQC9C8CTR",
+      "time": "2026-06-01T09:00:08.300000Z",
+      "type": "credentials_changed",
+      "changed": "password",
+      "device_fp": "dev_fp_f2da33",
+      "ip": "10.11.14.196"
+     },
+     {
+      "event_id": "evt_01KT16K07463SDQA",
+      "time": "2026-06-01T09:00:12.900000Z",
+      "type": "credentials_changed",
+      "changed": "two_factor",
+      "device_fp": "dev_fp_f2da33",
+      "ip": "10.11.14.196"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000033",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16KFY8CR7H5B",
+      "time": "2026-06-01T09:00:29Z",
+      "type": "withdrawal_requested",
+      "amount": 197.04,
+      "method": "ewallet",
+      "destination_fp": "wallet_fp_739852",
+      "status": "pending"
+     }
+    ],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 197.04
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000033",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000033",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000033"
+      ],
+      "confidence": 0.95,
+      "findings": [
+       {
+        "claim": "Account acc_000033, registered in ES with device dev_fp_a9a42a and home IP 10.4.67.68, logged in from a new device (dev_fp_f2da33), new IP (10.11.14.196), and new country (ID) on 2026-06-01.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW0XGY25"
+        ]
+       },
+       {
+        "claim": "Both the account password and two-factor authentication settings were changed from the new device and IP within 10 seconds of the initial login.",
+        "evidence_event_ids": [
+         "evt_01KT16JVQC9C8CTR",
+         "evt_01KT16K07463SDQA"
+        ]
+       },
+       {
+        "claim": "A pending withdrawal of 197.04 via ewallet to a previously unused destination (wallet_fp_739852), different from the account's registered card instrument (card_fp_c46520), was requested 25.9 seconds after login.",
+        "evidence_event_ids": [
+         "evt_01KT16KFY8CR7H5B"
+        ]
+       }
+      ],
+      "innocent_explanation": "The legitimate account owner could have traveled from Spain to Indonesia, acquired a new device, updated their security credentials, and chosen to withdraw funds to a new e-wallet. This is ruled out by the 26-second total elapsed time from first login on an unrecognized device and country through changing both password and 2FA to requesting a withdrawal to an unlinked e-wallet, which indicates automated or scripted account takeover rather than genuine user behavior.",
+      "recommended_action": "hold_withdrawal",
+      "summary": "Account acc_000033 experienced a rapid login from an unrecognized device and country (ID), followed within seconds by password and two-factor authentication changes. Twenty-six seconds after the login, a pending withdrawal of 197.04 was requested to a previously unused e-wallet destination. This sequence strongly indicates an account takeover, and the pending withdrawal (evt_01KT16KFY8CR7H5B) should be held immediately.",
+      "timeline": [
+       {
+        "description": "Login to acc_000033 from new device dev_fp_f2da33 and IP 10.11.14.196 in ID (account country is ES).",
+        "event_ids": [
+         "evt_01KT16JPMW0XGY25"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Password changed from device dev_fp_f2da33 and IP 10.11.14.196.",
+        "event_ids": [
+         "evt_01KT16JVQC9C8CTR"
+        ],
+        "time": "2026-06-01T09:00:08.300000Z"
+       },
+       {
+        "description": "Two-factor authentication changed from device dev_fp_f2da33 and IP 10.11.14.196.",
+        "event_ids": [
+         "evt_01KT16K07463SDQA"
+        ],
+        "time": "2026-06-01T09:00:12.900000Z"
+       },
+       {
+        "description": "Pending ewallet withdrawal of 197.04 requested to previously unused destination wallet_fp_739852.",
+        "event_ids": [
+         "evt_01KT16KFY8CR7H5B"
+        ],
+        "time": "2026-06-01T09:00:29Z"
+       }
+      ],
+      "typology": "account_takeover"
+     }
+    }
+   ],
+   "input_tokens": 2949,
+   "output_tokens": 2179,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

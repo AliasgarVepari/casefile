@@ -1,0 +1,533 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:44:10.608886Z",
+ "flag": {
+  "flag_id": "flg_01KT16K87CB2ZH7E",
+  "rule": "R3 mirror trading",
+  "severity": "high",
+  "reason": "acc_000025 and acc_000051 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+  "account_ids": [
+   "acc_000025",
+   "acc_000051"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JVE00CWED4",
+   "evt_01KT16JW70EYTJZR",
+   "evt_01KT16K1048RD025",
+   "evt_01KT16K1FR89W3YW",
+   "evt_01KT16K6J81WCDGA",
+   "evt_01KT16K87CB2ZH7D"
+  ],
+  "raised_at": "2026-06-01T09:00:21.100000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000025"
+     }
+    },
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000025"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000025"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    }
+   ],
+   "input_tokens": 2023,
+   "output_tokens": 290,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000025",
+    "display_name": "Tazzle Quibblesnatch",
+    "country": "BR",
+    "signed_up_at": "2024-07-18T13:11:27.346409Z",
+    "home_ip": "10.5.172.244",
+    "devices": [
+     "dev_fp_0afaaf"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_d1d339",
+      "method": "card"
+     },
+     {
+      "fingerprint": "card_fp_321854",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000051",
+    "display_name": "Lollo Hullabaloo",
+    "country": "GB",
+    "signed_up_at": "2024-07-09T03:15:43.035605Z",
+    "home_ip": "10.1.60.219",
+    "devices": [
+     "dev_fp_851dd5",
+     "dev_fp_216135"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_a20310",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000025",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16JW70EYTJZQ",
+      "symbol": "R_100",
+      "direction": "down",
+      "stake": 150.0,
+      "entry_quote": 1398.91,
+      "duration_s": 5.0,
+      "opened_at": "2026-06-01T09:00:08.800000Z",
+      "opened_event_id": "evt_01KT16JW70EYTJZR",
+      "settled_at": "2026-06-01T09:00:13.800000Z",
+      "settled_event_id": "evt_01KT16K13889KXSA",
+      "exit_quote": 1397.0,
+      "payout": 292.5
+     },
+     {
+      "trade_id": "trd_01KT16K1FR89W3YV",
+      "symbol": "R_100",
+      "direction": "down",
+      "stake": 60.0,
+      "entry_quote": 1396.92,
+      "duration_s": 6.0,
+      "opened_at": "2026-06-01T09:00:14.200000Z",
+      "opened_event_id": "evt_01KT16K1FR89W3YW",
+      "settled_at": "2026-06-01T09:00:20.200000Z",
+      "settled_event_id": "evt_01KT16K7B89YGNB4",
+      "exit_quote": 1396.57,
+      "payout": 117.0
+     },
+     {
+      "trade_id": "trd_01KT16K87CB2ZH7C",
+      "symbol": "R_100",
+      "direction": "down",
+      "stake": 100.0,
+      "entry_quote": 1399.62,
+      "duration_s": 8.0,
+      "opened_at": "2026-06-01T09:00:21.100000Z",
+      "opened_event_id": "evt_01KT16K87CB2ZH7D",
+      "settled_at": null,
+      "settled_event_id": null,
+      "exit_quote": null,
+      "payout": null
+     }
+    ],
+    "total_staked": 310.0,
+    "total_paid_out": 409.5,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000051",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16JVE00CWED3",
+      "symbol": "R_100",
+      "direction": "up",
+      "stake": 150.0,
+      "entry_quote": 1398.91,
+      "duration_s": 5.0,
+      "opened_at": "2026-06-01T09:00:08Z",
+      "opened_event_id": "evt_01KT16JVE00CWED4",
+      "settled_at": "2026-06-01T09:00:13Z",
+      "settled_event_id": "evt_01KT16K0A812FFZB",
+      "exit_quote": 1397.0,
+      "payout": 0.0
+     },
+     {
+      "trade_id": "trd_01KT16K1048RD024",
+      "symbol": "R_100",
+      "direction": "up",
+      "stake": 60.0,
+      "entry_quote": 1397.0,
+      "duration_s": 6.0,
+      "opened_at": "2026-06-01T09:00:13.700000Z",
+      "opened_event_id": "evt_01KT16K1048RD025",
+      "settled_at": "2026-06-01T09:00:19.700000Z",
+      "settled_event_id": "evt_01KT16K6VM160ABG",
+      "exit_quote": 1396.61,
+      "payout": 0.0
+     },
+     {
+      "trade_id": "trd_01KT16K6J81WCDG9",
+      "symbol": "R_100",
+      "direction": "up",
+      "stake": 100.0,
+      "entry_quote": 1396.61,
+      "duration_s": 8.0,
+      "opened_at": "2026-06-01T09:00:19.400000Z",
+      "opened_event_id": "evt_01KT16K6J81WCDGA",
+      "settled_at": null,
+      "settled_event_id": null,
+      "exit_quote": null,
+      "payout": null
+     }
+    ],
+    "total_staked": 310.0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000025",
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000051",
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000025"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000025"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    },
+    {
+     "name": "get_market_context",
+     "arguments": {
+      "end": "2026-06-01T09:00:30Z",
+      "start": "2026-06-01T09:00:00Z",
+      "symbol": "R_100"
+     }
+    }
+   ],
+   "input_tokens": 4087,
+   "output_tokens": 301,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000025",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000051",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000025",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JRG8FA9GCA",
+      "time": "2026-06-01T09:00:05Z",
+      "type": "login",
+      "device_fp": "dev_fp_0afaaf",
+      "ip": "10.5.172.244",
+      "country": "BR"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000051",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW6EJ1R0",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_851dd5",
+      "ip": "10.1.60.219",
+      "country": "GB"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_market_context",
+   "content": {
+    "symbol": "R_100",
+    "start": "2026-06-01T09:00:00Z",
+    "end": "2026-06-01T09:00:30Z",
+    "padded_by_s": 5,
+    "first_epoch": 1780304400,
+    "last_epoch": 1780304421,
+    "tick_count": 22,
+    "open": 1399.4,
+    "close": 1399.62,
+    "high": 1399.94,
+    "low": 1395.51,
+    "change": 0.22,
+    "change_pct": 0.0157,
+    "sources": [
+     "simulated"
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000025",
+       "acc_000051"
+      ],
+      "confidence": 0.93,
+      "findings": [
+       {
+        "claim": "acc_000051 (GB) and acc_000025 (BR) logged in within 1.9 seconds of each other despite having no shared devices, IPs, or payment instruments.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW6EJ1R0",
+         "evt_01KT16JRG8FA9GCA"
+        ]
+       },
+       {
+        "claim": "Immediately after logging in, the two accounts opened three consecutive pairs of opposite-direction trades on simulated symbol R_100 within 0.5s to 1.7s of each other, matching exact varying stakes ($150, $60, $100) and exact varying durations (5s, 6s, 8s).",
+        "evidence_event_ids": [
+         "evt_01KT16JVE00CWED4",
+         "evt_01KT16JW70EYTJZR",
+         "evt_01KT16K1048RD025",
+         "evt_01KT16K1FR89W3YW",
+         "evt_01KT16K6J81WCDGA",
+         "evt_01KT16K87CB2ZH7D"
+        ]
+       },
+       {
+        "claim": "In every pair acc_000051 took the 'up' side and acc_000025 took the 'down' side; on the first two settled pairs, acc_000051 lost $210 ($0 payout) while acc_000025 won $409.50 ($199.50 net profit), effectively transferring value from acc_000051 to acc_000025.",
+        "evidence_event_ids": [
+         "evt_01KT16K0A812FFZB",
+         "evt_01KT16K13889KXSA",
+         "evt_01KT16K6VM160ABG",
+         "evt_01KT16K7B89YGNB4"
+        ]
+       }
+      ],
+      "innocent_explanation": "Two unrelated traders on different continents (GB and BR) with no shared devices, IPs, or payment instruments happened to independently trade R_100 in opposite directions at the same time. This is ruled out because both accounts logged in within 1.9 seconds of each other and immediately executed three sequential opposing trades on a simulated synthetic index with identical non-uniform stakes ($150, $60, $100), identical varying durations (5s, 6s, 8s), consistent side assignments (acc_000051 always up, acc_000025 always down), and tight 0.5s-1.7s offsets.",
+      "recommended_action": "restrict_account",
+      "summary": "Accounts acc_000025 and acc_000051 logged in 1.9 seconds apart from Brazil and Great Britain and immediately placed three consecutive pairs of opposite-direction R_100 trades within 0.5 to 1.7 seconds of each other, matching exact stakes ($150, $60, $100) and durations (5s, 6s, 8s). This pattern is consistent with coordinated mirror trading to transfer funds from acc_000051 to acc_000025 while avoiding device or IP linkage. Restricting both accounts is recommended pending human review.",
+      "timeline": [
+       {
+        "description": "acc_000051 logged in from GB (IP 10.1.60.219, device dev_fp_851dd5).",
+        "event_ids": [
+         "evt_01KT16JPMW6EJ1R0"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "acc_000025 logged in from BR (IP 10.5.172.244, device dev_fp_0afaaf), 1.9s after acc_000051.",
+        "event_ids": [
+         "evt_01KT16JRG8FA9GCA"
+        ],
+        "time": "2026-06-01T09:00:05Z"
+       },
+       {
+        "description": "Pair 1 opened: acc_000051 opened R_100 up ($150, 5s) at 09:00:08Z and acc_000025 opened R_100 down ($150, 5s) 0.8s later.",
+        "event_ids": [
+         "evt_01KT16JVE00CWED4",
+         "evt_01KT16JW70EYTJZR"
+        ],
+        "time": "2026-06-01T09:00:08Z"
+       },
+       {
+        "description": "Pair 1 settled: acc_000051 lost ($0 payout) and acc_000025 won $292.50.",
+        "event_ids": [
+         "evt_01KT16K0A812FFZB",
+         "evt_01KT16K13889KXSA"
+        ],
+        "time": "2026-06-01T09:00:13Z"
+       },
+       {
+        "description": "Pair 2 opened: acc_000051 opened R_100 up ($60, 6s) at 09:00:13.7Z and acc_000025 opened R_100 down ($60, 6s) 0.5s later.",
+        "event_ids": [
+         "evt_01KT16K1048RD025",
+         "evt_01KT16K1FR89W3YW"
+        ],
+        "time": "2026-06-01T09:00:13.700000Z"
+       },
+       {
+        "description": "Pair 3 opened: acc_000051 opened R_100 up ($100, 8s) at 09:00:19.4Z and acc_000025 opened R_100 down ($100, 8s) 1.7s later; Pair 2 settled in between with acc_000051 paying $0 and acc_000025 winning $117.00.",
+        "event_ids": [
+         "evt_01KT16K6J81WCDGA",
+         "evt_01KT16K6VM160ABG",
+         "evt_01KT16K7B89YGNB4",
+         "evt_01KT16K87CB2ZH7D"
+        ],
+        "time": "2026-06-01T09:00:19.400000Z"
+       }
+      ],
+      "typology": "mirror_trading"
+     }
+    }
+   ],
+   "input_tokens": 4967,
+   "output_tokens": 5052,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

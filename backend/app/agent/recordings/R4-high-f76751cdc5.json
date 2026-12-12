@@ -1,0 +1,400 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-12T12:44:23.760757Z",
+ "flag": {
+  "flag_id": "flg_01KT16KD9W15H7PD",
+  "rule": "R4 card testing",
+  "severity": "high",
+  "reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+  "account_ids": [
+   "acc_000061"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JRWR0YWMMF",
+   "evt_01KT16JTYC40AXX5",
+   "evt_01KT16JWWWFNS7GP",
+   "evt_01KT16JZMC9KR7BN",
+   "evt_01KT16K2BW4YFQXQ",
+   "evt_01KT16K5082Y6RRJ",
+   "evt_01KT16K7MMD5NEG5",
+   "evt_01KT16K9WG9AFDNV",
+   "evt_01KT16KD9W15H7PC"
+  ],
+  "raised_at": "2026-06-01T09:00:26.300000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000061",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000061",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    }
+   ],
+   "input_tokens": 2028,
+   "output_tokens": 239,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000061",
+    "display_name": "Skittle Snugglethorpe",
+    "country": "IN",
+    "signed_up_at": "2026-06-01T09:00:03Z",
+    "home_ip": "10.10.110.250",
+    "devices": [
+     "dev_fp_61d168"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_56ba62",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": "evt_01KT16JPMWDD7P7B"
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000061",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JRWR0YWMMF",
+      "time": "2026-06-01T09:00:05.400000Z",
+      "type": "deposit_attempt",
+      "amount": 5.0,
+      "method": "card",
+      "instrument_fp": "card_fp_738eea",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16JTYC40AXX5",
+      "time": "2026-06-01T09:00:07.500000Z",
+      "type": "deposit_attempt",
+      "amount": 10.0,
+      "method": "card",
+      "instrument_fp": "card_fp_e08214",
+      "status": "failed",
+      "failure_reason": "issuer_declined"
+     },
+     {
+      "event_id": "evt_01KT16JWWWFNS7GP",
+      "time": "2026-06-01T09:00:09.500000Z",
+      "type": "deposit_attempt",
+      "amount": 10.0,
+      "method": "card",
+      "instrument_fp": "card_fp_facdbc",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16JZMC9KR7BN",
+      "time": "2026-06-01T09:00:12.300000Z",
+      "type": "deposit_attempt",
+      "amount": 1.0,
+      "method": "card",
+      "instrument_fp": "card_fp_436653",
+      "status": "failed",
+      "failure_reason": "insufficient_funds"
+     },
+     {
+      "event_id": "evt_01KT16K2BW4YFQXQ",
+      "time": "2026-06-01T09:00:15.100000Z",
+      "type": "deposit_attempt",
+      "amount": 2.0,
+      "method": "card",
+      "instrument_fp": "card_fp_5510de",
+      "status": "failed",
+      "failure_reason": "issuer_declined"
+     },
+     {
+      "event_id": "evt_01KT16K5082Y6RRJ",
+      "time": "2026-06-01T09:00:17.800000Z",
+      "type": "deposit_attempt",
+      "amount": 2.0,
+      "method": "card",
+      "instrument_fp": "card_fp_3dd0d3",
+      "status": "failed",
+      "failure_reason": "issuer_declined"
+     },
+     {
+      "event_id": "evt_01KT16K7MMD5NEG5",
+      "time": "2026-06-01T09:00:20.500000Z",
+      "type": "deposit_attempt",
+      "amount": 5.0,
+      "method": "card",
+      "instrument_fp": "card_fp_5002db",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16K9WG9AFDNV",
+      "time": "2026-06-01T09:00:22.800000Z",
+      "type": "deposit_attempt",
+      "amount": 2.0,
+      "method": "card",
+      "instrument_fp": "card_fp_693af0",
+      "status": "failed",
+      "failure_reason": "authentication_failed"
+     },
+     {
+      "event_id": "evt_01KT16KD9W15H7PC",
+      "time": "2026-06-01T09:00:26.300000Z",
+      "type": "deposit_attempt",
+      "amount": 15.0,
+      "method": "card",
+      "instrument_fp": "card_fp_6fc1b1",
+      "status": "succeeded"
+     }
+    ],
+    "totals": {
+     "deposited": 15.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000061",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000061",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMWDD7P7B",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "account_opened",
+      "display_name": "Skittle Snugglethorpe",
+      "country": "IN",
+      "device_fp": "dev_fp_61d168",
+      "ip": "10.10.110.250"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000061",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000061"
+      ],
+      "confidence": 0.98,
+      "findings": [
+       {
+        "claim": "Beginning 2.3 seconds after account creation, the account attempted 9 deposits across 9 distinct card fingerprints over 20.9 seconds (2.0 to 3.5 seconds between attempts), a cadence consistent with automated card testing rather than manual entry.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWDD7P7B",
+         "evt_01KT16JRWR0YWMMF",
+         "evt_01KT16JTYC40AXX5",
+         "evt_01KT16JWWWFNS7GP",
+         "evt_01KT16JZMC9KR7BN",
+         "evt_01KT16K2BW4YFQXQ",
+         "evt_01KT16K5082Y6RRJ",
+         "evt_01KT16K7MMD5NEG5",
+         "evt_01KT16K9WG9AFDNV",
+         "evt_01KT16KD9W15H7PC"
+        ]
+       },
+       {
+        "claim": "The first 8 deposit attempts were small probing amounts ($1, $2, $5, and $10) that failed across multiple decline types: 4 authentication_failed, 3 issuer_declined, and 1 insufficient_funds.",
+        "evidence_event_ids": [
+         "evt_01KT16JRWR0YWMMF",
+         "evt_01KT16JTYC40AXX5",
+         "evt_01KT16JWWWFNS7GP",
+         "evt_01KT16JZMC9KR7BN",
+         "evt_01KT16K2BW4YFQXQ",
+         "evt_01KT16K5082Y6RRJ",
+         "evt_01KT16K7MMD5NEG5",
+         "evt_01KT16K9WG9AFDNV"
+        ]
+       },
+       {
+        "claim": "The 9th attempt succeeded for $15.00 on card_fp_6fc1b1, and none of the 9 attempted card fingerprints match the card registered on the account profile (card_fp_56ba62).",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWDD7P7B",
+         "evt_01KT16KD9W15H7PC"
+        ]
+       },
+       {
+        "claim": "No trades, withdrawals, subsequent logins, or linked accounts were observed for acc_000061, indicating the account has only been used to test cards.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWDD7P7B",
+         "evt_01KT16KD9W15H7PC"
+        ]
+       }
+      ],
+      "innocent_explanation": "A legitimate new customer might have a card declined and try one or two backup payment methods to fund their account. This explanation is ruled out because the account submitted 9 different card fingerprints in 20.9 seconds (2.0–3.5 seconds apart), starting just 2.3 seconds after sign-up, using small probing amounts ($1–$10) that failed with authentication_failed, issuer_declined, and insufficient_funds before a $15 deposit succeeded—none of which used the card registered on the profile (card_fp_56ba62)—and placed zero trades afterward.",
+      "recommended_action": "restrict_account",
+      "summary": "Account acc_000061 submitted 8 failed small-value card deposits ($1–$10) followed by 1 successful $15 deposit across 9 distinct, unregistered card fingerprints within 20.9 seconds, starting just 2.3 seconds after sign-up. No trades, withdrawals, or linked accounts were observed. This is textbook automated card testing; the account should be restricted pending human review of the $15 deposit on card_fp_6fc1b1 and the 8 declined card fingerprints.",
+      "timeline": [
+       {
+        "description": "Account acc_000061 opened from IN (IP 10.10.110.250, device dev_fp_61d168) with registered card fingerprint card_fp_56ba62.",
+        "event_ids": [
+         "evt_01KT16JPMWDD7P7B"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $5.00 on card_fp_738eea (authentication_failed).",
+        "event_ids": [
+         "evt_01KT16JRWR0YWMMF"
+        ],
+        "time": "2026-06-01T09:00:05.400000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $10.00 on card_fp_e08214 (issuer_declined).",
+        "event_ids": [
+         "evt_01KT16JTYC40AXX5"
+        ],
+        "time": "2026-06-01T09:00:07.500000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $10.00 on card_fp_facdbc (authentication_failed).",
+        "event_ids": [
+         "evt_01KT16JWWWFNS7GP"
+        ],
+        "time": "2026-06-01T09:00:09.500000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $1.00 on card_fp_436653 (insufficient_funds).",
+        "event_ids": [
+         "evt_01KT16JZMC9KR7BN"
+        ],
+        "time": "2026-06-01T09:00:12.300000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $2.00 on card_fp_5510de (issuer_declined).",
+        "event_ids": [
+         "evt_01KT16K2BW4YFQXQ"
+        ],
+        "time": "2026-06-01T09:00:15.100000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $2.00 on card_fp_3dd0d3 (issuer_declined).",
+        "event_ids": [
+         "evt_01KT16K5082Y6RRJ"
+        ],
+        "time": "2026-06-01T09:00:17.800000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $5.00 on card_fp_5002db (authentication_failed).",
+        "event_ids": [
+         "evt_01KT16K7MMD5NEG5"
+        ],
+        "time": "2026-06-01T09:00:20.500000Z"
+       },
+       {
+        "description": "Failed card deposit attempt of $2.00 on card_fp_693af0 (authentication_failed).",
+        "event_ids": [
+         "evt_01KT16K9WG9AFDNV"
+        ],
+        "time": "2026-06-01T09:00:22.800000Z"
+       },
+       {
+        "description": "Succeeded card deposit attempt of $15.00 on card_fp_6fc1b1.",
+        "event_ids": [
+         "evt_01KT16KD9W15H7PC"
+        ],
+        "time": "2026-06-01T09:00:26.300000Z"
+       }
+      ],
+      "typology": "card_testing"
+     }
+    }
+   ],
+   "input_tokens": 3734,
+   "output_tokens": 3881,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}
