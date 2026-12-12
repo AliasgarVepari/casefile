@@ -2,8 +2,8 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M6 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI); M7 (review buttons, scorecard) onwards not started. A free-tier
+change. Current state: M0 to M7 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection, agent, UI, review and scorecard); M8 (demo hardening) onwards not started. A free-tier
 `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use the real
 model.
 
@@ -15,7 +15,7 @@ model.
 | `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
 | `make fmt` | Auto-fix and format Python |
-| `make eval` | Offline scorecard. Not implemented until M7 (exits 1 until then) |
+| `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and spends free-tier requests: ask the owner first |
 
 Single test: `cd backend && uv run pytest tests/test_health.py::test_health_reports_ok`,
 or `cd frontend && npx vitest run src/App.test.tsx`.
@@ -28,7 +28,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `domain` — event envelope and payload models, accounts, ticks, sortable IDs, `Clock`.
   - `bus` — `EventBus` protocol, in-memory implementation, topic definitions.
   - `store` — SQLite through SQLAlchemy (async): event log, account profiles, recent ticks,
-    flags, case files, the bus writers.
+    flags, case files, simulated actions (`actions.py`: holds and restrictions applied on
+    approval; events are never edited), the bus writers.
     Not in the brief's layout; added so persistence has one home.
   - `market` — live tick client (`deriv.py`), random-walk fallback, `MarketFeed` (switches
     between them) and the price book.
@@ -37,7 +38,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     - `scenarios/` — F1 to F5 and D1 to D4 as scripts of timed steps (`fraud.py`,
       `lookalikes.py`), the catalogue, and the director that starts them (on request via
       `POST /api/scenarios/{id}/inject`, or at random) and reserves their accounts.
-    - `ground_truth.py` — the answers. Only the scorecard (M7) may read it.
+    - `ground_truth.py` — the answers. Only `scoring` (and the runtime that writes them) may
+      read it.
   - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
   - `detection` — `Detector` (rules R1 to R5 in `rules.py`, a rolling `History` in event time,
     deduplication), `DetectionConfig` (every threshold and window), and the bus `worker.py`.
@@ -50,16 +52,23 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     used by every test) and `throttle.py` (our per-minute request cap).
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
     at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
-    Case models live in `domain/cases.py`.
-  - `scoring` — empty until M7.
+    Case models live in `domain/cases.py`. `review.py`: approve / reject
+    (`POST /api/cases/{id}/review`); only an approval applies the recommended action. Every case
+    change goes through `InvestigationQueue.modify`, which re-reads the case under one lock.
+  - `scoring` — `scorecard.py` (`score()`: every measure defined in its docstring, shared by the
+    live panel and the evaluation), `live.py` (`GET /api/scorecard`), `evaluate.py` (`make eval`:
+    seeded scenarios on a simulated clock; `EVAL_SEED` is used nowhere else and thresholds are
+    never tuned against it), `baseline.py` (the no-model investigator `make eval` uses by default).
+  - `api/` — one router per resource. `stream.py` is `GET /api/stream`, server-sent events
+    (status every 2 s, events, ticks, case changes), capped at `STREAM_MAX_CLIENTS`;
+    `events.py` serves event lookups for evidence.
 - `backend/tests/` — pytest.
-  - `api/stream.py` — `GET /api/stream`, server-sent events (status every 2 s, events, ticks,
-    case changes), capped at `STREAM_MAX_CLIENTS`. `api/events.py` — event lookups for evidence.
 - `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
   `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`).
   - `live.ts` — one reducer for everything the stream sends; `format.ts` — every label that must
     stay honest (price source, "Recorded run" and the other case modes); `types.ts` mirrors the
-    backend models; `components/` — top bar, feed, queue, case file, evidence, inject menu.
+    backend models; `components/` — top bar, feed, queue, case file (with the review
+    controls), evidence, inject menu, scorecard panel.
 - The backend serves `frontend/dist` as static files when it exists (`FrontendFiles` in
   `main.py`: the page is revalidated, hashed assets cached for good). In dev, Vite proxies
   `/api` and `/metrics` to the backend, so the browser is always same-origin.

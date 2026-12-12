@@ -18,8 +18,12 @@ event that does not exist or belongs to another account. Case files are served a
 One page shows it all live (fed by server-sent events from `/api/stream`): prices labelled live
 or simulated, the event feed, the case queue, and the selected case file, where each evidence ID
 opens the raw event and a collapsible panel shows every tool call the agent made. An "Inject
-scenario" button starts any of the nine scenarios. Not built yet: approve / reject and scoring. The full write-up comes with
-milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+scenario" button starts any of the nine scenarios. A person approves or rejects each case file;
+only an approval applies the recommended action, to the simulated accounts (a held withdrawal, a
+restricted account). A scorecard compares the rules and the agent with the simulator's ground
+truth, live on the page and offline with `make eval`. Not built yet: recorded runs for when
+there is no key, rate limits and the daily budget (M8). The full write-up comes with milestone
+M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the
 detection rules look back over windows of one to five minutes. On a real platform the same
@@ -42,6 +46,39 @@ The app opens one read-only connection to the public price feed. To run fully of
 
 `make run` builds the frontend and serves the whole app from the backend on :8000, which is the
 shape the Docker image uses.
+
+## Evaluation
+
+`make eval` plays each of the nine scenarios six times, in a seeded order, into ordinary
+background traffic on a simulated clock, runs the real rules over every event, investigates
+every flag, and scores the result against the simulator's ground truth. How each measure is
+defined is in [backend/app/scoring/scorecard.py](backend/app/scoring/scorecard.py).
+
+By default the investigator is a no-model baseline that restates the rule that fired (its
+typology, and an action graded by severity), so the run is free, repeatable and takes about two
+seconds. Latest run:
+
+Seed 41017, 54 scenarios (30 fraud, 24 look-alikes), simulated prices, 11,488 events, flags:
+30 high, 24 low. Agent: rules-baseline (no model: each case file restates the rule that fired).
+
+| Metric | Result | Out of |
+|---|---|---|
+| Rule recall | 100% | 30 fraud runs |
+| Rule precision | 56% | 54 flags |
+| Rule precision, high flags | 100% | 30 high flags |
+| Typology accuracy | 100% | 30 case files on fraud runs |
+| False-alarm rate on look-alikes | 0% | 20 case files on look-alikes |
+| First-pass validation | 100% | 54 case files submitted |
+| Median seconds, last scenario event to case file | 0.0 | 30 case files on fraud runs |
+| Tokens per case | 0 | 54 investigations |
+| Cost per case | $0 (free tier) |  |
+
+Read these numbers with care. The scenarios were written to match the rules, so the rules catch
+every fraud run and the baseline's typology is always right: this measures the simulation's
+consistency more than any skill. Overall rule precision is low on purpose, because the rules
+also flag the innocent look-alikes (graded low) for the agent to clear. The baseline clears them
+only because "low" means "no fraud" to it. A real model has to earn the same numbers from the
+evidence, and a run with it (`make eval AGENT=live`) has not been made yet.
 
 Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.
