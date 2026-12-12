@@ -64,6 +64,38 @@ async def test_the_table_names_the_agent_and_every_metric() -> None:
         assert metric in text
 
 
+class _Refusing:
+    """A provider that refuses every request, as one does when the daily quota is spent."""
+
+    model = "refusing-model"
+    mode = "live"
+
+    async def next_turn(self, system, history, tools):  # type: ignore[no-untyped-def]
+        from app.agent.llm.base import RateLimited
+
+        raise RateLimited("429 RESOURCE_EXHAUSTED")
+
+
+async def test_the_result_counts_case_outcomes_and_their_errors() -> None:
+    result = await evaluate(SMALL, _Refusing())
+
+    total = sum(result.outcomes.values())
+    assert total >= 5
+    assert result.outcomes == {"rate_limited": total}
+    assert result.errors == {"the model provider refused: 429 RESOURCE_EXHAUSTED": total}
+    assert result.model_requests == 0
+
+
+async def test_the_table_says_when_cases_ended_without_a_case_file() -> None:
+    refused = table(await evaluate(SMALL, _Refusing()))
+    baseline = table(await evaluate(SMALL))
+
+    assert "rate limited" in refused
+    assert "without a case file" in refused
+    assert "Case outcomes:" in baseline
+    assert "without a case file" not in baseline
+
+
 def test_the_live_evaluation_waits_for_a_request_slot_instead_of_refusing() -> None:
     # In the app a request that would wait over 15 s is refused, so a visitor is not kept
     # waiting. The evaluation runs one case after another and should wait its turn instead.

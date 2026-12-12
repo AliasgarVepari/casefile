@@ -98,6 +98,9 @@ written straight to their own table, never published on the bus.
   overrides the brief's Anthropic default). No paid LLM usage. Free-tier daily request limits
   are per project and only visible in AI Studio, so `DAILY_INVESTIGATION_BUDGET` must fit them
   and a 429 from the provider must fall back to replay mode, labelled as a recorded run.
+  Measured 12 Dec 2026: the provider's 429 says 20 requests per day for this model (about five
+  investigations), so the `.env.example` budget of 150 is far too high, and a full live
+  `make eval` (about 220 requests) does not fit in one day.
 - Investigation queue (chosen 12 Dec 2026): high and medium flags are investigated
   automatically; low flags wait in the queue until a visitor opens one or there is spare budget
   (the spare-budget part needs the daily budget, M8).

@@ -60,6 +60,7 @@ seconds. Latest run:
 
 Seed 41017, 54 scenarios (30 fraud, 24 look-alikes), simulated prices, 11,488 events, flags:
 30 high, 24 low. Agent: rules-baseline (no model: each case file restates the rule that fired).
+Case outcomes: 54 awaiting review.
 
 | Metric | Result | Out of |
 |---|---|---|
@@ -78,7 +79,24 @@ every fraud run and the baseline's typology is always right: this measures the s
 consistency more than any skill. Overall rule precision is low on purpose, because the rules
 also flag the innocent look-alikes (graded low) for the agent to clear. The baseline clears them
 only because "low" means "no fraud" to it. A real model has to earn the same numbers from the
-evidence, and a run with it (`make eval AGENT=live`) has not been made yet.
+evidence.
+
+### With the real model: not yet measured
+
+`make eval AGENT=live` runs the same evaluation with `gemini-4-hydrogen`. The first attempt
+(12 Dec 2026) did not produce a usable result. The free tier allows this model 20 requests a
+day, and an investigation takes about four. Of the 54 cases, 8 reached the model before the
+daily limit was spent, and every later case was refused with a 429. Those 8 cases gave 5 case
+files:
+
+- All five passed the validator on the first try.
+- Two were on look-alikes, and neither recommended anything stronger than `monitor`.
+- None was on a fraud run, so the model's typology accuracy and its latency are unknown.
+- The cases averaged 12,643 tokens each.
+
+These numbers are too few to mean anything. A full live run needs about 220 requests, which is
+eleven days of this quota. It will be done in daily slices or on a larger quota. Until then the
+baseline table above is the only complete one.
 
 Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.

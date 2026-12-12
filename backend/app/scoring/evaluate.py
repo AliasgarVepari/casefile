@@ -20,6 +20,7 @@ import random
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -40,7 +41,7 @@ from app.domain.market import Tick
 from app.market import PriceBook, fallback_specs
 from app.market.fallback import RandomWalkFeed
 from app.scoring.baseline import RuleBaseline
-from app.scoring.scorecard import Pricing, Rate, Scorecard, score
+from app.scoring.scorecard import WITH_REPORT, Pricing, Rate, Scorecard, score
 from app.simulator import AccountFactory, BackgroundTraffic, World
 from app.simulator.ground_truth import ScenarioRecord
 from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
@@ -76,6 +77,11 @@ class EvalResult:
     scorecard: Scorecard
     events: int
     flags_by_severity: dict[str, int] = field(default_factory=dict)
+    # Every investigated case by status, and the first error of each case that has one.
+    outcomes: dict[str, int] = field(default_factory=dict)
+    errors: dict[str, int] = field(default_factory=dict)
+    # Model turns answered (a refused request leaves none).
+    model_requests: int = 0
     simulated_s: float = 0.0
     wall_s: float = 0.0
 
@@ -267,6 +273,8 @@ async def evaluate(
     for flag in flags:
         if flag.status != "superseded":
             severities[flag.severity.value] = severities.get(flag.severity.value, 0) + 1
+    outcomes = Counter(case.status for case in cases)
+    errors = Counter(case.errors[0][:200] for case in cases if case.errors)
     return EvalResult(
         config=config,
         agent=llm.model,
@@ -279,6 +287,9 @@ async def evaluate(
         ),
         events=sim.events_seen,
         flags_by_severity=severities,
+        outcomes=dict(outcomes),
+        errors=dict(errors),
+        model_requests=sum(1 for case in cases for entry in case.trace if entry.kind == "model"),
         simulated_s=(sim.clock() - START).total_seconds(),
         wall_s=time.perf_counter() - started,
     )
@@ -342,11 +353,25 @@ def table(result: EvalResult) -> str:
         ),
         ("Cost per case", cost_text, ""),
     ]
+    cases = sum(result.outcomes.values())
+    ended = ", ".join(
+        f"{n} {status.replace('_', ' ')}" for status, n in sorted(result.outcomes.items())
+    )
+    reported = sum(n for status, n in result.outcomes.items() if status in WITH_REPORT)
+    outcome_line = f"Case outcomes: {ended or 'none'}."
+    if result.agent != RuleBaseline.model:
+        outcome_line += f" Model requests answered: {result.model_requests}."
+    if reported < cases:
+        outcome_line += (
+            f" {cases - reported} of {cases} cases ended without a case file, so the agent "
+            "measures below cover only the rest."
+        )
     lines = [
         f"Casefile evaluation: seed {config.seed}, {runs} scenarios "
         f"({card.fraud_runs} fraud, {card.look_alike_runs} look-alikes), simulated prices, "
         f"{result.events:,} events, flags: {severities or 'none'}.",
         f"Agent: {agent}.",
+        outcome_line,
         "",
         "| Metric | Result | Out of |",
         "|---|---|---|",
@@ -380,6 +405,8 @@ async def _main(agent: AgentChoice, config: EvalConfig) -> int:
     )
     result = await evaluate(config, llm, pricing=pricing, limits=limits, progress=agent == "live")
     print(table(result))
+    for error, count in sorted(result.errors.items(), key=lambda item: -item[1]):
+        print(f"  {count} x {error}", file=sys.stderr)
     print(
         f"\n({result.simulated_s / 60:.0f} simulated minutes in {result.wall_s:.0f} s)",
         file=sys.stderr,
