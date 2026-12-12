@@ -2,8 +2,8 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 (scaffold), M1 (event backbone) and M2 (market data) done; M3 onwards not
-started.
+change. Current state: M0 to M3 done (scaffold, event backbone, market data, scenarios and ground
+truth); M4 (detection) onwards not started.
 
 ## Commands
 
@@ -30,7 +30,12 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     Not in the brief's layout; added so persistence has one home.
   - `market` — live tick client (`deriv.py`), random-walk fallback, `MarketFeed` (switches
     between them) and the price book.
-  - `simulator` — population, world state, background traffic. Scenarios are M3.
+  - `simulator` — population, world state, background traffic, and `actions.py` (the events a
+    customer can cause, shared by traffic and scenarios).
+    - `scenarios/` — F1 to F5 and D1 to D4 as scripts of timed steps (`fraud.py`,
+      `lookalikes.py`), the catalogue, and the director that starts them (on request via
+      `POST /api/scenarios/{id}/inject`, or at random) and reserves their accounts.
+    - `ground_truth.py` — the answers. Only the scorecard (M7) may read it.
   - `runtime.py` — builds the world and owns its background tasks; started by the app lifespan.
   - `detection`, `agent`, `cases`, `scoring` — empty until their milestones.
 - `backend/tests/` — pytest.
@@ -52,8 +57,10 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 6. No secrets in the repo or the frontend. Keys come from env vars. Commit `.env.example` only.
 7. Do not deploy, push to a remote or spend money without asking the owner first.
 
-Ground-truth isolation: `detection` and `agent` must never import the simulator's ground-truth
-module or read its table. A test enforces this from M3.
+Ground-truth isolation: `detection` and `agent` must never import anything from `app.simulator`
+or mention `ground_truth`, and `bus`, `store`, `domain` and `market` must not carry it.
+`tests/test_isolation.py` enforces this, including indirect imports. Ground-truth records are
+written straight to their own table, never published on the bus.
 
 ## Decisions made by the owner
 
@@ -81,6 +88,10 @@ module or read its table. A test enforces this from M3.
 - Market data is read-only. The tick client may only send `active_symbols`, `ticks` and
   `forget` (a test pins this). Re-read https://developers.deriv.com/llms/ticks.md before
   changing it; `tests/fake_deriv.py` holds message shapes captured from the live API.
+- Scenario events must look exactly like ordinary ones: same `Actions`, no marker in the payload.
+  A scenario's accounts are reserved while it runs, so background traffic does not blur its pattern.
+- Tick epochs are Deriv's server time and event times are this machine's; they can differ by a
+  second or so. Pad market-context windows by a few seconds.
 - Every tick carries `source` ("live" or "simulated"). Anything that shows or reasons about a
   price must carry that label through. The price book only offers symbols priced by the feed
   currently in charge.

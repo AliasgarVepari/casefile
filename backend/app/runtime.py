@@ -15,6 +15,8 @@ from app.domain.market import PriceSource
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
 from app.market.deriv import Connect, open_websocket
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
+from app.simulator.ground_truth import GroundTruthStore
+from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
 from app.store import AccountStore, Database, EventStore, TickStore
 from app.store.writer import StoreWriter, TickWriter
 
@@ -29,6 +31,7 @@ class WorldStatus(BaseModel):
     price_source: PriceSource | None
     # The symbols being priced by that source right now.
     symbols: list[str]
+    scenarios_running: int
 
 
 def _report_crash(task: asyncio.Task[None]) -> None:
@@ -53,6 +56,9 @@ class Runtime:
         self.events = EventStore(self.db)
         self.accounts = AccountStore(self.db)
         self.ticks = TickStore(self.db)
+        # The answers, kept apart from everything detection and the agent can reach.
+        self.ground_truth = GroundTruthStore(self.db)
+        await self.ground_truth.create_schema(fresh=True)
 
         self.bus = InMemoryBus()
         # Consumers subscribe before any producer starts, so nothing is published unheard.
@@ -82,15 +88,29 @@ class Runtime:
             rng=random.Random(settings.seed),
         )
 
+        # One ID sequence for everyone, so event IDs sort in the order events happened.
+        ids = IdGenerator()
+        traffic_config = TrafficConfig(
+            min_eps=settings.traffic_min_eps, max_eps=settings.traffic_max_eps
+        )
         self.traffic = BackgroundTraffic(
+            self.world, self.prices, self.bus, ids, rng=rng, config=traffic_config
+        )
+        # Its own generator, so starting a scenario does not change what background traffic
+        # does next.
+        scenario_seed = None if settings.seed is None else f"{settings.seed}-scenarios"
+        self.director = ScenarioDirector(
             self.world,
             self.prices,
-            self.bus,
-            IdGenerator(),
-            rng=rng,
-            config=TrafficConfig(
-                min_eps=settings.traffic_min_eps, max_eps=settings.traffic_max_eps
+            ids,
+            rng=random.Random(scenario_seed),
+            config=ScenarioConfig(
+                random_per_hour=settings.scenario_random_per_hour,
+                max_active=settings.scenario_max_active,
             ),
+            payout_multiplier=traffic_config.payout_multiplier,
+            bus=self.bus,
+            ground_truth=self.ground_truth,
         )
 
         self._consumers = [
@@ -102,6 +122,7 @@ class Runtime:
             self._producers = [
                 self._spawn(self.feed.run(), "price-feed"),
                 self._spawn(self.traffic.run(), "background-traffic"),
+                self._spawn(self.director.run(), "scenarios"),
             ]
 
     async def stop(self) -> None:
@@ -124,6 +145,7 @@ class Runtime:
             ticks_stored=self.tick_writer.ticks_stored,
             price_source=self.feed.source,
             symbols=self.prices.symbols(),
+            scenarios_running=len(self.director.active),
         )
 
     @staticmethod

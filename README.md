@@ -4,12 +4,18 @@ A demo AI fraud and risk investigator for an online trading platform. A simulato
 synthetic customer activity, deterministic rules flag suspicious accounts, and an LLM agent
 investigates each flag and writes a case file with cited evidence for a human to approve or reject.
 
-**Status: work in progress.** Built so far: the event backbone and market data. A simulator
-generates about 200 synthetic accounts and 2 to 5 events per second of ordinary activity (logins,
-deposits, trades, withdrawals) and stores it in SQLite. Trades are priced from live ticks on
-Deriv's public market data feed; if the feed is unavailable the app switches to simulated prices
-and says so. Not built yet: fraud scenarios, detection rules, the agent and the investigation UI.
-The full write-up comes with milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+**Status: work in progress.** Built so far: the event backbone, market data and the fraud
+scenarios. A simulator generates about 200 synthetic accounts and 2 to 5 events per second of
+ordinary activity (logins, deposits, trades, withdrawals) and stores it in SQLite. Trades are priced
+from live ticks on Deriv's public market data feed; if the feed is unavailable the app switches to
+simulated prices and says so. Five fraud patterns and four innocent look-alikes can be played into
+that traffic on demand (`POST /api/scenarios/{id}/inject`) and also happen at random a few times an
+hour; the simulator records which accounts and events each one involved, for scoring later. Not
+built yet: detection rules, the agent and the investigation UI. The full write-up comes with
+milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+
+Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds. On a real
+platform the same patterns unfold over hours or days.
 
 ## Run it
 

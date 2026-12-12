@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.api.health import router as health_router
+from app.api.scenarios import router as scenarios_router
 from app.config import Settings, get_settings
 from app.runtime import Runtime
 
@@ -32,6 +33,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.include_router(health_router, prefix="/api")
+    app.include_router(scenarios_router, prefix="/api")
 
     # Mounted last so it never shadows an API route. No CORS middleware: same-origin only.
     if settings.frontend_dist.is_dir():

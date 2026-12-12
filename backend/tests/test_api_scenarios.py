@@ -1,0 +1,93 @@
+import time
+from pathlib import Path
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+from app.main import create_app
+from app.runtime import Runtime
+from tests.test_runtime import fast_settings
+
+CODES = ["F1", "F2", "F3", "F4", "F5", "D1", "D2", "D3", "D4"]
+
+
+def client(tmp_path: Path, **overrides: Any) -> TestClient:
+    return TestClient(create_app(fast_settings(tmp_path, **overrides)))
+
+
+def runtime_of(test_client: TestClient) -> Runtime:
+    return test_client.app.state.runtime  # type: ignore[attr-defined,no-any-return]
+
+
+def wait_for(condition: Any, seconds: float = 5) -> None:
+    deadline = time.monotonic() + seconds
+    while not condition():
+        assert time.monotonic() < deadline, "timed out"
+        time.sleep(0.02)
+
+
+def test_the_menu_lists_every_scenario(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        listed = c.get("/api/scenarios").json()
+
+    assert [s["id"] for s in listed] == CODES
+    assert {s["kind"] for s in listed[:5]} == {"fraud"}
+    assert {s["kind"] for s in listed[5:]} == {"look_alike"}
+    assert all(s["name"] and s["description"] for s in listed)
+
+
+def test_injecting_starts_the_scenario_and_records_its_ground_truth(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        wait_for(lambda: runtime_of(c).status().price_source is not None)
+        response = c.post("/api/scenarios/F4/inject")
+        body = response.json()
+        runtime = runtime_of(c)
+        wait_for(lambda: runtime.writer.events_stored > 0 and _stored_for(c, body["accounts"]))
+        record = c.portal.call(runtime.ground_truth.get, body["run_id"])  # type: ignore[union-attr]
+
+    assert response.status_code == 202
+    assert body["scenario"] == "F4"
+    assert body["name"] == "Card testing"
+    assert len(body["accounts"]) == 1
+    assert record is not None
+    assert record.scenario == "F4" and record.origin == "injected"
+    assert record.account_ids == body["accounts"]
+
+
+def _stored_for(c: TestClient, accounts: list[str]) -> bool:
+    runtime = runtime_of(c)
+    events = c.portal.call(lambda: runtime.events.query(account_id=accounts[0]))  # type: ignore[union-attr]
+    return bool(events)
+
+
+def test_an_unknown_scenario_is_not_found(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        response = c.post("/api/scenarios/F9/inject")
+
+    assert response.status_code == 404
+
+
+def test_when_too_many_are_running_injection_is_refused(tmp_path: Path) -> None:
+    with client(tmp_path, scenario_max_active=1) as c:
+        first = c.post("/api/scenarios/F5/inject")
+        second = c.post("/api/scenarios/D3/inject")
+
+    assert first.status_code == 202
+    assert second.status_code == 409
+    assert "running" in second.json()["detail"]
+
+
+def test_with_the_simulator_off_nothing_can_be_injected(tmp_path: Path) -> None:
+    with client(tmp_path, simulator_enabled=False) as c:
+        response = c.post("/api/scenarios/F1/inject")
+
+    assert response.status_code == 503
+
+
+def test_health_counts_running_scenarios(tmp_path: Path) -> None:
+    with client(tmp_path) as c:
+        before = c.get("/api/health").json()["world"]["scenarios_running"]
+        c.post("/api/scenarios/D4/inject")
+        after = c.get("/api/health").json()["world"]["scenarios_running"]
+
+    assert (before, after) == (0, 1)

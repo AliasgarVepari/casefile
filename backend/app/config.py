@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     population_size: int = 200
     traffic_min_eps: float = 2.0
     traffic_max_eps: float = 5.0
+    # Fraud scenarios and look-alikes that start by themselves, on average, per hour. Visitors
+    # can also start them from the page.
+    scenario_random_per_hour: float = 4.0
+    scenario_max_active: int = 4
 
     # Prices. "auto" uses the live public feed and falls back to simulated prices whenever it
     # is unavailable; "simulated" never contacts it (tests, and the fixed-seed evaluation,

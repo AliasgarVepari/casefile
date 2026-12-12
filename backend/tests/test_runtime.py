@@ -30,6 +30,7 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "traffic_max_eps": 500,
         "tick_interval_s": 0.01,
         "price_feed": "simulated",
+        "scenario_random_per_hour": 0,
     }
     return Settings(_env_file=None, **{**values, **overrides})
 
@@ -216,3 +217,20 @@ def test_symbols_to_follow_come_from_settings(tmp_path: Path) -> None:
     settings = fast_settings(tmp_path, market_symbols=" R_10, 1HZ100V ,,")
 
     assert settings.symbols == ("R_10", "1HZ100V")
+
+
+@pytest.mark.anyio
+async def test_scenarios_happen_by_themselves_when_switched_on(tmp_path: Path) -> None:
+    # About one a second, so the test does not wait: the demo default is a few an hour.
+    settings = fast_settings(tmp_path, scenario_random_per_hour=3600, scenario_max_active=9)
+    runtime = Runtime(settings)
+    await runtime.start()
+    try:
+        async with asyncio.timeout(5):
+            while len(records := await runtime.ground_truth.all()) < 2:
+                await asyncio.sleep(0.01)
+    finally:
+        await runtime.stop()
+
+    assert len(records) >= 2
+    assert {r.origin for r in records} == {"random"}
