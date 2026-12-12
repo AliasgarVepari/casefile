@@ -86,6 +86,7 @@ class Actions:
         if failure_reason is None:
             state.balance = round(state.balance + payload.amount, 2)
             state.last_deposit_fp = instrument.fingerprint
+            state.last_deposit_at = now
         return self._event(state, now, payload)
 
     def open_trade(

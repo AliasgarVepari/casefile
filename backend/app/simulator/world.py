@@ -31,6 +31,7 @@ class AccountState:
     session: Session | None = None
     # The instrument of the last successful deposit: ordinary withdrawals go back to it.
     last_deposit_fp: str | None = None
+    last_deposit_at: datetime | None = None
 
 
 class World:

@@ -31,6 +31,10 @@ class TrafficConfig:
     signup_bonus: float = 10.0
     bonus_chance: float = 0.7
     deposit_failure_rate: float = 0.06
+    # Ordinary customers deposit to trade: they do not cash out within this long of depositing,
+    # except for the occasional one who changes their mind.
+    withdrawal_cooldown_s: float = 300.0
+    impulsive_withdrawal_chance: float = 0.05
     # Share of accounts logged in at once. While fewer are online, a step has `login_chance`
     # of being someone new logging in rather than someone online doing something.
     online_fraction: float = 0.15
@@ -209,9 +213,16 @@ class BackgroundTraffic:
             failure_reason=self._rng.choice(_FAILURE_REASONS) if failed else None,
         )
 
-    def _withdrawal(self, state: AccountState, now: datetime) -> Event:
+    def _withdrawal(self, state: AccountState, now: datetime) -> Event | None:
         if state.balance < _MIN_WITHDRAWAL:
             return self._deposit(state, now)
+        config = self.config
+        if (
+            state.last_deposit_at is not None
+            and (now - state.last_deposit_at).total_seconds() < config.withdrawal_cooldown_s
+            and self._rng.random() >= config.impulsive_withdrawal_chance
+        ):
+            return self._trade(state, now)
         instruments = {i.fingerprint: i for i in state.account.instruments}
         # Back to the instrument the money last came from, or the main one on file.
         fallback = state.account.instruments[0]

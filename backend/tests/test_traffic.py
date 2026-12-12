@@ -339,3 +339,23 @@ def test_a_released_account_is_logged_out(clock: FakeClock) -> None:
 
     assert all(sim.world.states[i].session is None for i in ids)
     assert not sim.world.reserved
+
+
+def test_ordinary_customers_rarely_withdraw_soon_after_depositing(clock: FakeClock) -> None:
+    sim = Sim(clock, size=200)
+    last_deposit: dict[str, float] = {}
+    soon = withdrawals = 0
+
+    for event in sim.run(3600):
+        at = event.occurred_at.timestamp()
+        if event.type is EventType.DEPOSIT_ATTEMPT and event.payload["status"] == "succeeded":
+            last_deposit[event.account_id] = at
+        elif event.type is EventType.WITHDRAWAL_REQUESTED:
+            withdrawals += 1
+            if at - last_deposit.get(event.account_id, float("-inf")) <= 60:
+                soon += 1
+
+    # Depositing and cashing out at once is what fraud looks like; ordinary people trade first.
+    # A few do it anyway, so the detector meets some honest look-alikes in the background too.
+    assert 0 < soon < 0.1 * withdrawals
+    assert withdrawals > 150  # still an ordinary part of the traffic
