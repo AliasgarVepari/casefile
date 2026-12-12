@@ -25,7 +25,8 @@ class Checked:
     errors: list[str] = field(default_factory=list)
 
 
-def _schema_errors(error: ValidationError) -> list[str]:
+def schema_errors(error: ValidationError) -> list[str]:
+    """Pydantic's errors as short lines a model can act on: `field.path: problem`."""
     messages = []
     for problem in error.errors():
         where = ".".join(str(part) for part in problem["loc"]) or "case file"
@@ -42,7 +43,7 @@ class CaseValidator:
         try:
             report = CaseReport.model_validate(dict(submitted))
         except ValidationError as error:
-            return Checked(None, _schema_errors(error))
+            return Checked(None, schema_errors(error))
 
         errors: list[str] = []
         cited_accounts = set(report.account_ids)

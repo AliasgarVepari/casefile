@@ -145,6 +145,27 @@ async def test_events_in_other_timezones_are_stored_as_the_same_instant(
     assert stored.occurred_at.utcoffset() == timedelta(0)
 
 
+async def test_events_can_be_found_by_a_payload_value(
+    db: Database, ids: IdGenerator, clock: FakeClock
+) -> None:
+    store = EventStore(db)
+    mine = login(ids, clock)  # device dev_fp_8f2a11
+    theirs = login(ids, clock, "acc_000002")
+    card = deposit(ids, clock, "acc_000003")  # instrument card_fp_8f2a11
+    await store.append([mine, theirs, card])
+
+    by_device = await store.with_values(
+        ["device_fp"], ["dev_fp_8f2a11"], exclude_account="acc_000001"
+    )
+    by_either = await store.with_values(
+        ["device_fp", "instrument_fp"], ["dev_fp_8f2a11", "card_fp_8f2a11"]
+    )
+
+    assert by_device == [theirs]
+    assert by_either == [mine, theirs, card]
+    assert await store.with_values(["ip"], []) == []
+
+
 async def test_accounts_are_saved_replaced_and_counted(db: Database) -> None:
     store = AccountStore(db)
 

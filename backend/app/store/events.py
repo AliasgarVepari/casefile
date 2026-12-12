@@ -1,14 +1,17 @@
 from collections.abc import Iterable, Sequence
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.sqlite import insert
 
 from app.domain.events import Event, EventType
 from app.store.db import Database, events_table
 
 _t = events_table.c
+
+# Payload fields that identify a device, a network or a payment instrument.
+PayloadField = Literal["device_fp", "ip", "instrument_fp", "destination_fp"]
 
 
 def _to_event(row: Any) -> Event:
@@ -81,6 +84,30 @@ class EventStore:
         async with self._engine.connect() as connection:
             rows = (await connection.execute(statement)).all()
         return [_to_event(row) for row in reversed(rows)]
+
+    async def with_values(
+        self,
+        fields: Sequence[PayloadField],
+        values: Iterable[str],
+        *,
+        exclude_account: str | None = None,
+        limit: int = 500,
+    ) -> list[Event]:
+        """Events whose payload holds one of `values` in any of `fields`, oldest first.
+
+        Used to find accounts that share a device, an IP address or a payment instrument.
+        """
+        wanted = sorted(set(values))
+        if not wanted or not fields:
+            return []
+        statement = select(events_table).where(
+            or_(*(_t.payload[name].as_string().in_(wanted) for name in fields))
+        )
+        if exclude_account is not None:
+            statement = statement.where(_t.account_id != exclude_account)
+        statement = statement.order_by(_t.occurred_at, _t.event_id).limit(limit)
+        async with self._engine.connect() as connection:
+            return [_to_event(row) for row in await connection.execute(statement)]
 
     async def count(self) -> int:
         async with self._engine.connect() as connection:
