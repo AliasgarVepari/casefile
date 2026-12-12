@@ -15,7 +15,10 @@ deterministic rules watch every event and raise flags, citing the events that tr
 flag becomes a case file. An agent (Google Gemini, free tier) investigates high and medium flags
 with six read-only tools and submits its findings; plain code rejects any finding that cites an
 event that does not exist or belongs to another account. Case files are served at `/api/cases`.
-Not built yet: the investigation UI, review and scoring. The full write-up comes with
+One page shows it all live (fed by server-sent events from `/api/stream`): prices labelled live
+or simulated, the event feed, the case queue, and the selected case file, where each evidence ID
+opens the raw event and a collapsible panel shows every tool call the agent made. An "Inject
+scenario" button starts any of the nine scenarios. Not built yet: approve / reject and scoring. The full write-up comes with
 milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the

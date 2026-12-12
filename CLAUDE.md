@@ -2,9 +2,11 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M5 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent); M6 (UI) onwards not started. The real model has not yet been run live:
-it needs a `GEMINI_API_KEY` in `.env`.
+change. Current state: M0 to M6 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection, agent, UI); M7 (review buttons, scorecard) onwards not started. A free-tier
+`GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use the real
+model; first live runs (12 Dec 2026) succeeded but several hit the 30 s per-request timeout on
+the final turn.
 
 ## Commands
 
@@ -52,8 +54,15 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     Case models live in `domain/cases.py`.
   - `scoring` — empty until M7.
 - `backend/tests/` — pytest.
-- `frontend/` — React, Vite, TypeScript (strict). Tests sit next to the code as `*.test.tsx`.
-- The backend serves `frontend/dist` as static files when it exists. In dev, Vite proxies
+  - `api/stream.py` — `GET /api/stream`, server-sent events (status every 2 s, events, ticks,
+    case changes), capped at `STREAM_MAX_CLIENTS`. `api/events.py` — event lookups for evidence.
+- `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
+  `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`).
+  - `live.ts` — one reducer for everything the stream sends; `format.ts` — every label that must
+    stay honest (price source, "Recorded run" and the other case modes); `types.ts` mirrors the
+    backend models; `components/` — top bar, feed, queue, case file, evidence, inject menu.
+- The backend serves `frontend/dist` as static files when it exists (`FrontendFiles` in
+  `main.py`: the page is revalidated, hashed assets cached for good). In dev, Vite proxies
   `/api` and `/metrics` to the backend, so the browser is always same-origin.
 
 ## Rules that must not be broken
