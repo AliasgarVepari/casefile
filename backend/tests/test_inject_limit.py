@@ -1,7 +1,9 @@
 """Guards for a public demo (brief, section 12): one injection per visitor every 20 seconds,
 six a minute overall."""
 
-from app.api.guards import InjectLimit
+import pytest
+
+from app.api.guards import InjectLimit, visitor_address
 
 
 class Clock:
@@ -57,3 +59,26 @@ def test_old_visitors_are_forgotten() -> None:
     limit.wait("10.0.0.99")
 
     assert limit.visitors == 0
+
+
+@pytest.mark.parametrize(
+    ("hops", "forwarded", "expected"),
+    [
+        # No proxy trusted: the connection's own address, whatever the header says.
+        (0, ["1.2.3.4"], "10.0.0.9"),
+        # One proxy that appends the address it saw: the last entry is the visitor.
+        (1, ["203.0.113.7"], "203.0.113.7"),
+        # A visitor who sends their own header cannot pick their address.
+        (1, ["1.2.3.4, 203.0.113.7"], "203.0.113.7"),
+        (1, ["1.2.3.4", "203.0.113.7"], "203.0.113.7"),
+        # Two proxies: the entry the outer proxy added.
+        (2, ["1.2.3.4, 203.0.113.7, 10.1.1.1"], "203.0.113.7"),
+        # Fewer entries than proxies: the request did not come the expected way.
+        (2, ["203.0.113.7"], "10.0.0.9"),
+        (1, [], "10.0.0.9"),
+    ],
+)
+def test_the_visitor_address_comes_from_the_trusted_proxies_only(
+    hops: int, forwarded: list[str], expected: str
+) -> None:
+    assert visitor_address("10.0.0.9", forwarded, trusted_proxies=hops) == expected

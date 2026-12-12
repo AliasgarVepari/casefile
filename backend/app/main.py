@@ -78,6 +78,7 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
     app.include_router(stream_router, prefix="/api")
     app.include_router(scorecard_router, prefix="/api")
     app.state.stream_limit = StreamLimit(settings.stream_max_clients)
+    app.state.trusted_proxies = settings.trusted_proxies
     app.state.inject_limit = InjectLimit(
         per_ip_interval_s=settings.inject_interval_per_ip_s,
         per_minute=settings.inject_per_minute,

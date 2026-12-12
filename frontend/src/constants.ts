@@ -2,7 +2,6 @@
 export const DISCLAIMER =
   "Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv. Market prices from Deriv's public API.";
 
-// Footer links (brief, section 11). Each is shown only once it is set: the repository has no
-// public address yet, and the architecture document arrives with milestone M9.
-export const REPOSITORY_URL = "";
-export const ARCHITECTURE_URL = "";
+// Footer links (brief, section 11). Each is shown only when set.
+export const REPOSITORY_URL = "https://github.com/AliasgarVepari/casefile";
+export const ARCHITECTURE_URL = "https://github.com/AliasgarVepari/casefile/blob/main/docs/architecture.md";

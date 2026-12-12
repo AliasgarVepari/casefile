@@ -5,8 +5,9 @@ Injections are limited per visitor (one every `per_ip_interval_s`) and overall (
 the visitor's turn. Zero turns a limit off. The state lives with the app, so a world reset does
 not clear it.
 
-Visitors are told apart by the address the connection comes from. Behind a proxy that is the
-proxy's address; trusting a forwarded header has to wait until the hosting is chosen (M10).
+Visitors are told apart by their address. Behind the host's proxies (`TRUSTED_PROXIES`, 1 on
+Render) it comes from X-Forwarded-For, counted from the right: each proxy appends the address it
+saw, and anything further left was written by the visitor and cannot be trusted.
 """
 
 import time
@@ -14,6 +15,17 @@ from collections import deque
 from collections.abc import Callable
 
 WINDOW_S = 60.0
+
+
+def visitor_address(connection: str, forwarded_for: list[str], *, trusted_proxies: int) -> str:
+    """The visitor's address. `forwarded_for` holds every X-Forwarded-For header, in order."""
+    if trusted_proxies <= 0:
+        return connection
+    entries = [entry.strip() for header in forwarded_for for entry in header.split(",")]
+    entries = [entry for entry in entries if entry]
+    if len(entries) < trusted_proxies:
+        return connection
+    return entries[-trusted_proxies]
 
 
 class InjectLimit:

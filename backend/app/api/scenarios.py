@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import AwareDatetime, BaseModel
 
-from app.api.guards import InjectLimit
+from app.api.guards import InjectLimit, visitor_address
 from app.runtime import Runtime
 from app.simulator.scenarios import CATALOGUE, ScenarioUnavailable, UnknownScenario
 
@@ -49,7 +49,11 @@ async def inject(scenario_id: str, request: Request) -> Injected:
     if runtime is None or not runtime.settings.simulator_enabled:
         raise HTTPException(503, "the simulator is not running")
     limit: InjectLimit = request.app.state.inject_limit
-    visitor = request.client.host if request.client else "unknown"
+    visitor = visitor_address(
+        request.client.host if request.client else "unknown",
+        request.headers.getlist("x-forwarded-for"),
+        trusted_proxies=request.app.state.trusted_proxies,
+    )
     wait = limit.wait(visitor)
     if wait is not None:
         seconds = math.ceil(wait)

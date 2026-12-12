@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     # Low flags are investigated live without a visitor asking only while more than this share
     # of the day's budget is left (1 turns that off).
     spare_budget_share: float = 0.5
+    # Proxies in front of the app that append to X-Forwarded-For (1 on Render). 0: use the
+    # connection's own address. Too high a number lets visitors choose their own address.
+    trusted_proxies: int = 0
     # World reset (M8): a new world every this many seconds, or once the database passes this
     # many MB, checked every `world_reset_check_s`. 0 turns either limit off.
     world_reset_every_s: float = 6 * 3600.0

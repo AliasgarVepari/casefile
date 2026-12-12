@@ -1,0 +1,17 @@
+# Render Blueprint (owner's choice, 12 Dec 2026: Render's free tier, replay mode only).
+# New > Blueprint in the Render dashboard, pick this repository, and Render builds the Dockerfile.
+# No GEMINI_API_KEY on purpose: the public site runs in replay mode and costs nothing. Adding a
+# key turns on live investigations, up to DAILY_INVESTIGATION_BUDGET a day (about $0.07 each).
+services:
+  - type: web
+    name: casefile
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Render's proxy appends the visitor's address to X-Forwarded-For.
+      - key: TRUSTED_PROXIES
+        value: "1"

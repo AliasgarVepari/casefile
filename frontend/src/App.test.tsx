@@ -395,6 +395,15 @@ test("a dropped stream is left to the browser to reopen", () => {
   }
 });
 
+test("the footer links to the source code and the architecture document", () => {
+  render(<App />);
+
+  expect(screen.getByRole("link", { name: "Source code" }).getAttribute("href")).toBe(
+    "https://github.com/AliasgarVepari/casefile",
+  );
+  expect(screen.getByRole("link", { name: "Architecture" }).getAttribute("href")).toContain("docs/architecture.md");
+});
+
 test("a newer version of a case replaces the older one, and an older one is ignored", () => {
   render(<App />);
   emit("case", caseFile({ status: "investigating", report: null, updated_at: "2026-12-12T10:00:46Z" }));

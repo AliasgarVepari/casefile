@@ -131,6 +131,10 @@ written straight to their own table, never published on the bus.
   and the investigation recorded with them is replayed onto them. Claims then match the
   evidence, and the validator still checks every ID. One recording per scenario (F1 to F5,
   D1 to D4); recording them live was approved up to $2.
+- Hosting (chosen 12 Dec 2026): Render's free tier, from `render.yaml`, built from the
+  Dockerfile. It sleeps after 15 minutes without visitors and wakes in about a minute, which is
+  acceptable because each start is a new world anyway. The public site has no `GEMINI_API_KEY`:
+  replay mode only, $0. The repository is public at github.com/AliasgarVepari/casefile.
 - Daily budget (chosen 12 Dec 2026): `DAILY_INVESTIGATION_BUDGET` = 50 live investigations a
   day (about $3.50 at $0.07 each), overriding the brief's 150. Replay mode after that.
 
