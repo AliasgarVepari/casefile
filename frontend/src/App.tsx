@@ -1,73 +1,126 @@
-import { useEffect, useState } from "react";
-import { DISCLAIMER } from "./constants";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CaseDetail } from "./components/CaseDetail";
+import { CaseQueue } from "./components/CaseQueue";
+import { EventFeed } from "./components/EventFeed";
+import { InjectMenu } from "./components/InjectMenu";
+import { TopBar } from "./components/TopBar";
+import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
+import { RULE_NAMES } from "./format";
+import { useLive } from "./live";
+import type { CaseFile, Injected } from "./types";
 
-type PriceSource = "live" | "simulated" | null;
+function useNow(everyMs: number): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), everyMs);
+    return () => clearInterval(timer);
+  }, [everyMs]);
+  return now;
+}
 
-type Health = {
-  version: string;
-  // Absent when the backend is up but its simulated world is not running.
-  world: { price_source: PriceSource } | null;
-};
-
-type Backend = { state: "checking" } | { state: "up"; health: Health } | { state: "down" };
-
-// Simulated prices must always be labelled as such, so every state has its own wording.
-const PRICE_LABELS = {
-  live: "Live prices",
-  simulated: "Simulated prices",
-  none: "Waiting for prices",
-} as const;
-
-const REFRESH_MS = 5000;
+// Says, once, when a case becomes ready for review. The feed itself is not announced.
+function useAnnouncement(cases: CaseFile[]): string {
+  const seen = useRef(new Map<string, string>());
+  const [text, setText] = useState("");
+  useEffect(() => {
+    for (const file of cases) {
+      const before = seen.current.get(file.case_id);
+      if (before !== undefined && before !== file.status && file.status === "awaiting_review") {
+        setText(`${file.flag.rule_id} ${RULE_NAMES[file.flag.rule_id]} case is ready for review.`);
+      }
+      seen.current.set(file.case_id, file.status);
+    }
+  }, [cases]);
+  return text;
+}
 
 export function App() {
-  const [backend, setBackend] = useState<Backend>({ state: "checking" });
+  const [live, dispatch] = useLive();
+  const now = useNow(1000);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [evidence, setEvidence] = useState<string | null>(null);
+  const [injected, setInjected] = useState(false);
+  // Accounts of the scenario just started: its first case is opened automatically.
+  const [watching, setWatching] = useState<string[]>([]);
+
+  const cases = useMemo(
+    () => Object.values(live.cases).sort((a, b) => (a.case_id < b.case_id ? 1 : -1)),
+    [live.cases],
+  );
+  const announcement = useAnnouncement(cases);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const check = () =>
-      fetch("/api/health", { signal: controller.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error(`health returned ${response.status}`);
-          setBackend({ state: "up", health: (await response.json()) as Health });
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setBackend({ state: "down" });
-        });
-    void check();
-    // The price source can change at any moment, so keep asking.
-    const timer = setInterval(check, REFRESH_MS);
-    return () => {
-      clearInterval(timer);
-      controller.abort();
-    };
+    if (watching.length === 0) return;
+    const match = cases.find((file) => file.flag.account_ids.some((id) => watching.includes(id)));
+    if (match) {
+      setSelected(match.case_id);
+      setEvidence(null);
+      setWatching([]);
+    }
+  }, [cases, watching]);
+
+  const select = useCallback((caseId: string) => {
+    setSelected(caseId);
+    setEvidence(null);
+    setWatching([]);
   }, []);
 
-  const world = backend.state === "up" ? backend.health.world : null;
+  const onInjected = useCallback((result: Injected) => {
+    setInjected(true);
+    setWatching(result.accounts);
+  }, []);
+
+  const agent = live.status?.agent ?? null;
 
   return (
     <div className="shell">
-      <header className="topbar">
-        <h1>Casefile</h1>
-        <div className="indicators">
-          {world && (
-            <span className={`prices prices-${world.price_source ?? "none"}`} data-testid="price-source">
-              {PRICE_LABELS[world.price_source ?? "none"]}
-            </span>
-          )}
-          <span className={`status status-${backend.state}`} role="status">
-            {backend.state === "checking" && "Checking backend…"}
-            {backend.state === "up" && `Backend up · v${backend.health.version}`}
-            {backend.state === "down" && "Backend unreachable"}
-          </span>
-        </div>
-      </header>
+      <TopBar status={live.status} prices={live.prices} connection={live.connection} now={now} />
 
-      <main className="placeholder">
-        <p>AI fraud and risk investigator demo. The scaffold is running; the investigation UI is not built yet.</p>
+      <div className="toolbar">
+        <InjectMenu onInjected={onInjected} />
+        {!injected && (
+          <p className="hint" data-testid="hint">
+            Start here: inject a scenario and watch it get flagged, then investigated.
+          </p>
+        )}
+        {agent === "off" && (
+          <p className="agent-off" data-testid="agent-off">
+            Agent off: no model key is configured, so flags are queued but not investigated.
+          </p>
+        )}
+      </div>
+
+      <main className="board">
+        <EventFeed
+          events={live.events}
+          held={live.held.length}
+          paused={live.paused}
+          highlighted={evidence}
+          onPause={() => dispatch({ type: "pause" })}
+          onResume={() => dispatch({ type: "resume" })}
+        />
+        <CaseQueue cases={cases} selected={selected} onSelect={select} />
+        <CaseDetail
+          file={selected ? (live.cases[selected] ?? null) : null}
+          agent={agent}
+          evidence={evidence}
+          onEvidence={setEvidence}
+        />
       </main>
 
-      <footer className="footer">{DISCLAIMER}</footer>
+      <p className="visually-hidden" role="status">
+        {announcement}
+      </p>
+
+      <footer className="footer">
+        <p data-testid="disclaimer">{DISCLAIMER}</p>
+        {(REPOSITORY_URL || ARCHITECTURE_URL) && (
+          <p className="links">
+            {REPOSITORY_URL && <a href={REPOSITORY_URL}>Source code</a>}
+            {ARCHITECTURE_URL && <a href={ARCHITECTURE_URL}>Architecture</a>}
+          </p>
+        )}
+      </footer>
     </div>
   );
 }

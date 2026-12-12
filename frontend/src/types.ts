@@ -1,0 +1,113 @@
+// Mirrors the backend's models (backend/app/domain and app/runtime.py). Times are ISO 8601 UTC.
+
+export type PriceSource = "live" | "simulated";
+export type AgentMode = "live" | "scripted" | "off";
+
+export type WorldStatus = {
+  accounts: number;
+  events_stored: number;
+  events_per_second: number;
+  ticks_stored: number;
+  price_source: PriceSource | null;
+  symbols: string[];
+  scenarios_running: number;
+  flags_open: number;
+  agent: AgentMode;
+  model: string | null;
+  cases: Record<string, number>;
+};
+
+export type Health = { status: "ok"; version: string; world: WorldStatus | null };
+
+export type PlatformEvent = {
+  event_id: string;
+  type: string;
+  account_id: string;
+  occurred_at: string;
+  payload: Record<string, unknown>;
+};
+
+export type Tick = {
+  symbol: string;
+  quote: number;
+  bid: number;
+  ask: number;
+  epoch: number;
+  pip_size: number;
+  source: PriceSource;
+};
+
+export type Severity = "low" | "medium" | "high";
+
+export type Flag = {
+  flag_id: string;
+  rule_id: "R1" | "R2" | "R3" | "R4" | "R5";
+  account_ids: string[];
+  triggering_event_ids: string[];
+  severity: Severity;
+  reason: string;
+  created_at: string;
+  status: "open" | "superseded" | "closed";
+  supersedes: string[];
+};
+
+export type CaseStatus =
+  | "queued"
+  | "investigating"
+  | "awaiting_review"
+  | "needs_manual"
+  | "rate_limited"
+  | "superseded";
+
+export type CaseMode = "live" | "recorded" | "scripted";
+
+export type CaseReport = {
+  account_ids: string[];
+  summary: string;
+  timeline: { time: string; description: string; event_ids: string[] }[];
+  findings: { claim: string; evidence_event_ids: string[] }[];
+  typology: string;
+  innocent_explanation: string;
+  confidence: number;
+  recommended_action: string;
+};
+
+export type TraceEntry = {
+  kind: "model" | "tool" | "validation";
+  name: string;
+  arguments: Record<string, unknown>;
+  summary: string;
+  duration_ms: number;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  error: string | null;
+};
+
+export type CaseFile = {
+  case_id: string;
+  flag_id: string;
+  flag: Flag;
+  status: CaseStatus;
+  created_at: string;
+  updated_at: string;
+  mode: CaseMode | null;
+  model: string | null;
+  report: CaseReport | null;
+  errors: string[];
+  trace: TraceEntry[];
+};
+
+export type ScenarioInfo = {
+  id: string;
+  name: string;
+  description: string;
+  kind: "fraud" | "look_alike";
+};
+
+export type Injected = {
+  run_id: string;
+  scenario: string;
+  name: string;
+  accounts: string[];
+  started_at: string;
+};
