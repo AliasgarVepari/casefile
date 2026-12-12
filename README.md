@@ -1,82 +1,99 @@
 # Casefile
 
-A demo AI fraud and risk investigator for an online trading platform. A simulator streams
-synthetic customer activity, deterministic rules flag suspicious accounts, and an LLM agent
-investigates each flag and writes a case file with cited evidence for a human to approve or reject.
+An AI fraud investigator for an online trading platform, as a working demo. Synthetic customers
+trade on live market prices. Simple rules flag accounts that look suspicious. An LLM agent then
+investigates each flag with read-only tools and writes a case file in which every claim cites
+real events. A person approves or rejects it, and nothing happens to an account until they
+approve.
 
-**Status: work in progress.** Built so far: the event backbone, market data and the fraud
-scenarios. A simulator generates about 200 synthetic accounts and 2 to 5 events per second of
-ordinary activity (logins, deposits, trades, withdrawals) and stores it in SQLite. Trades are priced
-from live ticks on Deriv's public market data feed; if the feed is unavailable the app switches to
-simulated prices and says so. Five fraud patterns and four innocent look-alikes can be played into
-that traffic on demand (`POST /api/scenarios/{id}/inject`) and also happen at random a few times an
-hour; the simulator records which accounts and events each one involved, for scoring later. Five
-deterministic rules watch every event and raise flags, citing the events that triggered them. Each
-flag becomes a case file. An agent (Google Gemini) investigates high and medium flags
-with six read-only tools and submits its findings; plain code rejects any finding that cites an
-event that does not exist or belongs to another account. Case files are served at `/api/cases`.
-One page shows it all live (fed by server-sent events from `/api/stream`): prices labelled live
-or simulated, the event feed, the case queue, and the selected case file, where each evidence ID
-opens the raw event and a collapsible panel shows every tool call the agent made. An "Inject
-scenario" button starts any of the nine scenarios. A person approves or rejects each case file;
-only an approval applies the recommended action, to the simulated accounts (a held withdrawal, a
-restricted account). A scorecard compares the rules and the agent with the simulator's ground
-truth, live on the page and offline with `make eval`. Without a key, or once the day's budget of
-live investigations is spent, the app runs in replay mode (below), labelled "Recorded run". The
-full write-up comes with milestone M9; the plan is in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+Because the simulator knows which accounts are fraudulent, the app also scores itself: how many
+fraud runs the rules catch, and how often the agent names the right pattern or raises a false
+alarm.
 
-Time is compressed so a visitor can watch: each scenario plays out in 20 to 40 seconds, and the
-detection rules look back over windows of one to five minutes. On a real platform the same
-patterns unfold over hours or days, and the windows would be that long too.
+**Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
+Market prices from Deriv's public API.**
+
+## The 30-second demo
+
+1. Open the page. Prices tick across the top, labelled live or simulated. Synthetic customer
+   activity scrolls down the left.
+2. Click **Inject scenario** and pick **F1 Low-trade cash-out**. A new customer deposits by
+   card, places a couple of tiny trades, then asks to withdraw almost everything by bank transfer.
+3. The scenario plays out in about 30 seconds. When its withdrawal arrives, rule R1 fires and a
+   case appears in the queue in the centre.
+4. Open the case. The agent's summary, timeline and findings each cite event IDs. Click an ID to
+   see the raw event and find it in the feed. Expand **Agent trace** to see every tool call it
+   made, with its timing and token count.
+5. Approve it, and the recommended action (for F1, holding the withdrawal) is applied to the
+   simulated account. Reject it, and nothing happens.
+
+Then try a look-alike, such as **D4 Fumbled card**: three failed deposits with the same card.
+The rules flag it too, graded low, and the agent should clear it.
+
+Measured on 12 Dec 2026 without a model key: F1's last event came 29.4 s after the inject. The
+flag fired 0.05 s later, and the replayed case file was ready almost at once. With the live
+model, a case file takes a median 17.5 s after the scenario's last event.
+
+## How it works
+
+```mermaid
+flowchart LR
+    feed["Deriv public tick feed<br/>(read-only)"] -->|ticks| market["Market feed<br/>live, or simulated if it fails"]
+    market --> sim["Simulator<br/>200 synthetic accounts,<br/>background traffic, scenarios"]
+    sim -->|events| bus(("Event bus"))
+    sim -.->|"answers, kept apart"| truth[("Ground truth")]
+    bus --> store[("Event store<br/>SQLite")]
+    bus --> rules["Rules R1 to R5"]
+    rules -->|flags| queue["Investigation queue"]
+    queue --> agent["Agent<br/>live model or recorded run"]
+    agent -->|read-only tools| store
+    agent --> validator["Validator<br/>(plain code)"]
+    validator -->|case file| review["Human review"]
+    review -->|approve only| actions["Simulated action<br/>hold / restrict"]
+    bus -->|server-sent events| page["Browser"]
+    truth --> score["Scorecard"]
+    review --> score
+```
+
+- **Simulator.** About 200 synthetic accounts produce 2 to 5 events a second: logins, deposits,
+  bonuses, trades priced from the live ticks, and withdrawals. Nine scenarios can be injected
+  into that traffic. Five are fraud: low-trade cash-out, bonus abuse ring, mirror trading, card
+  testing and account takeover. Four are innocent behaviour that resembles them: a lucky winner,
+  a household sharing a device, a traveller and a fumbled card. Scenario events look exactly
+  like ordinary ones. Which accounts were involved is written to a separate table that only
+  the scorecard reads. A test fails if detection or the agent ever imports it.
+- **Rules.** Five deterministic rules, one per fraud pattern. Each is deliberately loose, so it
+  also flags the matching look-alike, graded low. Telling them apart is the agent's job.
+- **Agent.** A tool-calling loop on Google Gemini (`gemini-4-hydrogen`), with six read-only tools
+  over the event store: profile, transactions, trades, logins, linked accounts and market
+  context. It is limited to 12 tool calls and 120 seconds. It finishes by submitting a case file
+  (summary, timeline, findings, typology, innocent explanation, confidence and recommended action).
+- **Validator.** Plain code checks every cited event: it must exist and belong to an account in
+  the case. If not, the model gets the errors and one chance to repair. After a second failure the
+  case goes to a person. The model never sees text from the world (display names, payloads)
+  outside tool results, and a test plants a prompt injection in a display name.
+- **Review.** Only a person's approval applies the recommended action, to the simulated
+  account. Events are never edited.
+
+More detail, including the design decisions, is in [docs/architecture.md](docs/architecture.md).
 
 ## Run it
 
 Needs [uv](https://docs.astral.sh/uv/) and Node 24.15+ or 26+ (uv fetches Python 3.12 itself). No API
-key required: without one the app runs in replay mode, so injected scenarios are still
-investigated, from recordings. To use the live model, put a Gemini key in a local `.env` as
-`GEMINI_API_KEY` (see [.env.example](.env.example)).
+key is needed: without one the app runs in replay mode. To use the live model, put a Gemini key
+in a local `.env` as `GEMINI_API_KEY` (see [.env.example](.env.example)).
 
 ```sh
 make dev     # backend on :8000, frontend on :5173, open http://localhost:5173
-make test    # lint, type-check and all tests, no network needed
+make test    # lint, type checks and all tests, no network or key needed
+make eval    # the offline scorecard from a fixed seed (about 2 s)
+make run     # build the page and serve everything from :8000, as the Docker image does
 ```
 
 The app opens one read-only connection to the public price feed. To run fully offline, set
-`PRICE_FEED=simulated` (see [.env.example](.env.example)).
+`PRICE_FEED=simulated`.
 
-`make run` builds the frontend and serves the whole app from the backend on :8000, which is the
-shape the Docker image uses.
-
-## Replay mode
-
-A live investigation costs about 7 cents, so a public demo cannot run the model for everyone.
-When live runs are unavailable (no key, the day's budget of 50 spent, or the provider refusing
-for the last 10 minutes), the app uses recordings instead. Each of the nine scenarios was played
-once with the real model (`make record`, $0.43 in all). The recording keeps the scenario's exact
-events and the model's whole investigation.
-
-Pasting a recorded case file onto a fresh run would not work: amounts, counts and payouts differ
-every run, so its claims would not match the evidence. So in replay mode an injected scenario
-is the recorded one. Its events are played again on new accounts, with new IDs, times, devices,
-addresses and card fingerprints. The recorded investigation is then replayed onto them: the same
-tool calls, and the same answers translated to the new IDs and values. The validator still
-checks every cited event, and the page labels these case files "Recorded run". If a tool result
-differs from the recording in any other way, the replay stops, and the case goes to the live
-model or to a person.
-
-What replay mode does not do:
-
-- **Market prices are not replayed.** Recorded trades keep their recorded quotes. Anything the
-  model said about the market describes the recording, not the prices on screen now.
-- **Only the nine scenarios are recorded.** A flag raised by background traffic, or a second
-  flag on a scenario that the recording did not have, waits in the queue, and the page says why.
-- **The budget is kept in memory.** It counts UTC days and starts again when the server
-  restarts.
-
-The world also resets every 6 hours, or once its database passes 200 MB. Every open page is told
-why and reloads into the new world.
-
-## Evaluation
+## How well it works
 
 `make eval` plays each of the nine scenarios six times, in a seeded order, into ordinary
 background traffic on a simulated clock, runs the real rules over every event, investigates
@@ -148,6 +165,85 @@ What this shows:
 
 The free tier is not enough for this measurement. It allows this model 20 requests a day, and
 the run above made 150.
+
+## Replay mode
+
+A live investigation costs about 7 cents, so a public demo cannot run the model for everyone.
+When live runs are unavailable (no key, the day's budget of 50 spent, or the provider refusing
+for the last 10 minutes), the app uses recordings instead. Each of the nine scenarios was played
+once with the real model (`make record`, $0.43 in all). The recording keeps the scenario's exact
+events and the model's whole investigation.
+
+Pasting a recorded case file onto a fresh run would not work: amounts, counts and payouts differ
+every run, so its claims would not match the evidence. So in replay mode an injected scenario
+is the recorded one. Its events are played again on new accounts, with new IDs, times, devices,
+addresses and card fingerprints. The recorded investigation is then replayed onto them: the same
+tool calls, and the same answers translated to the new IDs and values. The validator still
+checks every cited event, and the page labels these case files "Recorded run". If a tool result
+differs from the recording in any other way, the replay stops, and the case goes to the live
+model or to a person.
+
+What replay mode does not do:
+
+- **Market prices are not replayed.** Recorded trades keep their recorded quotes. Anything the
+  model said about the market describes the recording, not the prices on screen now.
+- **Only the nine scenarios are recorded.** A flag raised by background traffic, or a second
+  flag on a scenario that the recording did not have, waits in the queue, and the page says why.
+- **The budget is kept in memory.** It counts UTC days and starts again when the server
+  restarts.
+
+The world also resets every 6 hours, or once its database passes 200 MB. Every open page is told
+why and reloads into the new world.
+
+## Limitations
+
+- **The evaluation is easy.** The scenarios were written to match the rules, so they measure
+  the simulation's consistency more than the agent's skill. The model never disagreed with the
+  rule that fired. A real test needs harder cases: look-alikes the rules grade high, and fraud
+  that only a low flag catches.
+- **One live run.** The model is not deterministic, and the live numbers come from a single run
+  of 54 scenarios.
+- **Time is compressed.** A scenario plays out in 20 to 40 seconds and the rules look back
+  one to five minutes. On a real platform the same patterns take hours or days, and the windows
+  would be that long too.
+- **The simulation is small and simple.** It has 200 accounts with a handful of behaviour
+  profiles, and amounts are USD floats rounded to cents.
+- **One process holds everything.** The event bus, the daily budget and the rate limits live in
+  memory. Running two copies would give two separate worlds.
+- **Replay mode has gaps** (see above): market prices are not replayed, and only the nine
+  scenarios are recorded.
+- **Visitors are told apart by connection address.** Behind a proxy, every visitor would share
+  one inject allowance until forwarded addresses are handled.
+
+## What a production version would need
+
+This is a demo, not a production system. Going further would take at least the following.
+
+- **Real data and storage.** Read events from the platform's own streams (Kafka, or change data
+  capture) instead of a simulator. Move to a durable bus with consumer groups, idempotent
+  consumers and replay, and to Postgres with retention rules. Store money as integer minor
+  units.
+- **Rules owned by the risk team.** Versioned thresholds over real time windows, backtested on
+  labelled history before they go live, and monitored for drift.
+- **An evaluation worth trusting.** Labelled past cases, adversarial and ambiguous examples, and
+  a fixed set rerun on every change to the prompt, the tools or the model. Track agreement with
+  human reviewers over time.
+- **Data protection.** Redact or tokenise personal data before it reaches a third-party model.
+  Agree data processing terms and residency with the provider. Give the agent only the data it
+  needs.
+- **Real actions, carefully.** Call the platform's own APIs with idempotency keys and a way to
+  undo. Require a second approver for strong actions. Keep an audit log of who approved what,
+  and when.
+- **A real review tool.** Sign-in, roles, assignment, queues by priority, and reviewer decisions
+  fed back as labels.
+- **Operations.** Shared state (Redis) for budgets and rate limits across instances, tracing,
+  alerts on the existing metrics, cost limits per case, and a fallback when the model provider
+  is down.
+
+## Built with
+
+Python 3.12, FastAPI, SQLAlchemy (SQLite), React, Vite and TypeScript, with Google Gemini as the
+model. The scope and milestones are in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
 
 Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.

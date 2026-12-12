@@ -2,9 +2,10 @@
 
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
-change. Current state: M0 to M8 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI, review and scorecard, demo hardening); M9 (write-up) onwards not
-started. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
+change. Current state: M0 to M9 done (scaffold, event backbone, market data, scenarios and ground
+truth, detection, agent, UI, review and scorecard, demo hardening, write-up); M10 (deploy) not
+started. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
+detail and the design decisions. Keep both current when behaviour changes. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
 
 ## Commands
