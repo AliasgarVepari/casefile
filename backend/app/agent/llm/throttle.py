@@ -3,7 +3,7 @@
 Free-tier quotas count requests per minute per project. Staying under the cap on our side
 avoids refusals that would end an investigation. A request that would have to wait longer
 than `max_wait_s` is refused straight away as rate limited, rather than eat into the
-investigation's 60 seconds.
+investigation's time limit.
 """
 
 import asyncio

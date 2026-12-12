@@ -5,8 +5,7 @@ acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before
 change. Current state: M0 to M6 done (scaffold, event backbone, market data, scenarios and ground
 truth, detection, agent, UI); M7 (review buttons, scorecard) onwards not started. A free-tier
 `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use the real
-model; first live runs (12 Dec 2026) succeeded but several hit the 30 s per-request timeout on
-the final turn.
+model.
 
 ## Commands
 
@@ -46,7 +45,7 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `agent` — the investigator. `tools.py` (six read-only tools; each returns event IDs and a
     one-line trace summary), `prompts.py` (system prompt, `submit_case_file` schema, the opening
     message built only from the flag's code-generated fields), `loop.py` (`Investigator`: 12
-    tool calls, 60 s, one repair attempt), `validator.py` (checks every cited event in plain
+    tool calls, 120 s, one repair attempt), `validator.py` (checks every cited event in plain
     code), and `llm/`: the provider-neutral interface, `gemini.py`, `fake.py` (`ScriptedLLM`,
     used by every test) and `throttle.py` (our per-minute request cap).
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
@@ -93,6 +92,9 @@ written straight to their own table, never published on the bus.
 - Investigation queue (chosen 12 Dec 2026): high and medium flags are investigated
   automatically; low flags wait in the queue until a visitor opens one or there is spare budget
   (the spare-budget part needs the daily budget, M8).
+- Model time limits (chosen 12 Dec 2026): 60 s per model request and 120 s per investigation,
+  overriding the brief's 60 s. In the first live runs the turn that writes the case file took
+  14 to 22 s and three runs timed out at 30 s / 60 s.
 
 ## Conventions
 

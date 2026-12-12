@@ -1,6 +1,7 @@
 """The investigation loop: the model calls tools until it submits a case file that validates.
 
-Limits (brief, section 8): 12 tool calls and 60 seconds per investigation. A rejected case file
+Limits (brief, section 8): 12 tool calls and 120 seconds per investigation (the brief said 60;
+the owner raised it after the first live runs). A rejected case file
 gets one repair attempt; a second rejection, a timeout or a provider error leaves the case for
 a human. The submission tool is not counted as one of the 12 calls.
 """
@@ -30,7 +31,7 @@ from app.domain.flags import Flag
 @dataclass(frozen=True)
 class Limits:
     max_tool_calls: int = 12
-    timeout_s: float = 60.0
+    timeout_s: float = 120.0
     # Model turns, including ones that only talk. Stops a model that never submits.
     max_turns: int = 20
 

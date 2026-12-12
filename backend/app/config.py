@@ -22,14 +22,16 @@ class Settings(BaseSettings):
     daily_investigation_budget: int = 150
     # Our own cap, kept under the free tier's per-minute request limit (shown in AI Studio).
     llm_requests_per_minute: int = 10
-    llm_request_timeout_s: float = 30.0
+    # The turn that writes the case file is the slow one: 14 to 22 s in the first live runs.
+    llm_request_timeout_s: float = 60.0
 
     # Browsers watching the live stream at once. More are turned away with a 503.
     stream_max_clients: int = 100
 
     # Investigations (brief, section 8): limits per investigation, and how many run at once.
+    # The brief's 60 s was raised to 120 s by the owner (12 Dec 2026) after live runs timed out.
     agent_max_tool_calls: int = 12
-    agent_timeout_s: float = 60.0
+    agent_timeout_s: float = 120.0
     agent_concurrency: int = 2
 
     # Built frontend, served as static files when the directory exists.
