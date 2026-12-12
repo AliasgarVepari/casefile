@@ -1,0 +1,88 @@
+from app.simulator.scenarios import fraud, lookalikes
+from app.simulator.scenarios.script import ScenarioSpec
+
+_SPECS = (
+    ScenarioSpec(
+        code="F1",
+        name="Low-trade cash-out",
+        description="Deposit by one method, almost no trading, withdrawal to another method.",
+        fraud=True,
+        typology="low_trade_cashout",
+        needs_prices=False,
+        build=fraud.low_trade_cashout,
+    ),
+    ScenarioSpec(
+        code="F2",
+        name="Bonus abuse ring",
+        description="New accounts sharing a device or card, each collecting a signup bonus.",
+        fraud=True,
+        typology="bonus_abuse",
+        needs_prices=False,
+        build=fraud.bonus_abuse_ring,
+    ),
+    ScenarioSpec(
+        code="F3",
+        name="Mirror trading",
+        description="Two accounts opening opposite trades, same symbol and stake, seconds apart.",
+        fraud=True,
+        typology="mirror_trading",
+        needs_prices=True,
+        build=fraud.mirror_trading,
+    ),
+    ScenarioSpec(
+        code="F4",
+        name="Card testing",
+        description="Many failed deposits with different cards, then one success.",
+        fraud=True,
+        typology="card_testing",
+        needs_prices=False,
+        build=fraud.card_testing,
+    ),
+    ScenarioSpec(
+        code="F5",
+        name="Account takeover",
+        description="New device and country, credentials changed, withdrawal somewhere new.",
+        fraud=True,
+        typology="account_takeover",
+        needs_prices=False,
+        build=fraud.account_takeover,
+    ),
+    ScenarioSpec(
+        code="D1",
+        name="Lucky winner",
+        description="Deposits, trades heavily, withdraws to the same method.",
+        fraud=False,
+        typology="no_fraud_found",
+        needs_prices=True,
+        build=lookalikes.lucky_winner,
+    ),
+    ScenarioSpec(
+        code="D2",
+        name="Household",
+        description="Two accounts share a device and connection, no bonus, unrelated trading.",
+        fraud=False,
+        typology="no_fraud_found",
+        needs_prices=True,
+        build=lookalikes.household,
+    ),
+    ScenarioSpec(
+        code="D3",
+        name="Traveller",
+        description="Login from a new country, no credential change, withdrawal to a known place.",
+        fraud=False,
+        typology="no_fraud_found",
+        needs_prices=False,
+        build=lookalikes.traveller,
+    ),
+    ScenarioSpec(
+        code="D4",
+        name="Fumbled card",
+        description="Three failed deposits with the same card, then success.",
+        fraud=False,
+        typology="no_fraud_found",
+        needs_prices=False,
+        build=lookalikes.fumbled_card,
+    ),
+)
+
+CATALOGUE: dict[str, ScenarioSpec] = {spec.code: spec for spec in _SPECS}
