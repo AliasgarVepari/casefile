@@ -1,4 +1,7 @@
 import logging
+import time
+from collections import deque
+from collections.abc import Callable
 
 from app.bus.base import EventBus
 from app.bus.topics import ACCOUNTS, EVENTS, FLAGS, TICKS
@@ -10,6 +13,28 @@ from app.store.ticks import TickStore
 logger = logging.getLogger(__name__)
 
 
+class RateMeter:
+    """How many things happened per second, over the last `window_s` seconds."""
+
+    def __init__(self, window_s: float = 10.0, now: Callable[[], float] = time.monotonic) -> None:
+        self._window_s = window_s
+        self._now = now
+        self._marks: deque[float] = deque()
+
+    def _forget_old(self, now: float) -> None:
+        while self._marks and self._marks[0] <= now - self._window_s:
+            self._marks.popleft()
+
+    def mark(self) -> None:
+        now = self._now()
+        self._marks.append(now)
+        self._forget_old(now)
+
+    def rate(self) -> float:
+        self._forget_old(self._now())
+        return round(len(self._marks) / self._window_s, 1)
+
+
 class StoreWriter:
     """Persists everything published on the bus.
 
@@ -19,6 +44,7 @@ class StoreWriter:
 
     def __init__(self, bus: EventBus, events: EventStore, accounts: AccountStore) -> None:
         self.events_stored = 0
+        self.event_rate = RateMeter()
         self._events = events
         self._accounts = accounts
         self._event_feed = bus.subscribe(EVENTS, name="event-store")
@@ -34,6 +60,7 @@ class StoreWriter:
                 logger.exception("could not store event %s", event.event_id)
             else:
                 self.events_stored += 1
+                self.event_rate.mark()
 
     async def run_accounts(self) -> None:
         async for account in self._account_feed:

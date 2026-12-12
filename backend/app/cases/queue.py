@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from app.agent.loop import Investigator, Outcome
 from app.bus.base import EventBus
-from app.bus.topics import FLAGS
+from app.bus.topics import CASES, FLAGS
 from app.domain.cases import CaseFile, CaseStatus
 from app.domain.clock import Clock, utcnow
 from app.domain.flags import Flag, Severity
@@ -62,6 +62,7 @@ class InvestigationQueue:
         *,
         clock: Clock = utcnow,
     ) -> None:
+        self._bus = bus
         self._cases = cases
         self._events = events
         self._ids = ids
@@ -135,8 +136,7 @@ class InvestigationQueue:
             updated_at=now,
         )
         self._by_flag[flag.flag_id] = case.case_id
-        self._status[case.case_id] = case.status
-        await self._cases.save(case)
+        await self._save(case)
         if self._investigator is not None and flag.severity in self._config.auto:
             self._enqueue(case)
 
@@ -158,9 +158,14 @@ class InvestigationQueue:
 
     async def _update(self, case: CaseFile, **changes: Any) -> CaseFile:
         updated = case.model_copy(update={**changes, "updated_at": self._clock()})
-        self._status[updated.case_id] = updated.status
-        await self._cases.save(updated)
+        await self._save(updated)
         return updated
+
+    async def _save(self, case: CaseFile) -> None:
+        """Store the case and tell the browsers. Every change goes through here."""
+        self._status[case.case_id] = case.status
+        await self._cases.save(case)
+        await self._bus.publish(CASES, case)
 
     async def _work(self) -> None:
         assert self._investigator is not None

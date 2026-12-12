@@ -35,6 +35,8 @@ logger = logging.getLogger(__name__)
 class WorldStatus(BaseModel):
     accounts: int
     events_stored: int
+    # Over the last ten seconds.
+    events_per_second: float
     ticks_stored: int
     # "live", "simulated", or null while no price has arrived yet.
     price_source: PriceSource | None
@@ -204,6 +206,7 @@ class Runtime:
         return WorldStatus(
             accounts=len(self.world.states),
             events_stored=self.writer.events_stored,
+            events_per_second=self.writer.event_rate.rate(),
             ticks_stored=self.tick_writer.ticks_stored,
             price_source=self.feed.source,
             symbols=self.prices.symbols(),

@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     llm_requests_per_minute: int = 10
     llm_request_timeout_s: float = 30.0
 
+    # Browsers watching the live stream at once. More are turned away with a 503.
+    stream_max_clients: int = 100
+
     # Investigations (brief, section 8): limits per investigation, and how many run at once.
     agent_max_tool_calls: int = 12
     agent_timeout_s: float = 60.0

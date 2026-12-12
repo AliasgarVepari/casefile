@@ -12,7 +12,7 @@ from app.agent.llm.base import Item, LLMClient, ModelTurn, ToolSpec
 from app.agent.llm.fake import ScriptedLLM
 from app.agent.loop import Investigator
 from app.bus import InMemoryBus
-from app.bus.topics import FLAGS
+from app.bus.topics import CASES, FLAGS
 from app.cases.queue import AgentOff, CaseNotFound, CaseNotQueued, InvestigationQueue, QueueConfig
 from app.domain.cases import CaseFile, CaseStatus
 from app.domain.events import DepositAttempt, WithdrawalRequested, new_event
@@ -341,3 +341,20 @@ async def test_counts_by_status(harness: Harness) -> None:
     await harness.case("flg_2", "queued")
 
     assert queue.counts() == {"awaiting_review": 1, "queued": 1}
+
+
+async def test_every_change_to_a_case_is_published(harness: Harness) -> None:
+    watcher = harness.bus.subscribe(CASES, name="browser", lossy=True)
+    harness.start()
+
+    await harness.publish(harness.flag(1))
+    await harness.case("flg_1", "awaiting_review")
+
+    seen = []
+    async with asyncio.timeout(5):
+        async for case in watcher:
+            seen.append(case.status)
+            if case.status == "awaiting_review":
+                break
+    assert seen == ["queued", "investigating", "awaiting_review"]
+    assert case.report is not None

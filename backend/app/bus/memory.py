@@ -74,6 +74,9 @@ class InMemoryBus:
         self._subscriptions[topic.name].append(subscription)
         return subscription
 
+    def subscribers(self, topic: Topic[Any]) -> int:
+        return len(self._subscriptions.get(topic.name, ()))
+
     def remove(self, topic: str, subscription: InMemorySubscription[Any]) -> None:
         with suppress(ValueError):
             self._subscriptions[topic].remove(subscription)
