@@ -81,22 +81,44 @@ also flag the innocent look-alikes (graded low) for the agent to clear. The base
 only because "low" means "no fraud" to it. A real model has to earn the same numbers from the
 evidence.
 
-### With the real model: not yet measured
+### With the real model
 
-`make eval AGENT=live` runs the same evaluation with `gemini-4-hydrogen`. The first attempt
-(12 Dec 2026) did not produce a usable result. The free tier allows this model 20 requests a
-day, and an investigation takes about four. Of the 54 cases, 8 reached the model before the
-daily limit was spent, and every later case was refused with a 429. Those 8 cases gave 5 case
-files:
+`make eval AGENT=live` runs the same evaluation with `gemini-4-hydrogen` on Gemini's paid tier.
+It costs money, about $3.60 for this run. Latest run (12 Dec 2026, 23 minutes):
 
-- All five passed the validator on the first try.
-- Two were on look-alikes, and neither recommended anything stronger than `monitor`.
-- None was on a fraud run, so the model's typology accuracy and its latency are unknown.
-- The cases averaged 12,643 tokens each.
+Seed 41017, 54 scenarios (30 fraud, 24 look-alikes), simulated prices, 11,488 events, flags:
+30 high, 24 low. Agent: gemini-4-hydrogen (live model). Case outcomes: 54 awaiting review.
+Model requests answered: 150.
 
-These numbers are too few to mean anything. A full live run needs about 220 requests, which is
-eleven days of this quota. It will be done in daily slices or on a larger quota. Until then the
-baseline table above is the only complete one.
+| Metric | Result | Out of |
+|---|---|---|
+| Rule recall | 100% | 30 fraud runs |
+| Rule precision | 56% | 54 flags |
+| Rule precision, high flags | 100% | 30 high flags |
+| Typology accuracy | 100% | 30 case files on fraud runs |
+| False-alarm rate on look-alikes | 0% | 20 case files on look-alikes |
+| First-pass validation | 100% | 54 case files submitted |
+| Median seconds, last scenario event to case file | 17.5 | 30 case files on fraud runs |
+| Tokens per case | 20,770 | 54 investigations |
+| Cost per case | $0.0672 |  |
+
+What this shows:
+
+- **It works end to end.** Every one of the 54 investigations finished with a case file that
+  passed the validator on the first try, so every finding cited real events on the right
+  accounts. No request was refused and none timed out.
+- **Its judgement matches the baseline exactly.** It named the right typology on all 30 fraud
+  runs and cleared all 20 look-alikes it was given. The model reached this from the evidence, but
+  it never disagreed with the rule that fired. The scenarios are clean, so this evaluation cannot
+  yet show what the model adds. Harder cases would: a look-alike that the rules grade high, or a
+  fraud run that only a low flag catches.
+- **The weak numbers are time and cost.** A case file arrives a median 17.5 s after the
+  scenario's last event, against 0 s for the baseline. Each case uses about 21,000 tokens, which
+  costs about 7 cents.
+- **It is one run.** The model is not deterministic, so a second run can differ.
+
+The free tier is not enough for this measurement. It allows this model 20 requests a day, and
+the run above made 150.
 
 Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.

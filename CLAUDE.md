@@ -15,7 +15,7 @@ model. Its project is moving to the paid tier, so live requests now cost money.
 | `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
 | `make fmt` | Auto-fix and format Python |
-| `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (about $1.50 to $5 for the full run): ask the owner first |
+| `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (the full run: 150 requests, about $3.60 and 23 minutes on 12 Dec 2026): ask the owner first |
 
 Single test: `cd backend && uv run pytest tests/test_health.py::test_health_reports_ok`,
 or `cd frontend && npx vitest run src/App.test.tsx`.
@@ -97,7 +97,7 @@ written straight to their own table, never published on the bus.
 - LLM: Google Gemini, model `gemini-4-hydrogen` (chosen 8 Dec 2026; this overrides the
   brief's Anthropic default). Started on the free tier; its limit turned out to be 20 requests a
   day (measured 12 Dec 2026 from the provider's 429), too few for a full live `make eval`
-  (about 220 requests). On 12 Dec 2026 the owner moved to the paid tier: $1.50 / $7.50 per
+  (150 requests). On 12 Dec 2026 the owner moved to the paid tier: $1.50 / $7.50 per
   million input / output tokens, the defaults in `config.py`. Paid usage still needs the
   owner's go-ahead each time (rule 7). Rate limits are per project and shown in AI Studio, so
   `DAILY_INVESTIGATION_BUDGET` must fit them and a 429 from the provider must fall back to

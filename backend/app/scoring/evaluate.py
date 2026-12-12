@@ -7,7 +7,7 @@ for a visitor; here they are the only way to score the look-alikes). Then the sa
 as the live panel compares it all with the ground truth.
 
 The investigator is the no-model baseline unless the real model is asked for (`--agent live`,
-which costs money on the paid tier: about four requests per case). The simulated clock stands
+which costs money on the paid tier: about three requests per case). The simulated clock stands
 still while an investigation runs, so the latency is the flag's delay in simulated time plus
 the investigation's real duration.
 
