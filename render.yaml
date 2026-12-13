@@ -12,6 +12,8 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      # Render's proxy appends the visitor's address to X-Forwarded-For.
+      # Two proxies sit in front of the app on Render (Cloudflare, then Render's own), and each
+      # appends the address it saw to X-Forwarded-For. With 1 the inject limit keyed on a proxy
+      # address that changes between requests (seen on the live site, 13 Dec 2026).
       - key: TRUSTED_PROXIES
-        value: "1"
+        value: "2"

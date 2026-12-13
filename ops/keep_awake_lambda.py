@@ -12,7 +12,7 @@ Uses only the standard library; needs no permissions beyond the default executio
 import time
 import urllib.request
 
-URL = "https://casefile.onrender.com/api/health"
+URL = "https://casefile-jxrp.onrender.com/api/health"
 
 
 def lambda_handler(event, context):

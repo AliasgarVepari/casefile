@@ -5,7 +5,7 @@ Injections are limited per visitor (one every `per_ip_interval_s`) and overall (
 the visitor's turn. Zero turns a limit off. The state lives with the app, so a world reset does
 not clear it.
 
-Visitors are told apart by their address. Behind the host's proxies (`TRUSTED_PROXIES`, 1 on
+Visitors are told apart by their address. Behind the host's proxies (`TRUSTED_PROXIES`, 2 on
 Render) it comes from X-Forwarded-For, counted from the right: each proxy appends the address it
 saw, and anything further left was written by the visitor and cannot be trusted.
 """
