@@ -10,6 +10,9 @@ Because the simulator knows which accounts are fraudulent, the app also scores i
 fraud runs the rules catch, and how often the agent names the right pattern or raises a false
 alarm.
 
+**Live demo: https://casefile-jxrp.onrender.com** (recorded run mode: see
+[Replay mode](#replay-mode)).
+
 **Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.**
 

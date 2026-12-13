@@ -3,8 +3,8 @@
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
 change. Current state: M0 to M9 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI, review and scorecard, demo hardening, write-up); M10 (deploy) not
-started. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
+truth, detection, agent, UI, review and scorecard, demo hardening, write-up, deploy). The
+site is live at https://casefile-jxrp.onrender.com. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
 detail and the design decisions. Keep both current when behaviour changes. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
 
@@ -139,6 +139,10 @@ written straight to their own table, never published on the bus.
   free accounts.
   The public site has no `GEMINI_API_KEY`:
   replay mode only, $0. The repository is public at github.com/AliasgarVepari/casefile.
+  Render reads it by its public URL (GitHub is not connected), so a push does not redeploy:
+  open the `casefile` Blueprint in the Render dashboard, click Manual sync and approve.
+  `TRUSTED_PROXIES` is 3 there: with 1 or 2 the inject limit keyed on a proxy address that
+  changes between requests (tested on the live site, 13 Dec 2026).
 - Daily budget (chosen 12 Dec 2026): `DAILY_INVESTIGATION_BUDGET` = 50 live investigations a
   day (about $3.50 at $0.07 each), overriding the brief's 150. Replay mode after that.
 
