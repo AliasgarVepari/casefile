@@ -143,7 +143,10 @@ written straight to their own table, never published on the bus.
 - Hosting (chosen 12 Dec 2026): Render's free tier, from `render.yaml`, built from the
   Dockerfile. It sleeps after 15 minutes without visitors and takes about a minute to wake,
   too long for a reviewer to wait (owner, 13 Dec 2026), so an AWS Lambda in the owner's account
-  (`ops/keep_awake_lambda.py`, on an EventBridge schedule) opens `/api/health` every 10 minutes.
+  (`ops/keep_awake_lambda.py`) opens `/api/health` every 10 minutes. Set up 14 Dec 2026 in
+  region ap-south-1: function `casefile-keep-awake`, role `casefile-keep-awake-role` (logs
+  only), EventBridge rule `casefile-keep-awake-every-10-min`. If the site's address changes,
+  update `URL` in that file and the function's code.
   Koyeb and Railway were considered and not chosen; Hugging Face no longer runs Docker apps on
   free accounts.
   The public site has no `GEMINI_API_KEY`:
