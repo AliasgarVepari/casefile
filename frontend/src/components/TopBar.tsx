@@ -1,5 +1,5 @@
 import type { Connection, PriceLine } from "../live";
-import { AGENT_LABELS, PRICE_LABELS, quote } from "../format";
+import { agentLabel, PRICE_LABELS, quote } from "../format";
 import type { WorldStatus } from "../types";
 
 // A symbol with no tick for this long is shown as stale rather than as a current price.
@@ -71,7 +71,7 @@ export function TopBar({ status, prices, connection, now }: Props) {
                 : undefined
             }
           >
-            {AGENT_LABELS[status.agent]}
+            {agentLabel(status)}
           </span>
         )}
         <span className={`pill connection-${connection}`} role="status">

@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App, RELOAD_AFTER_RESET_MS } from "./App";
 import { RECONNECT_MS } from "./live";
+import { KEY_STORAGE } from "./visitor";
 import { reloadPage } from "./reload";
 import type { CaseFile, PlatformEvent, Scorecard, Tick, WorldStatus } from "./types";
 
@@ -65,7 +66,10 @@ beforeEach(() => {
   );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.sessionStorage.clear();
+});
 
 function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
   return {
@@ -81,6 +85,11 @@ function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
     model: "scripted-model",
     agent_note: null,
     live_budget_left: null,
+    visitor_keys_allowed: true,
+    visitor_key_investigations: 50,
+    visitor_keys: 0,
+    on_visitor_key: false,
+    your_key: null,
     cases: {},
     ...overrides,
   };
@@ -589,7 +598,7 @@ test("a refused injection shows the server's reason", async () => {
 
 test("the connection state is shown and the stream is closed on unmount", () => {
   const { unmount } = render(<App />);
-  expect(FakeEventSource.last.url).toBe("/api/stream");
+  expect(FakeEventSource.last.url).toMatch(/^\/api\/stream\?visitor=[A-Za-z0-9-]{8,64}$/);
   expect(screen.getByText("Connecting…")).toBeTruthy();
 
   act(() => FakeEventSource.last.onerror?.());
@@ -755,4 +764,162 @@ test("an empty scorecard says nothing has been scored yet", async () => {
 
   expect(await within(panel).findByText(/No scenario has finished yet/)).toBeTruthy();
   expect(within(panel).getAllByText("–").length).toBeGreaterThan(0);
+});
+
+// --- a visitor's own model key (owner's decision, 13 Dec 2026) ---------------------------------
+
+const KEY = "AIzaSyD-visitor-key-0000000000000000001";
+
+function visitorId(): string {
+  return new URL(FakeEventSource.last.url, "http://localhost").searchParams.get("visitor") ?? "";
+}
+
+function keyUrl(): string {
+  return `/api/model-key/${visitorId()}`;
+}
+
+function openKeyPanel() {
+  fireEvent.click(screen.getByRole("button", { name: "Use your own model key" }));
+  return screen.getByRole("region", { name: "Your own model key" });
+}
+
+function lendKey(key = KEY) {
+  const panel = openKeyPanel();
+  fireEvent.change(within(panel).getByLabelText("Gemini API key"), { target: { value: key } });
+  fireEvent.click(within(panel).getByRole("button", { name: "Use this key" }));
+  return panel;
+}
+
+test("the key panel says what lending a key does and what it costs, before anything is sent", () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded", agent_note: "no model key is configured" }));
+
+  const panel = openKeyPanel();
+
+  expect(panel.textContent).toContain("every new high or medium flag on the site");
+  expect(panel.textContent).toContain("while this page is open");
+  expect(panel.textContent).toContain("billed to your key");
+  expect(panel.textContent).toContain("kept in memory only");
+  expect(panel.textContent).toContain("until you close the tab or delete it");
+  expect((within(panel).getByLabelText("Gemini API key") as HTMLInputElement).type).toBe("password");
+  expect(requests.some((r) => r.url.startsWith("/api/model-key"))).toBe(false);
+});
+
+test("lending a key sends it once, keeps it for this tab and never shows it", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+
+  const panel = lendKey();
+
+  expect(await within(panel).findByText(/Your key is in use/)).toBeTruthy();
+  expect(requests.filter((r) => r.url === keyUrl())).toEqual([{ url: keyUrl(), method: "PUT", body: { key: KEY } }]);
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBe(KEY);
+  expect(window.localStorage.getItem(KEY_STORAGE)).toBeNull();
+  expect(document.body.innerHTML).not.toContain(KEY);
+  expect(panel.textContent).toContain("50 investigations left");
+});
+
+test("a key the server refuses is not kept, and the reason is shown", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ detail: "the model provider does not accept that key" }, { status: 400 });
+
+  const panel = lendKey();
+
+  expect(await within(panel).findByText("the model provider does not accept that key")).toBeTruthy();
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull();
+  expect(within(panel).queryByText(/Your key is in use/)).toBeNull();
+});
+
+test("the visitor can delete their key: the server forgets it and so does the browser", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+  const panel = lendKey();
+  await within(panel).findByText(/Your key is in use/);
+  routes[keyUrl()] = () => new Response(null, { status: 204 });
+
+  fireEvent.click(within(panel).getByRole("button", { name: "Delete my key" }));
+
+  expect(await within(panel).findByLabelText("Gemini API key")).toBeTruthy();
+  expect(requests.at(-1)).toEqual({ url: keyUrl(), method: "DELETE" });
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull();
+});
+
+test("the key is deleted from the browser even when the server cannot be reached", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+  const panel = lendKey();
+  await within(panel).findByText(/Your key is in use/);
+  routes[keyUrl()] = () => new Response("down", { status: 502 });
+
+  fireEvent.click(within(panel).getByRole("button", { name: "Delete my key" }));
+
+  expect(await within(panel).findByLabelText("Gemini API key")).toBeTruthy();
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull();
+});
+
+test("after a reload the key kept for this tab is lent again once the stream is open", async () => {
+  window.sessionStorage.setItem(KEY_STORAGE, KEY);
+  render(<App />);
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+  expect(requests.some((r) => r.url.startsWith("/api/model-key"))).toBe(false);
+
+  act(() => FakeEventSource.last.onopen?.());
+
+  await vi.waitFor(() =>
+    expect(requests.filter((r) => r.url === keyUrl())).toEqual([{ url: keyUrl(), method: "PUT", body: { key: KEY } }]),
+  );
+});
+
+test("a kept key the provider now rejects is forgotten by the browser too", async () => {
+  window.sessionStorage.setItem(KEY_STORAGE, KEY);
+  render(<App />);
+  routes[keyUrl()] = () => Response.json({ detail: "the model provider does not accept that key" }, { status: 400 });
+
+  act(() => FakeEventSource.last.onopen?.());
+
+  await vi.waitFor(() => expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull());
+});
+
+test("the stream's word on the visitor's key is shown: how many are left, and why it went", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+  const panel = lendKey();
+  await within(panel).findByText(/Your key is in use/);
+
+  emit("status", status({ agent: "live", on_visitor_key: true, visitor_keys: 1, your_key: { active: true, left: 37, note: null } }));
+  expect(panel.textContent).toContain("37 investigations left");
+  expect(screen.getByTestId("agent-mode").textContent).toBe("Agent on: your key");
+
+  emit(
+    "status",
+    status({
+      agent: "recorded",
+      your_key: { active: false, left: null, note: "the model provider rejected your key, so it was removed" },
+    }),
+  );
+  expect(await within(panel).findByText(/rejected your key/)).toBeTruthy();
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull();
+  expect(within(panel).getByLabelText("Gemini API key")).toBeTruthy();
+});
+
+test("everyone is told when the site is live on another visitor's key", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "live", model: "gemini-4-hydrogen", on_visitor_key: true, visitor_keys: 1 }));
+
+  expect(screen.getByTestId("agent-mode").textContent).toBe("Agent on: a visitor's key");
+  expect(screen.getByTestId("agent-visitor-key").textContent).toContain("a visitor has lent the site a model key");
+});
+
+test("a site that takes no visitors' keys does not offer the panel", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "recorded", visitor_keys_allowed: false }));
+
+  expect(screen.queryByRole("button", { name: "Use your own model key" })).toBeNull();
 });

@@ -9,6 +9,7 @@ import type {
   PriceSource,
   Severity,
   Tick,
+  WorldStatus,
 } from "./types";
 
 export const PRICE_LABELS: Record<PriceSource | "none", string> = {
@@ -30,6 +31,13 @@ export const AGENT_LABELS: Record<AgentMode, string> = {
   scripted: "Agent: scripted test model",
   off: "Agent off",
 };
+
+// Who is paying for live investigations must be plain: the site, a visitor, or this visitor.
+export function agentLabel(status: WorldStatus): string {
+  const label = AGENT_LABELS[status.agent];
+  if (!status.on_visitor_key || status.agent === "recorded" || status.agent === "off") return label;
+  return status.your_key?.active ? `${label}: your key` : `${label}: a visitor's key`;
+}
 
 // What replay mode means, shown wherever a recorded run appears.
 export const RECORDED_RUN_NOTE =

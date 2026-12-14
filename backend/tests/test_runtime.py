@@ -37,6 +37,8 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
         "replay_enabled": False,
         "daily_investigation_budget": 1_000_000,
         "spare_budget_share": 1.0,
+        # A test that lends a key passes its own fake provider.
+        "key_attempt_interval_s": 0,
     }
     return Settings(_env_file=None, **{**values, **overrides})
 

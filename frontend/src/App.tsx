@@ -3,13 +3,16 @@ import { CaseDetail } from "./components/CaseDetail";
 import { CaseQueue } from "./components/CaseQueue";
 import { EventFeed } from "./components/EventFeed";
 import { InjectMenu } from "./components/InjectMenu";
+import { ModelKey } from "./components/ModelKey";
 import { ScorecardPanel } from "./components/ScorecardPanel";
 import { TopBar } from "./components/TopBar";
 import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
 import { RECORDED_RUN_NOTE, RULE_NAMES } from "./format";
 import { useLive } from "./live";
+import { useModelKey } from "./modelKey";
 import { reloadPage } from "./reload";
 import type { CaseFile, Injected } from "./types";
+import { newVisitorId } from "./visitor";
 
 // After the server says the world was reset, the page reloads this long later.
 export const RELOAD_AFTER_RESET_MS = 4_000;
@@ -40,7 +43,9 @@ function useAnnouncement(cases: CaseFile[]): string {
 }
 
 export function App() {
-  const [live, dispatch] = useLive();
+  const [visitor] = useState(newVisitorId);
+  const [live, dispatch] = useLive(visitor);
+  const modelKey = useModelKey(visitor, live.connection, live.status?.your_key ?? null);
   const now = useNow(1000);
   const [selected, setSelected] = useState<string | null>(null);
   const [evidence, setEvidence] = useState<string | null>(null);
@@ -98,6 +103,9 @@ export function App() {
 
       <div className="toolbar">
         <InjectMenu onInjected={onInjected} />
+        {live.status?.visitor_keys_allowed && (
+          <ModelKey view={modelKey} investigations={live.status.visitor_key_investigations} />
+        )}
         {!injected && (
           <p className="hint" data-testid="hint">
             Start here: inject a scenario and watch it get flagged, then investigated.
@@ -106,6 +114,13 @@ export function App() {
         {agent === "off" && (
           <p className="agent-off" data-testid="agent-off">
             Agent off: {note ?? "no model key is configured"}, so flags are queued but not investigated.
+          </p>
+        )}
+        {live.status?.on_visitor_key && agent !== "recorded" && agent !== "off" && (
+          <p className="agent-live" data-testid="agent-visitor-key">
+            {live.status.your_key?.active
+              ? "Live mode on your key: scenarios are generated fresh and new flags are investigated live, for every visitor, while this page is open."
+              : "Live mode: a visitor has lent the site a model key, so scenarios are generated fresh and investigated live while they are connected."}
           </p>
         )}
         {agent === "recorded" && (

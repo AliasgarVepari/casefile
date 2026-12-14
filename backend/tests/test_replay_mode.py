@@ -1,37 +1,17 @@
 """Replay mode in the running app (brief, acceptance criterion 1: with no API key the app runs
-in replay mode). Recordings are made here with the scripted investigator, offline."""
+in replay mode). The `recordings` fixture (conftest) makes recordings with the scripted
+investigator, offline."""
 
-import asyncio
 from pathlib import Path
 from typing import Any
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.agent.llm.fake import ScriptedLLM
 from app.main import create_app
-from app.scoring.record import record
 from tests.agent_support import honest
 from tests.test_api_cases import case_for, inject, runtime_of, wait_for
 from tests.test_runtime import fast_settings
-
-
-@pytest.fixture(scope="module")
-def recordings(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
-    root = tmp_path_factory.mktemp("recordings")
-    scenarios, agent = root / "scenarios", root / "agent"
-    for code in ("F1", "D4"):
-        found = asyncio.run(
-            record(
-                code,
-                ScriptedLLM(honest),
-                seed=3,
-                scenario_directory=scenarios,
-                agent_directory=agent,
-            )
-        )
-        assert found == []
-    return scenarios, agent
 
 
 def app(tmp_path: Path, recordings: tuple[Path, Path], **overrides: Any) -> TestClient:

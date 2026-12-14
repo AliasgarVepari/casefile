@@ -254,7 +254,7 @@ class InvestigationQueue:
             )
         await self._update(case.case_id, mode=live.llm.mode, model=live.llm.model)
         outcome = await live.investigate(case.flag)
-        if outcome.status == "rate_limited":
+        if outcome.status == "rate_limited" and live is self._agents.live:
             self._agents.pause()
         return outcome
 

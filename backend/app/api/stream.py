@@ -14,15 +14,16 @@ import asyncio
 import itertools
 import json
 from collections.abc import AsyncIterator, Callable
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app.bus.base import EventBus, Topic
 from app.bus.topics import CASES, EVENTS, FLAGS, TICKS
-from app.runtime import Runtime
+from app.cases.visitor_keys import VISITOR_ID, VisitorKeys
+from app.runtime import Runtime, WorldStatus
 
 router = APIRouter()
 
@@ -104,23 +105,45 @@ async def sse_messages(
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
+def personal_status(
+    status: Callable[[], WorldStatus], keys: VisitorKeys, visitor: str | None
+) -> Callable[[], WorldStatus]:
+    """The world's status, plus what this one visitor may know about their own key."""
+    if visitor is None:
+        return status
+    return lambda: status().model_copy(update={"your_key": keys.state(visitor)})
+
+
 @router.get("/stream")
-async def stream(request: Request) -> StreamingResponse:
+async def stream(
+    request: Request, visitor: Annotated[str | None, Query(max_length=64)] = None
+) -> StreamingResponse:
+    """`visitor` is a random ID the page makes up. A key the visitor lends is tied to it and
+    forgotten when their last stream closes."""
     runtime: Runtime | None = getattr(request.app.state, "runtime", None)
     if runtime is None:
         raise HTTPException(503, "the world is not running")
+    if visitor is not None and not VISITOR_ID.fullmatch(visitor):
+        raise HTTPException(422, "visitor must be 8 to 64 letters, digits or dashes")
     limit: StreamLimit = request.app.state.stream_limit
     if not limit.acquire():
         raise HTTPException(503, "too many open streams; try again shortly")
+    keys: VisitorKeys = request.app.state.visitor_keys
+    if visitor is not None:
+        keys.connect(visitor)
 
     async def body() -> AsyncIterator[str]:
         try:
             async for message in sse_messages(
-                runtime.bus, runtime.status, ended=lambda: runtime.ended_because
+                runtime.bus,
+                personal_status(runtime.status, keys, visitor),
+                ended=lambda: runtime.ended_because,
             ):
                 yield message
         finally:
             limit.release()
+            if visitor is not None:
+                keys.disconnect(visitor)
 
     return StreamingResponse(
         body(),

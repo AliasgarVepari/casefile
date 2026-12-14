@@ -35,7 +35,16 @@ class Settings(BaseSettings):
     # Low flags are investigated live without a visitor asking only while more than this share
     # of the day's budget is left (1 turns that off).
     spare_budget_share: float = 0.5
-    # Proxies in front of the app that append to X-Forwarded-For (1 on Render). 0: use the
+    # Visitors' own keys (owner's choice, 13 Dec 2026): a visitor can lend the site their model
+    # key; while their page is connected the site investigates live with it. Each key pays for
+    # at most this many investigations before it is dropped, the site holds at most
+    # `visitor_keys_max` at once, and one address can try a key only every
+    # `key_attempt_interval_s` seconds (each try asks the provider whether the key is good).
+    visitor_keys_enabled: bool = True
+    visitor_key_investigations: int = 50
+    visitor_keys_max: int = 20
+    key_attempt_interval_s: float = 3.0
+    # Proxies in front of the app that append to X-Forwarded-For (3 on Render). 0: use the
     # connection's own address. Too high a number lets visitors choose their own address.
     trusted_proxies: int = 0
     # World reset (M8): a new world every this many seconds, or once the database passes this

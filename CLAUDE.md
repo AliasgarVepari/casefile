@@ -69,6 +69,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     `agents.py`: who investigates. A flag with a recording is replayed (free); otherwise the
     live model, while the `DailyBudget` lasts and the provider has not refused in the last
     10 minutes. Otherwise the case waits and the page says why.
+    `visitor_keys.py` (`VisitorKeys`): model keys that visitors lend the site, held in memory
+    only and tied to their open stream. While one is connected it is used before the site's
+    own key and outside the daily budget.
   - `scoring` — `scorecard.py` (`score()`: every measure defined in its docstring, shared by the
     live panel and the evaluation), `live.py` (`GET /api/scorecard`), `evaluate.py` (`make eval`:
     seeded scenarios on a simulated clock; `EVAL_SEED` is used nowhere else and thresholds are
@@ -77,7 +80,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `api/` — one router per resource. `stream.py` is `GET /api/stream`, server-sent events
     (status every 2 s, events, ticks, case changes, then `reset` when the world ends), capped at
     `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
-    (`InjectLimit`: one inject per visitor every 20 s, six a minute overall).
+    (`InjectLimit`: one inject per visitor every 20 s, six a minute overall);
+    `model_key.py` (`PUT` / `DELETE /api/model-key/{visitor}`: lend or delete a visitor's key;
+    no response ever repeats the key).
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
   `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`).
@@ -85,7 +90,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     stay honest (price source, "Recorded run" and the other case modes); `types.ts` mirrors the
     backend models; `components/` — top bar, feed, queue, case file (with the review
     controls), evidence, inject menu, scorecard panel. On a `reset` message the page shows why
-    and reloads (`reload.ts`).
+    and reloads (`reload.ts`). `visitor.ts` (the page's random visitor ID and the key kept in
+    session storage), `modelKey.ts` (lends the key again each time the stream opens) and
+    `components/ModelKey.tsx` (the panel that says what lending costs, with "Delete my key").
 - The backend serves `frontend/dist` as static files when it exists (`FrontendFiles` in
   `main.py`: the page is revalidated, hashed assets cached for good). In dev, Vite proxies
   `/api` and `/metrics` to the backend, so the browser is always same-origin.
@@ -102,6 +109,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 5. Label honestly: a recorded investigation is shown as "recorded run", simulated prices as
    "simulated prices".
 6. No secrets in the repo or the frontend. Keys come from env vars. Commit `.env.example` only.
+   The one exception is a key a visitor types in for themselves: it stays in their browser tab
+   and the server's memory, and must never be logged, stored, or put in any response or error.
 7. Do not deploy, push to a remote or spend money without asking the owner first.
 
 Ground-truth isolation: `detection` and `agent` must never import anything from `app.simulator`
@@ -145,6 +154,13 @@ written straight to their own table, never published on the bus.
   changes between requests (tested on the live site, 13 Dec 2026).
 - Daily budget (chosen 12 Dec 2026): `DAILY_INVESTIGATION_BUDGET` = 50 live investigations a
   day (about $3.50 at $0.07 each), overriding the brief's 150. Replay mode after that.
+- Visitors' own keys (chosen 13 Dec 2026): the public site stays in recorded mode unless a
+  visitor enters their own Gemini key. While that visitor's page is connected the whole site is
+  live on it: scenarios are generated, and every new high or medium flag is investigated with
+  their key (low flags only when someone asks). The browser keeps the key until the tab closes,
+  and the panel has a "Delete my key" button. Added by the assistant and not yet confirmed by
+  the owner: one key pays for at most 50 investigations (`VISITOR_KEY_INVESTIGATIONS`) and is
+  then dropped, so a tab left open cannot spend without limit.
 
 ## Conventions
 

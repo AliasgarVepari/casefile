@@ -15,14 +15,16 @@ from app.api.events import router as events_router
 from app.api.flags import router as flags_router
 from app.api.guards import InjectLimit
 from app.api.health import router as health_router
+from app.api.model_key import router as model_key_router
 from app.api.scenarios import router as scenarios_router
 from app.api.scorecard import router as scorecard_router
 from app.api.stream import StreamLimit
 from app.api.stream import router as stream_router
 from app.cases.agents import DailyBudget
+from app.cases.visitor_keys import KeyedModels
 from app.config import Settings, get_settings
 from app.metrics import Metrics
-from app.runtime import Runtime
+from app.runtime import Runtime, build_visitor_keys
 from app.world_reset import WorldKeeper
 
 
@@ -39,17 +41,26 @@ class FrontendFiles(StaticFiles):
         return response
 
 
-def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None) -> FastAPI:
-    """`llm` replaces the configured model; tests pass a scripted one."""
+def create_app(
+    settings: Settings | None = None,
+    *,
+    llm: LLMClient | None = None,
+    visitor_models: KeyedModels | None = None,
+) -> FastAPI:
+    """`llm` replaces the configured model and `visitor_models` the provider that visitors'
+    own keys are used with; tests pass fakes."""
     settings = settings or get_settings()
     metrics = Metrics()
     budget = DailyBudget(settings.daily_investigation_budget)
+    visitor_keys = build_visitor_keys(settings, visitor_models)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         keeper = WorldKeeper(
             app.state,
-            lambda: Runtime(settings, llm=llm, metrics=metrics, budget=budget),
+            lambda: Runtime(
+                settings, llm=llm, metrics=metrics, budget=budget, visitor_keys=visitor_keys
+            ),
             settings,
         )
         await keeper.start()
@@ -77,8 +88,14 @@ def create_app(settings: Settings | None = None, *, llm: LLMClient | None = None
     app.include_router(events_router, prefix="/api")
     app.include_router(stream_router, prefix="/api")
     app.include_router(scorecard_router, prefix="/api")
+    app.include_router(model_key_router, prefix="/api")
     app.state.stream_limit = StreamLimit(settings.stream_max_clients)
     app.state.trusted_proxies = settings.trusted_proxies
+    app.state.visitor_keys = visitor_keys
+    # Each attempt asks the provider about a key, so attempts are spaced out per address.
+    app.state.key_limit = InjectLimit(
+        per_ip_interval_s=settings.key_attempt_interval_s, per_minute=0
+    )
     app.state.inject_limit = InjectLimit(
         per_ip_interval_s=settings.inject_interval_per_ip_s,
         per_minute=settings.inject_per_minute,

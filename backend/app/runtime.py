@@ -9,7 +9,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.agent.llm.base import LLMClient
-from app.agent.llm.gemini import GeminiClient
+from app.agent.llm.gemini import GeminiClient, GeminiKeys
 from app.agent.llm.replay import ReplayLLM
 from app.agent.llm.throttle import Throttled
 from app.agent.loop import Investigator, Limits
@@ -19,6 +19,7 @@ from app.bus import InMemoryBus
 from app.cases.agents import Agents, DailyBudget
 from app.cases.queue import AgentMode, InvestigationQueue, QueueConfig
 from app.cases.review import Reviews
+from app.cases.visitor_keys import KeyedModels, KeyState, VisitorKeys
 from app.config import Settings
 from app.detection import Detector
 from app.detection.worker import DetectionWorker
@@ -64,8 +65,17 @@ class WorldStatus(BaseModel):
     model: str | None
     # Why the live model is not investigating, when it is not.
     agent_note: str | None = None
-    # Live investigations left today.
+    # Live investigations left today, on the site's own key.
     live_budget_left: int | None = None
+    # Whether a visitor may lend the site their own model key, how many investigations one
+    # key pays for, and how many keys are lent now.
+    visitor_keys_allowed: bool = False
+    visitor_key_investigations: int = 0
+    visitor_keys: int = 0
+    # Whether live investigations are being paid for by a visitor's key right now.
+    on_visitor_key: bool = False
+    # About the key of the visitor reading this stream. Never set for anyone else.
+    your_key: KeyState | None = None
     # Case files by status.
     cases: dict[str, int]
 
@@ -87,6 +97,29 @@ def build_llm(settings: Settings, *, max_wait_s: float = 15.0) -> LLMClient | No
     return Throttled(client, settings.llm_requests_per_minute, max_wait_s=max_wait_s)
 
 
+def visitor_models(settings: Settings, *, max_wait_s: float = 15.0) -> KeyedModels | None:
+    """Model clients for visitors' own keys, each behind our per-minute cap, or None when the
+    site does not take them."""
+    if not settings.visitor_keys_enabled or settings.llm_provider != "gemini":
+        return None
+    return GeminiKeys(
+        settings.llm_model,
+        timeout_s=settings.llm_request_timeout_s,
+        wrap=lambda client: Throttled(
+            client, settings.llm_requests_per_minute, max_wait_s=max_wait_s
+        ),
+    )
+
+
+def build_visitor_keys(settings: Settings, models: KeyedModels | None = None) -> VisitorKeys:
+    return VisitorKeys(
+        models or visitor_models(settings),
+        investigations=settings.visitor_key_investigations,
+        most=settings.visitor_keys_max,
+        pause_s=settings.live_pause_after_refusal_s,
+    )
+
+
 class Runtime:
     def __init__(
         self,
@@ -96,12 +129,15 @@ class Runtime:
         llm: LLMClient | None = None,
         metrics: Metrics | None = None,
         budget: DailyBudget | None = None,
+        visitor_keys: VisitorKeys | None = None,
     ) -> None:
-        """`llm` replaces the configured model (tests pass a scripted one). `metrics` and
-        `budget` outlive the world, so a reset neither clears counters nor refills the budget."""
+        """`llm` replaces the configured model (tests pass a scripted one). `metrics`,
+        `budget` and `visitor_keys` outlive the world, so a reset neither clears counters nor
+        refills the budget, and the keys visitors lent stay with their connections."""
         self.settings = settings
         self.metrics = metrics or Metrics()
         self.budget = budget or DailyBudget(settings.daily_investigation_budget)
+        self.visitor_keys = visitor_keys or VisitorKeys(None)
         self._connect = connect
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
@@ -160,6 +196,8 @@ class Runtime:
             self.budget,
             pause_s=settings.live_pause_after_refusal_s,
             spare_share=settings.spare_budget_share,
+            visitors=self.visitor_keys,
+            lend=lambda client: Investigator(client, tools, validator, limits),
         )
         self.investigations = InvestigationQueue(
             self.bus,
@@ -263,6 +301,10 @@ class Runtime:
             model=self.investigations.model,
             agent_note=self.agents.why_not_live(),
             live_budget_left=self.budget.remaining() if self.agents.live is not None else None,
+            visitor_keys_allowed=self.visitor_keys.enabled,
+            visitor_key_investigations=self.visitor_keys.investigations,
+            visitor_keys=self.visitor_keys.count,
+            on_visitor_key=self.agents.on_a_visitors_key(),
             cases=self.investigations.counts(),
         )
 

@@ -60,6 +60,10 @@ class RateLimited(LLMError):
     """The provider refused for quota (HTTP 429). Not retried: the case ends rate limited."""
 
 
+class KeyRejected(LLMError):
+    """The provider does not accept the API key (invalid, revoked or not allowed this model)."""
+
+
 class NotRecorded(LLMError):
     """A replayed investigation does not fit this case: no recording matches the flag, or the
     tools return something the recording never saw. The investigation is not finished; it can

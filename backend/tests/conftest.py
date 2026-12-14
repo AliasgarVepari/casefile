@@ -1,4 +1,6 @@
+import asyncio
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import httpx2 as httpx
@@ -16,6 +18,30 @@ def anyio_backend() -> str:
 @pytest.fixture
 def clock() -> FakeClock:
     return FakeClock()
+
+
+@pytest.fixture(scope="session")
+def recordings(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
+    """Recorded scenarios and investigations for F1 and D4, made offline with the scripted
+    investigator: (scenario directory, investigation directory)."""
+    from app.agent.llm.fake import ScriptedLLM
+    from app.scoring.record import record
+    from tests.agent_support import honest
+
+    root = tmp_path_factory.mktemp("recordings")
+    scenarios, agent = root / "scenarios", root / "agent"
+    for code in ("F1", "D4"):
+        found = asyncio.run(
+            record(
+                code,
+                ScriptedLLM(honest),
+                seed=3,
+                scenario_directory=scenarios,
+                agent_directory=agent,
+            )
+        )
+        assert found == []
+    return scenarios, agent
 
 
 @pytest.fixture(autouse=True)

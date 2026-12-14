@@ -15,7 +15,15 @@ from google.genai import errors as public_errors
 from google.genai._gaos.errors.genaierror import GenAiError
 from google.genai._gaos.types.interactions.interaction import Interaction
 
-from app.agent.llm.base import LLMError, ModelTurn, RateLimited, ToolResult, ToolSpec, UserText
+from app.agent.llm.base import (
+    KeyRejected,
+    LLMError,
+    ModelTurn,
+    RateLimited,
+    ToolResult,
+    ToolSpec,
+    UserText,
+)
 from app.agent.llm.gemini import GeminiClient
 
 pytestmark = pytest.mark.anyio
@@ -169,6 +177,32 @@ async def test_a_429_is_rate_limited(error: Exception) -> None:
 
     with pytest.raises(RateLimited):
         await gemini.next_turn("s", [UserText("go")], [SPEC])
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        # What Google answers to a made-up key (seen 13 Dec 2026).
+        public_errors.ClientError(
+            400, {"error": {"message": "API key not valid. Please pass a valid API key."}}
+        ),
+        GenAiError("Permission denied", response(403)),
+        GenAiError("Unauthenticated", response(401)),
+    ],
+)
+async def test_a_key_the_provider_does_not_accept_is_told_apart(error: Exception) -> None:
+    gemini, _ = client(error)
+
+    with pytest.raises(KeyRejected):
+        await gemini.next_turn("s", [UserText("go")], [SPEC])
+
+
+async def test_a_bad_request_that_is_not_about_the_key_is_an_ordinary_error() -> None:
+    gemini, _ = client(public_errors.ClientError(400, {"error": {"message": "bad schema"}}))
+
+    with pytest.raises(LLMError) as raised:
+        await gemini.next_turn("s", [UserText("go")], [SPEC])
+    assert not isinstance(raised.value, KeyRejected)
 
 
 @pytest.mark.parametrize(

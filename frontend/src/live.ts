@@ -92,7 +92,8 @@ export function reduce(state: LiveState, action: LiveAction): LiveState {
   }
 }
 
-export function useLive(): [LiveState, (action: LiveAction) => void] {
+// `visitor` is this page's random ID: a model key the visitor lends is tied to its stream.
+export function useLive(visitor: string): [LiveState, (action: LiveAction) => void] {
   const [state, dispatch] = useReducer(reduce, initialState);
 
   useEffect(() => {
@@ -101,7 +102,7 @@ export function useLive(): [LiveState, (action: LiveAction) => void] {
     let retry: number | undefined;
 
     const connect = () => {
-      const current = new EventSource("/api/stream");
+      const current = new EventSource(`/api/stream?visitor=${visitor}`);
       source = current;
       const on = <T,>(kind: string, handle: (data: T) => void) =>
         current.addEventListener(kind, (message) => handle(JSON.parse((message as MessageEvent<string>).data) as T));
@@ -137,7 +138,7 @@ export function useLive(): [LiveState, (action: LiveAction) => void] {
       window.clearTimeout(retry);
       source?.close();
     };
-  }, []);
+  }, [visitor]);
 
   return [state, dispatch];
 }

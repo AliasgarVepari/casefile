@@ -10,14 +10,23 @@ Owner's decisions (12 Dec 2026):
   recording fits them or more than `spare_share` of the day's budget is left.
 
 The budget belongs to the app, so a world reset does not refill it. It counts days in UTC.
+
+Owner's decision (13 Dec 2026): a visitor can lend the site their own key
+(`app.cases.visitor_keys`). While one is connected the site is live: such a key is used before
+the site's own and outside the daily budget, since it is the visitor's money. It pays for high
+and medium flags as they arrive and for any case a visitor asks for, never for a low flag
+nobody asked about. A flag with a recording is still replayed, which costs nobody anything.
 """
 
+from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from typing import Literal
 
+from app.agent.llm.base import LLMClient
 from app.agent.llm.replay import ReplayLLM
 from app.agent.loop import Investigator
 from app.agent.prompts import flag_facts
+from app.cases.visitor_keys import VisitorKeys
 from app.domain.clock import Clock, utcnow
 from app.domain.flags import Flag, Severity
 
@@ -66,10 +75,16 @@ class Agents:
         pause_s: float = 600.0,
         spare_share: float = 0.5,
         clock: Clock = utcnow,
+        visitors: VisitorKeys | None = None,
+        lend: Callable[[LLMClient], Investigator] | None = None,
     ) -> None:
+        """`visitors` holds the keys visitors lend; `lend` builds this world's investigator
+        around a model client on one of them."""
         self.live = live
         self.replay = replay
         self.budget = budget
+        self.visitors = visitors
+        self._lend = lend
         self._pause = timedelta(seconds=pause_s)
         self._spare_share = spare_share
         self._clock = clock
@@ -82,13 +97,24 @@ class Agents:
 
     @property
     def any(self) -> bool:
-        return self.live is not None or self.replay is not None
+        return self.live is not None or self.replay is not None or self._lending
+
+    @property
+    def _lending(self) -> bool:
+        """Whether visitors can lend keys here at all."""
+        return self.visitors is not None and self.visitors.enabled and self._lend is not None
+
+    def on_a_visitors_key(self) -> bool:
+        """Whether the next live investigation would be paid for by a visitor's key."""
+        return self._lending and self.visitors is not None and self.visitors.ready()
 
     def live_ready(self) -> bool:
         return self.why_not_live() is None
 
     def why_not_live(self) -> str | None:
         """Why the live model cannot take a case now, in words for the page."""
+        if self.on_a_visitors_key():
+            return None
         if self.live is None:
             return "no model key is configured"
         if self._paused_until is not None and self._clock() < self._paused_until:
@@ -103,12 +129,18 @@ class Agents:
 
     @property
     def mode(self) -> AgentMode:
+        if self.on_a_visitors_key():
+            assert self.visitors is not None
+            return self.visitors.mode
         if self.live is not None and self.live_ready():
             return self.live.llm.mode
         return "recorded" if self.replay is not None else "off"
 
     @property
     def model(self) -> str | None:
+        if self.on_a_visitors_key():
+            assert self.visitors is not None
+            return self.visitors.model
         chosen = self.live if self.live is not None and self.live_ready() else self.replay
         return None if chosen is None else chosen.llm.model
 
@@ -128,6 +160,8 @@ class Agents:
             return False
         if flag.severity in AUTO:
             return True
+        if self.on_a_visitors_key():
+            return False  # a visitor's money: only for what somebody asked for
         return self.budget.remaining() > self._spare_share * self.budget.limit
 
     def choose(self, flag: Flag) -> Investigator | None:
@@ -137,6 +171,11 @@ class Agents:
         return self.take_live()
 
     def take_live(self) -> Investigator | None:
+        if self.on_a_visitors_key():
+            assert self.visitors is not None and self._lend is not None
+            lent = self.visitors.take()
+            if lent is not None:
+                return self._lend(lent)
         if self.live is None or not self.live_ready() or not self.budget.take():
             return None
         return self.live

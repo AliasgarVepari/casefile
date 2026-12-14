@@ -186,6 +186,13 @@ checks every cited event, and the page labels these case files "Recorded run". I
 differs from the recording in any other way, the replay stops, and the case goes to the live
 model or to a person.
 
+**Your own key.** The public site has no model key, so it runs in replay mode. Click **Use your
+own model key** and paste a Gemini API key to see it live: while your page is open, injected
+scenarios are generated fresh and every new high or medium flag on the site is investigated by
+the model, billed to your key (about 7 cents each, at most 50 per key). The key goes to the
+server over HTTPS and is held in memory only: never stored, logged or shown to anyone. Your
+browser keeps it until the tab closes, and **Delete my key** removes it from both at once.
+
 What replay mode does not do:
 
 - **Market prices are not replayed.** Recorded trades keep their recorded quotes. Anything the

@@ -159,6 +159,37 @@ go first, then by severity, then oldest first.
    spent, and the provider has not refused a request in the last 10 minutes.
 3. Otherwise the case waits, and the page says why.
 
+A visitor's own key comes before all of that except the recording (step 1 stays free). See
+[Visitors' own keys](#visitors-own-keys).
+
+### Visitors' own keys
+
+The public site has no model key. A visitor can lend it theirs (`cases/visitor_keys.py`,
+`api/model_key.py`, `components/ModelKey.tsx`), and while their page is connected the whole site
+is live: injected scenarios are generated instead of replayed, and every new high or medium
+flag is investigated with their key. Low flags use it only when someone clicks
+**Investigate now**. The page says all of this, and the cost, before anything is sent.
+
+How the key is handled:
+
+- **Tied to the visitor's stream.** The page makes up a random ID and opens
+  `/api/stream?visitor=<id>`. `PUT /api/model-key/<id>` is refused unless that stream is open,
+  and the key is forgotten when the visitor's last stream closes. The browser keeps the key in
+  session storage (gone when the tab closes) and lends it again each time the stream reopens.
+- **Checked before use.** Looking the model up with the key is free and fails for a key the
+  provider does not accept, so a bad key is refused at once rather than failing every case.
+- **Memory only.** The key is never written to disk or logged. The request body is read by hand
+  so that a validation error cannot echo it, no response repeats it, and every provider error is
+  scrubbed of it before it can reach a case file.
+- **Bounded.** One key pays for at most 50 investigations and is then dropped. A quota refusal
+  (429) pauses that key for 10 minutes; a rejected key is dropped and its owner told why. The
+  site holds at most 20 keys, which take turns, and one address can try a key every 3 seconds.
+- **Private state.** Every visitor sees that the site is live on a visitor's key. Only the
+  key's owner is told how many investigations it has left, in their own stream's status.
+
+Knowing a visitor's ID lets someone delete that visitor's key, nothing more. A key can never be
+read back.
+
 ### The loop
 
 `agent/loop.py` runs a standard tool-calling loop, limited to 12 tool calls and 120 seconds per
@@ -267,6 +298,7 @@ seconds. `make eval AGENT=live` uses the real model.
 | Live runs pause for 10 minutes after the provider's 429 | `cases/agents.py` | `LIVE_PAUSE_AFTER_REFUSAL_S` |
 | Our own cap on model requests per minute | `agent/llm/throttle.py` | `LLM_REQUESTS_PER_MINUTE` |
 | A new world every 6 hours, or past 200 MB | `world_reset.py` | `WORLD_RESET_EVERY_S`, `WORLD_RESET_DB_MB` |
+| A visitor's key: 50 investigations, 20 keys at once, one try per address every 3 s | `cases/visitor_keys.py`, `api/model_key.py` | `VISITOR_KEY_INVESTIGATIONS`, `VISITOR_KEYS_MAX`, `KEY_ATTEMPT_INTERVAL_S` |
 | Same-origin only | `main.py` (no CORS middleware) | none |
 
 On a reset, each open stream ends with a `reset` message giving the reason. The page shows it
