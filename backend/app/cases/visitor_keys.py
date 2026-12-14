@@ -15,10 +15,14 @@ What the site promises that visitor, and this module keeps:
 
 A visitor is known by the random ID their page made up for its stream. Knowing an ID lets
 someone remove that visitor's key, nothing more; a key can never be read back.
+
+Owner's request (14 Dec 2026): the key may be for any of the major providers. The visitor
+says which one; each provider has its own client, model and free check of a key.
 """
 
 import re
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Literal, Protocol
@@ -37,7 +41,7 @@ from app.agent.llm.base import (
 from app.domain.clock import Clock, utcnow
 
 # Printable, no spaces, a sane length. Providers' own formats change, so nothing stricter.
-_SHAPE = re.compile(r"[A-Za-z0-9_\-.]{20,200}")
+_SHAPE = re.compile(r"[A-Za-z0-9_\-.]{20,300}")
 VISITOR_ID = re.compile(r"[A-Za-z0-9\-]{8,64}")
 REDACTED = "[key removed]"
 
@@ -56,10 +60,24 @@ class BadKey(Exception):
 
 
 class KeyedModels(Protocol):
+    """One provider, for keys that visitors lend."""
+
+    # The provider's name as the page shows it, and the model its keys are used with.
+    label: str
+    model: str
+
     def client(self, key: str) -> LLMClient: ...
 
     async def check(self, key: str) -> None:
         """Raises `KeyRejected` if the provider does not accept the key."""
+
+
+class KeyProvider(BaseModel):
+    """A provider whose keys the site takes, for the page's list."""
+
+    id: str
+    label: str
+    model: str
 
 
 class KeyState(BaseModel):
@@ -67,6 +85,9 @@ class KeyState(BaseModel):
 
     # Whether the site holds the key now.
     active: bool
+    # Whose key it is and the model it pays for, while the site holds it.
+    provider: str | None = None
+    model: str | None = None
     # Investigations it will still pay for.
     left: int | None = None
     # Why it is paused or gone, in words for the page.
@@ -76,6 +97,8 @@ class KeyState(BaseModel):
 @dataclass
 class _Lent:
     key: str
+    # The provider's name, for what the visitor is told.
+    provider: str
     client: LLMClient
     left: int
     paused_until: datetime | None = None
@@ -115,15 +138,17 @@ class _Guarded:
 class VisitorKeys:
     def __init__(
         self,
-        models: KeyedModels | None,
+        models: Mapping[str, KeyedModels] | None,
         *,
         investigations: int = 50,
         most: int = 20,
         pause_s: float = 600.0,
         clock: Clock = utcnow,
     ) -> None:
-        """`models` is None when visitors cannot lend keys at all."""
-        self._models = models
+        """`models` is each provider whose keys the site takes, by the ID the page sends; the
+        first is the one assumed when a visitor names none. None or empty when visitors cannot
+        lend keys at all."""
+        self._models: dict[str, KeyedModels] = dict(models or {})
         self._investigations = investigations
         self._most = most
         self._pause = timedelta(seconds=pause_s)
@@ -139,7 +164,14 @@ class VisitorKeys:
 
     @property
     def enabled(self) -> bool:
-        return self._models is not None
+        return bool(self._models)
+
+    @property
+    def providers(self) -> list[KeyProvider]:
+        return [
+            KeyProvider(id=name, label=models.label, model=models.model)
+            for name, models in self._models.items()
+        ]
 
     @property
     def count(self) -> int:
@@ -172,9 +204,12 @@ class VisitorKeys:
             self._lent.pop(visitor, None)
             self._notes.pop(visitor, None)
 
-    async def add(self, visitor: str, key: str) -> KeyState:
-        if self._models is None:
+    async def add(self, visitor: str, key: str, provider: str | None = None) -> KeyState:
+        if not self._models:
             raise BadKey("this site does not take visitors' keys")
+        models = self._models.get(provider or next(iter(self._models)))
+        if models is None:
+            raise BadKey("this site does not take keys for that provider")
         if visitor not in self._streams:
             raise NotConnected(visitor)
         if not _SHAPE.fullmatch(key):
@@ -182,16 +217,16 @@ class VisitorKeys:
         if visitor not in self._lent and len(self._lent) >= self._most:
             raise TooManyKeys(self._most)
         try:
-            await self._models.check(key)
+            await models.check(key)
         except KeyRejected:
-            raise BadKey("the model provider does not accept that key") from None
+            raise BadKey(f"{models.label} does not accept that key") from None
         except LLMError as error:
             reason = str(error).replace(key, REDACTED)
             raise BadKey(f"the key could not be checked: {reason}") from None
         if visitor not in self._streams:  # they left while the provider was answering
             raise NotConnected(visitor)
         self._lent.pop(visitor, None)
-        self._lent[visitor] = _Lent(key, self._models.client(key), self._investigations)
+        self._lent[visitor] = _Lent(key, models.label, models.client(key), self._investigations)
         self._notes.pop(visitor, None)
         state = self.state(visitor)
         assert state is not None
@@ -209,8 +244,14 @@ class VisitorKeys:
             return None if note is None else KeyState(active=False, note=note)
         note = None
         if self._paused(lent):
-            note = "the model provider refused your key for quota (HTTP 429); it is paused"
-        return KeyState(active=True, left=lent.left, note=note)
+            note = f"{lent.provider} refused your key for quota or billing; it is paused"
+        return KeyState(
+            active=True,
+            provider=lent.provider,
+            model=lent.client.model,
+            left=lent.left,
+            note=note,
+        )
 
     def ready(self) -> bool:
         """Whether some visitor's key can pay for an investigation now."""
@@ -237,7 +278,7 @@ class VisitorKeys:
         if self._lent.get(visitor) is lent:
             del self._lent[visitor]
         if visitor in self._streams:
-            self._notes[visitor] = "the model provider rejected your key, so it was removed"
+            self._notes[visitor] = f"{lent.provider} rejected your key, so it was removed"
 
     def refused(self, visitor: str, lent: _Lent) -> None:
         lent.paused_until = self._clock() + self._pause

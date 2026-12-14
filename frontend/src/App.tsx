@@ -104,7 +104,11 @@ export function App() {
       <div className="toolbar">
         <InjectMenu onInjected={onInjected} />
         {live.status?.visitor_keys_allowed && (
-          <ModelKey view={modelKey} investigations={live.status.visitor_key_investigations} />
+          <ModelKey
+            view={modelKey}
+            providers={live.status.visitor_key_providers ?? []}
+            investigations={live.status.visitor_key_investigations}
+          />
         )}
         {!injected && (
           <p className="hint" data-testid="hint">

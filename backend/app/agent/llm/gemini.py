@@ -131,6 +131,8 @@ class GeminiKeys:
     """Model clients for keys that visitors lend to the site, and a free check that a key
     works: looking the model up costs nothing and fails for a key the provider does not accept."""
 
+    label = "Gemini"
+
     def __init__(
         self,
         model: str,

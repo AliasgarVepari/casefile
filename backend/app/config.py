@@ -61,6 +61,20 @@ class Settings(BaseSettings):
     # Set both to 0 when running on the free tier.
     llm_usd_per_million_input_tokens: float = 1.50
     llm_usd_per_million_output_tokens: float = 7.50
+    # The other providers a visitor's key may be for (owner's request, 14 Dec 2026); the
+    # site's own key stays Gemini. Each has the model its keys are used with and that model's
+    # list prices, read on 14 Dec 2026 from the provider's own pricing page, with reasoning
+    # billed as output. DeepSeek's are its peak-hours prices (off-peak is half). None of these
+    # has been run with a real key here, so no cost per investigation is known for them.
+    openai_model: str = "gpt-6.2-sol"
+    openai_usd_per_million_input_tokens: float = 2.00
+    openai_usd_per_million_output_tokens: float = 10.00
+    anthropic_model: str = "claude-opus-5-5"
+    anthropic_usd_per_million_input_tokens: float = 4.00
+    anthropic_usd_per_million_output_tokens: float = 20.00
+    deepseek_model: str = "deepseek-flash"
+    deepseek_usd_per_million_input_tokens: float = 0.30
+    deepseek_usd_per_million_output_tokens: float = 1.20
 
     # Browsers watching the live stream at once. More are turned away with a 503.
     stream_max_clients: int = 100
@@ -112,6 +126,25 @@ class Settings(BaseSettings):
     @property
     def symbols(self) -> tuple[str, ...]:
         return tuple(s.strip() for s in self.market_symbols.split(",") if s.strip())
+
+    @property
+    def model_prices(self) -> dict[str, tuple[float, float]]:
+        """US dollars per million tokens (input, output) of each visitor-key model that is
+        not the site's own."""
+        return {
+            self.openai_model: (
+                self.openai_usd_per_million_input_tokens,
+                self.openai_usd_per_million_output_tokens,
+            ),
+            self.anthropic_model: (
+                self.anthropic_usd_per_million_input_tokens,
+                self.anthropic_usd_per_million_output_tokens,
+            ),
+            self.deepseek_model: (
+                self.deepseek_usd_per_million_input_tokens,
+                self.deepseek_usd_per_million_output_tokens,
+            ),
+        }
 
 
 @lru_cache

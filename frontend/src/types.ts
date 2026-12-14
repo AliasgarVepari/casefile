@@ -4,9 +4,15 @@ export type PriceSource = "live" | "simulated";
 // Who investigates new cases: the real model, replays of recorded runs, the test fake, or nobody.
 export type AgentMode = "live" | "recorded" | "scripted" | "off";
 
+// A provider whose keys the site takes, and the model such a key is used with.
+export type KeyProvider = { id: string; label: string; model: string };
+
 // What one visitor is told about the model key they lent the site. Never the key itself.
 export type KeyState = {
   active: boolean;
+  // Whose key it is and the model it pays for, while the site holds it.
+  provider?: string | null;
+  model?: string | null;
   // Investigations it will still pay for.
   left: number | null;
   // Why it is paused or gone.
@@ -28,9 +34,10 @@ export type WorldStatus = {
   agent_note: string | null;
   // Live investigations left today (null with no model key).
   live_budget_left: number | null;
-  // Whether a visitor may lend the site their own model key, how many investigations one key
-  // pays for, and how many keys are lent now.
+  // Whether a visitor may lend the site their own model key, the providers it may be for, how
+  // many investigations one key pays for, and how many keys are lent now.
   visitor_keys_allowed: boolean;
+  visitor_key_providers?: KeyProvider[];
   visitor_key_investigations: number;
   visitor_keys: number;
   // Whether live investigations are being paid for by a visitor's key right now.

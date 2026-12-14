@@ -176,19 +176,49 @@ How the key is handled:
   `/api/stream?visitor=<id>`. `PUT /api/model-key/<id>` is refused unless that stream is open,
   and the key is forgotten when the visitor's last stream closes. The browser keeps the key in
   session storage (gone when the tab closes) and lends it again each time the stream reopens.
+- **For one of four providers.** The visitor says which: Gemini, OpenAI, Anthropic or DeepSeek
+  (owner's request, 14 Dec 2026). Each has its own client behind the same `LLMClient`
+  interface, its own model (a setting) and that model's list prices, which the scorecard uses
+  for the turns that model made.
 - **Checked before use.** Looking the model up with the key is free and fails for a key the
   provider does not accept, so a bad key is refused at once rather than failing every case.
 - **Memory only.** The key is never written to disk or logged. The request body is read by hand
   so that a validation error cannot echo it, no response repeats it, and every provider error is
   scrubbed of it before it can reach a case file.
-- **Bounded.** One key pays for at most 50 investigations and is then dropped. A quota refusal
-  (429) pauses that key for 10 minutes; a rejected key is dropped and its owner told why. The
+- **Bounded.** One key pays for at most 50 investigations and is then dropped. A quota or
+  billing refusal (429, 402) pauses that key for 10 minutes; a rejected key is dropped and its
+  owner told why. The
   site holds at most 20 keys, which take turns, and one address can try a key every 3 seconds.
 - **Private state.** Every visitor sees that the site is live on a visitor's key. Only the
   key's owner is told how many investigations it has left, in their own stream's status.
 
 Knowing a visitor's ID lets someone delete that visitor's key, nothing more. A key can never be
 read back.
+
+The four clients (`agent/llm/`), and what each provider's API made necessary:
+
+| Provider | File | API | What is sent back each turn |
+|---|---|---|---|
+| Gemini | `gemini.py` | Interactions, `store=False` | The model's steps, thought signatures included |
+| OpenAI | `openai_responses.py` | Responses, `store=False` | Its output items, encrypted reasoning included |
+| Anthropic | `claude.py` | Messages | Its content blocks, thinking blocks included |
+| DeepSeek | `deepseek.py` | Chat Completions | The assistant message with its `reasoning_content` |
+
+All four are stateless, have the SDK's retries switched off, and never rewrite history: each
+provider drops or rejects reasoning whose earlier context has changed. Three details differ.
+OpenAI tools are sent with `strict: false`, because the API would otherwise make every argument
+required. Claude Opus 5.5 rejects a forced tool call and a thinking budget, so the request sets
+adaptive thinking and an effort, and the loop's reminder does the rest. All the tool results of
+one Claude turn go back in a single user message.
+
+A refusal by the model ends the investigation for a person to pick up. Anthropic can re-run a
+refused request on another model (`fallbacks`); that is not used, because the case file would
+name a model that did not write it.
+
+Only Gemini has been run with a real key. The other three are tested against stand-ins built
+from the SDKs' own response types (`tests/test_openai_client.py`, `test_claude_client.py`,
+`test_deepseek_client.py`), and their key checks were tried against the real services with a
+made-up key on 14 Dec 2026. The key panel says which providers are unmeasured.
 
 ### The loop
 

@@ -3,13 +3,16 @@
 import asyncio
 import logging
 import random
-from collections.abc import Coroutine
+from collections.abc import Coroutine, Mapping
 from typing import Any
 
 from pydantic import BaseModel
 
 from app.agent.llm.base import LLMClient
+from app.agent.llm.claude import ClaudeKeys
+from app.agent.llm.deepseek import DeepSeekKeys
 from app.agent.llm.gemini import GeminiClient, GeminiKeys
+from app.agent.llm.openai_responses import OpenAIKeys
 from app.agent.llm.replay import ReplayLLM
 from app.agent.llm.throttle import Throttled
 from app.agent.loop import Investigator, Limits
@@ -19,7 +22,7 @@ from app.bus import InMemoryBus
 from app.cases.agents import Agents, DailyBudget
 from app.cases.queue import AgentMode, InvestigationQueue, QueueConfig
 from app.cases.review import Reviews
-from app.cases.visitor_keys import KeyedModels, KeyState, VisitorKeys
+from app.cases.visitor_keys import KeyedModels, KeyProvider, KeyState, VisitorKeys
 from app.config import Settings
 from app.detection import Detector
 from app.detection.worker import DetectionWorker
@@ -67,9 +70,10 @@ class WorldStatus(BaseModel):
     agent_note: str | None = None
     # Live investigations left today, on the site's own key.
     live_budget_left: int | None = None
-    # Whether a visitor may lend the site their own model key, how many investigations one
-    # key pays for, and how many keys are lent now.
+    # Whether a visitor may lend the site their own model key, the providers it may be for,
+    # how many investigations one key pays for, and how many keys are lent now.
     visitor_keys_allowed: bool = False
+    visitor_key_providers: list[KeyProvider] = []
     visitor_key_investigations: int = 0
     visitor_keys: int = 0
     # Whether live investigations are being paid for by a visitor's key right now.
@@ -97,21 +101,31 @@ def build_llm(settings: Settings, *, max_wait_s: float = 15.0) -> LLMClient | No
     return Throttled(client, settings.llm_requests_per_minute, max_wait_s=max_wait_s)
 
 
-def visitor_models(settings: Settings, *, max_wait_s: float = 15.0) -> KeyedModels | None:
-    """Model clients for visitors' own keys, each behind our per-minute cap, or None when the
-    site does not take them."""
-    if not settings.visitor_keys_enabled or settings.llm_provider != "gemini":
+def visitor_models(
+    settings: Settings, *, max_wait_s: float = 15.0
+) -> dict[str, KeyedModels] | None:
+    """The providers a visitor's own key may be for, by the ID the page sends, each key's
+    client behind our per-minute cap; or None when the site does not take them. The first is
+    the one assumed when a visitor names none."""
+    if not settings.visitor_keys_enabled:
         return None
-    return GeminiKeys(
-        settings.llm_model,
-        timeout_s=settings.llm_request_timeout_s,
-        wrap=lambda client: Throttled(
-            client, settings.llm_requests_per_minute, max_wait_s=max_wait_s
-        ),
-    )
+
+    def capped(client: LLMClient) -> LLMClient:
+        return Throttled(client, settings.llm_requests_per_minute, max_wait_s=max_wait_s)
+
+    timeout_s = settings.llm_request_timeout_s
+    models: dict[str, KeyedModels] = {}
+    if settings.llm_provider == "gemini":
+        models["gemini"] = GeminiKeys(settings.llm_model, timeout_s=timeout_s, wrap=capped)
+    models["openai"] = OpenAIKeys(settings.openai_model, timeout_s=timeout_s, wrap=capped)
+    models["anthropic"] = ClaudeKeys(settings.anthropic_model, timeout_s=timeout_s, wrap=capped)
+    models["deepseek"] = DeepSeekKeys(settings.deepseek_model, timeout_s=timeout_s, wrap=capped)
+    return models
 
 
-def build_visitor_keys(settings: Settings, models: KeyedModels | None = None) -> VisitorKeys:
+def build_visitor_keys(
+    settings: Settings, models: Mapping[str, KeyedModels] | None = None
+) -> VisitorKeys:
     return VisitorKeys(
         models or visitor_models(settings),
         investigations=settings.visitor_key_investigations,
@@ -302,6 +316,7 @@ class Runtime:
             agent_note=self.agents.why_not_live(),
             live_budget_left=self.budget.remaining() if self.agents.live is not None else None,
             visitor_keys_allowed=self.visitor_keys.enabled,
+            visitor_key_providers=self.visitor_keys.providers,
             visitor_key_investigations=self.visitor_keys.investigations,
             visitor_keys=self.visitor_keys.count,
             on_visitor_key=self.agents.on_a_visitors_key(),

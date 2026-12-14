@@ -187,11 +187,23 @@ differs from the recording in any other way, the replay stops, and the case goes
 model or to a person.
 
 **Your own key.** The public site has no model key, so it runs in replay mode. Click **Use your
-own model key** and paste a Gemini API key to see it live: while your page is open, injected
-scenarios are generated fresh and every new high or medium flag on the site is investigated by
-the model, billed to your key (about 7 cents each, at most 50 per key). The key goes to the
-server over HTTPS and is held in memory only: never stored, logged or shown to anyone. Your
-browser keeps it until the tab closes, and **Delete my key** removes it from both at once.
+own model key**, choose the provider and paste an API key to see it live: while your page is
+open, injected scenarios are generated fresh and every new high or medium flag on the site is
+investigated by the model, billed to your key (at most 50 investigations per key). The key goes
+to the server over HTTPS and is held in memory only: never stored, logged or shown to anyone.
+Your browser keeps it until the tab closes, and **Delete my key** removes it from both at once.
+
+| Provider | Model | Run here with a real key? |
+|---|---|---|
+| Google Gemini | `gemini-4-hydrogen` | Yes: every number in this README, about 7 cents an investigation |
+| OpenAI | `gpt-6.2-sol` | No |
+| Anthropic | `claude-opus-5-5` | No |
+| DeepSeek | `deepseek-flash` | No |
+
+The last three are written against each provider's published API and tested against stand-ins
+built from the provider's own SDK types. Their key checks were tried against the real services
+with a made-up key (all four refuse it). No investigation has been run on them, so their cost,
+speed and quality here are unknown, and the page says so.
 
 What replay mode does not do:
 
@@ -222,6 +234,8 @@ why and reloads into the new world.
   memory. Running two copies would give two separate worlds.
 - **Replay mode has gaps** (see above): market prices are not replayed, and only the nine
   scenarios are recorded.
+- **Only Gemini has been run for real.** A visitor's key may also be for OpenAI, Anthropic or
+  DeepSeek, but those three clients have only met stand-ins, never the real model.
 - **Visitors are told apart by connection address.** Behind a proxy, every visitor would share
   one inject allowance until forwarded addresses are handled.
 

@@ -238,6 +238,31 @@ def test_only_live_model_runs_cost_money() -> None:
     assert card.avg_cost_per_case_usd == pytest.approx((2000 * 1.0 + 300 * 10.0) / 1e6 / 3)
 
 
+def test_each_model_turn_is_priced_at_its_own_models_rates() -> None:
+    # A visitor's key may be for another provider, whose model has other prices.
+    other = CASES[1].model_copy(
+        update={
+            "trace": [
+                e.model_copy(update={"name": "other-model"}) if e.kind == "model" else e
+                for e in CASES[1].trace
+            ]
+        }
+    )
+    used_in = sum(e.input_tokens or 0 for e in other.trace if e.kind == "model")
+    used_out = sum(e.output_tokens or 0 for e in other.trace if e.kind == "model")
+    prices = Pricing(
+        input_usd_per_million=1.0,
+        output_usd_per_million=10.0,
+        by_model={"other-model": (4.0, 20.0)},
+    )
+    card = scored(cases=[CASES[0], other], pricing=prices)
+
+    assert used_in > 0 and used_out > 0
+    assert card.avg_cost_per_case_usd == pytest.approx(
+        ((2000 * 1.0 + 300 * 10.0) + (used_in * 4.0 + used_out * 20.0)) / 1e6 / 2
+    )
+
+
 def test_an_empty_world_has_no_rates() -> None:
     card = scored(runs=[], flags=[], cases=[], last_event_at={})
 

@@ -57,7 +57,8 @@ class LLMError(Exception):
 
 
 class RateLimited(LLMError):
-    """The provider refused for quota (HTTP 429). Not retried: the case ends rate limited."""
+    """The provider refused for quota (HTTP 429) or for billing (HTTP 402). Not retried: the
+    case ends rate limited."""
 
 
 class KeyRejected(LLMError):

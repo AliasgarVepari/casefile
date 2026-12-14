@@ -56,7 +56,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     one-line trace summary), `prompts.py` (system prompt, `submit_case_file` schema, the opening
     message built only from the flag's code-generated fields), `loop.py` (`Investigator`: 12
     tool calls, 120 s, one repair attempt), `validator.py` (checks every cited event in plain
-    code), and `llm/`: the provider-neutral interface, `gemini.py`, `fake.py` (`ScriptedLLM`,
+    code), and `llm/`: the provider-neutral interface, `gemini.py` (the site's own model),
+    `openai_responses.py`, `claude.py` and `deepseek.py` (for visitors' keys only; `sdk.py`
+    holds what the `anthropic` and `openai` SDKs share), `fake.py` (`ScriptedLLM`,
     used by every test), `throttle.py` (our per-minute request cap) and `replay.py`
     (`ReplayLLM`: finds a recording in `agent/recordings/` by the flag's signature, never by
     scenario, maps recorded IDs and values to current ones through the tool results, and
@@ -71,7 +73,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     10 minutes. Otherwise the case waits and the page says why.
     `visitor_keys.py` (`VisitorKeys`): model keys that visitors lend the site, held in memory
     only and tied to their open stream. While one is connected it is used before the site's
-    own key and outside the daily budget.
+    own key and outside the daily budget. A key is for one of the providers in
+    `runtime.visitor_models` (Gemini, OpenAI, Anthropic, DeepSeek).
   - `scoring` — `scorecard.py` (`score()`: every measure defined in its docstring, shared by the
     live panel and the evaluation), `live.py` (`GET /api/scorecard`), `evaluate.py` (`make eval`:
     seeded scenarios on a simulated clock; `EVAL_SEED` is used nowhere else and thresholds are
@@ -164,6 +167,11 @@ written straight to their own table, never published on the bus.
   and the panel has a "Delete my key" button. Added by the assistant and not yet confirmed by
   the owner: one key pays for at most 50 investigations (`VISITOR_KEY_INVESTIGATIONS`) and is
   then dropped, so a tab left open cannot spend without limit.
+- Providers for visitors' keys (owner's request, 14 Dec 2026): Gemini, OpenAI, Anthropic and
+  DeepSeek. The site's own key stays Gemini. Models chosen by the assistant, each a setting with
+  its list prices (read 14 Dec 2026): `gpt-6.2-sol`, `claude-opus-5-5`, `deepseek-flash`. Only
+  Gemini has been run with a real key; the page, README and architecture notes say so, and must
+  keep saying so until the others are run (it costs money: ask the owner).
 
 ## Conventions
 
@@ -176,7 +184,10 @@ written straight to their own table, never published on the bus.
   `tests/test_prompt_injection.py` checks this.
 - Gemini goes through `google-genai`'s Interactions API in stateless mode (`store=False`); the
   model's steps are sent back unchanged. The SDK's own retries are off: a 429 is final and the
-  case becomes `rate_limited`. The SDK and FastAPI's test client use `httpx2`, not `httpx`.
+  case becomes `rate_limited`. The SDKs and FastAPI's test client use `httpx2`, not `httpx`.
+- Every model client sends the model's own output back unchanged and only appends to history:
+  OpenAI, Anthropic and DeepSeek all drop or reject reasoning whose earlier context was edited.
+  Re-read the provider's guide before changing a client; each file names the pages it follows.
 - Small commits straight to `main`, each leaving `make test` green.
 - Thresholds and time windows live in config, not in rule code.
 - Anything that needs the time or randomness takes a `Clock` and a `random.Random`. Never call

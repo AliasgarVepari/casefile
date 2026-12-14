@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App, RELOAD_AFTER_RESET_MS } from "./App";
 import { RECONNECT_MS } from "./live";
-import { KEY_STORAGE } from "./visitor";
+import { KEY_STORAGE, PROVIDER_STORAGE } from "./visitor";
 import { reloadPage } from "./reload";
 import type { CaseFile, PlatformEvent, Scorecard, Tick, WorldStatus } from "./types";
 
@@ -71,6 +71,13 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
+const PROVIDERS = [
+  { id: "gemini", label: "Gemini", model: "gemini-4-hydrogen" },
+  { id: "openai", label: "OpenAI", model: "gpt-6.2-sol" },
+  { id: "anthropic", label: "Anthropic", model: "claude-opus-5-5" },
+  { id: "deepseek", label: "DeepSeek", model: "deepseek-flash" },
+];
+
 function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
   return {
     accounts: 200,
@@ -86,6 +93,7 @@ function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
     agent_note: null,
     live_budget_left: null,
     visitor_keys_allowed: true,
+    visitor_key_providers: PROVIDERS,
     visitor_key_investigations: 50,
     visitor_keys: 0,
     on_visitor_key: false,
@@ -813,7 +821,9 @@ test("lending a key sends it once, keeps it for this tab and never shows it", as
   const panel = lendKey();
 
   expect(await within(panel).findByText(/Your key is in use/)).toBeTruthy();
-  expect(requests.filter((r) => r.url === keyUrl())).toEqual([{ url: keyUrl(), method: "PUT", body: { key: KEY } }]);
+  expect(requests.filter((r) => r.url === keyUrl())).toEqual([
+    { url: keyUrl(), method: "PUT", body: { key: KEY, provider: "gemini" } },
+  ]);
   expect(window.sessionStorage.getItem(KEY_STORAGE)).toBe(KEY);
   expect(window.localStorage.getItem(KEY_STORAGE)).toBeNull();
   expect(document.body.innerHTML).not.toContain(KEY);
@@ -872,6 +882,63 @@ test("after a reload the key kept for this tab is lent again once the stream is 
   await vi.waitFor(() =>
     expect(requests.filter((r) => r.url === keyUrl())).toEqual([{ url: keyUrl(), method: "PUT", body: { key: KEY } }]),
   );
+});
+
+// Owner's request (14 Dec 2026): Gemini, OpenAI, Anthropic and DeepSeek keys are all taken.
+test("the visitor chooses which provider their key is for, and the page says which are unmeasured", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () =>
+    Response.json({ active: true, provider: "Anthropic", model: "claude-opus-5-5", left: 50, note: null });
+  const panel = openKeyPanel();
+
+  const choice = within(panel).getByLabelText("Model provider") as HTMLSelectElement;
+  expect(Array.from(choice.options, (option) => option.textContent)).toEqual([
+    "Gemini (gemini-4-hydrogen)",
+    "OpenAI (gpt-6.2-sol)",
+    "Anthropic (claude-opus-5-5)",
+    "DeepSeek (deepseek-flash)",
+  ]);
+  // Honest about what has been run for real: only Gemini has a measured cost.
+  expect(panel.textContent).toContain("Not measured here: OpenAI, Anthropic or DeepSeek");
+  fireEvent.change(choice, { target: { value: "anthropic" } });
+  fireEvent.change(within(panel).getByLabelText("Anthropic API key"), { target: { value: KEY } });
+  fireEvent.click(within(panel).getByRole("button", { name: "Use this key" }));
+
+  expect(await within(panel).findByText(/Your key is in use with Anthropic \(claude-opus-5-5\)/)).toBeTruthy();
+  expect(requests.filter((r) => r.url === keyUrl())).toEqual([
+    { url: keyUrl(), method: "PUT", body: { key: KEY, provider: "anthropic" } },
+  ]);
+  expect(window.sessionStorage.getItem(PROVIDER_STORAGE)).toBe("anthropic");
+});
+
+test("after a reload the key is lent again for the provider it was for", async () => {
+  window.sessionStorage.setItem(KEY_STORAGE, KEY);
+  window.sessionStorage.setItem(PROVIDER_STORAGE, "deepseek");
+  render(<App />);
+  routes[keyUrl()] = () => Response.json({ active: true, provider: "DeepSeek", model: "deepseek-flash", left: 50, note: null });
+
+  act(() => FakeEventSource.last.onopen?.());
+
+  await vi.waitFor(() =>
+    expect(requests.filter((r) => r.url === keyUrl())).toEqual([
+      { url: keyUrl(), method: "PUT", body: { key: KEY, provider: "deepseek" } },
+    ]),
+  );
+});
+
+test("deleting the key forgets which provider it was for", async () => {
+  render(<App />);
+  emit("status", status({ agent: "recorded" }));
+  routes[keyUrl()] = () => Response.json({ active: true, left: 50, note: null });
+  const panel = lendKey();
+  await within(panel).findByText(/Your key is in use/);
+  routes[keyUrl()] = () => new Response(null, { status: 204 });
+
+  fireEvent.click(within(panel).getByRole("button", { name: "Delete my key" }));
+
+  expect(window.sessionStorage.getItem(KEY_STORAGE)).toBeNull();
+  expect(window.sessionStorage.getItem(PROVIDER_STORAGE)).toBeNull();
 });
 
 test("a kept key the provider now rejects is forgotten by the browser too", async () => {

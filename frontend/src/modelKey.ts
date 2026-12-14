@@ -10,7 +10,8 @@ export type KeyView = {
   state: KeyState | null;
   busy: boolean;
   error: string | null;
-  save: (key: string) => void;
+  // `provider` is the ID of the provider the key is for; null leaves the choice to the server.
+  save: (key: string, provider: string | null) => void;
   remove: () => void;
 };
 
@@ -21,12 +22,12 @@ export function useModelKey(visitor: string, connection: Connection, reported: K
   const url = `/api/model-key/${visitor}`;
 
   const lend = useCallback(
-    (key: string) => {
+    (key: string, provider: string | null) => {
       setBusy(true);
       setError(null);
-      putJson<KeyState>(url, { key })
+      putJson<KeyState>(url, provider ? { key, provider } : { key })
         .then((result) => {
-          storeKey(key);
+          storeKey(key, provider);
           setState(result);
         })
         .catch((failure: unknown) => {
@@ -45,7 +46,7 @@ export function useModelKey(visitor: string, connection: Connection, reported: K
   useEffect(() => {
     if (connection !== "open") return;
     const kept = storedKey();
-    if (kept) lend(kept);
+    if (kept) lend(kept.key, kept.provider);
   }, [connection, lend]);
 
   // The stream is the last word: how many investigations are left, or why the key went.

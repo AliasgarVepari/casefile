@@ -22,5 +22,6 @@ async def scorecard(request: Request) -> Scorecard:
         Pricing(
             input_usd_per_million=settings.llm_usd_per_million_input_tokens,
             output_usd_per_million=settings.llm_usd_per_million_output_tokens,
+            by_model=settings.model_prices,
         ),
     )

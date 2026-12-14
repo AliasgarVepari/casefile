@@ -4,6 +4,10 @@
 // (the page reloads itself when the world resets) and is gone when the tab closes.
 
 export const KEY_STORAGE = "casefile.modelKey";
+// Which provider the key is for (owner's request, 14 Dec 2026: any of the major ones).
+export const PROVIDER_STORAGE = "casefile.modelKeyProvider";
+
+export type KeptKey = { key: string; provider: string | null };
 
 export function newVisitorId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -12,17 +16,20 @@ export function newVisitorId(): string {
 }
 
 // Storage can be switched off in the browser; the key then lasts until the page reloads.
-export function storedKey(): string | null {
+export function storedKey(): KeptKey | null {
   try {
-    return window.sessionStorage.getItem(KEY_STORAGE);
+    const key = window.sessionStorage.getItem(KEY_STORAGE);
+    return key ? { key, provider: window.sessionStorage.getItem(PROVIDER_STORAGE) } : null;
   } catch {
     return null;
   }
 }
 
-export function storeKey(key: string): void {
+export function storeKey(key: string, provider: string | null): void {
   try {
     window.sessionStorage.setItem(KEY_STORAGE, key);
+    if (provider) window.sessionStorage.setItem(PROVIDER_STORAGE, provider);
+    else window.sessionStorage.removeItem(PROVIDER_STORAGE);
   } catch {
     // not kept
   }
@@ -31,6 +38,7 @@ export function storeKey(key: string): void {
 export function forgetKey(): void {
   try {
     window.sessionStorage.removeItem(KEY_STORAGE);
+    window.sessionStorage.removeItem(PROVIDER_STORAGE);
   } catch {
     // nothing was kept
   }

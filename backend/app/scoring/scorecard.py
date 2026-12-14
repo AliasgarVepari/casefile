@@ -17,13 +17,15 @@ The same calculation serves the live panel (`GET /api/scorecard`) and the offlin
 - Latency: median seconds from a fraud run's last event to its case file being finished.
 - Tokens and cost: per investigated case (at least one model turn). Cost uses `Pricing`
   (set it to zero on the free tier) and counts live runs only: scripted and recorded turns
-  never reach the provider.
+  never reach the provider. Each model turn is priced at the rates of the model that made it,
+  since a visitor's key may be for another provider; these are list prices, with no discount
+  for cached input.
 """
 
 import statistics
 from collections import Counter
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 from pydantic import BaseModel, computed_field
@@ -45,10 +47,19 @@ class Pricing:
 
     input_usd_per_million: float = 0.0
     output_usd_per_million: float = 0.0
+    # Models with prices of their own (input, output), by the name in the trace: a visitor's
+    # key may be for another provider than the site's.
+    by_model: Mapping[str, tuple[float, float]] = field(default_factory=dict)
 
     @property
     def priced(self) -> bool:
         return self.input_usd_per_million > 0 or self.output_usd_per_million > 0
+
+    def usd(self, model: str | None, tokens_in: int, tokens_out: int) -> float:
+        usd_in, usd_out = self.by_model.get(
+            model or "", (self.input_usd_per_million, self.output_usd_per_million)
+        )
+        return (tokens_in * usd_in + tokens_out * usd_out) / 1e6
 
 
 class Rate(BaseModel):
@@ -152,11 +163,7 @@ def score(
             # Scripted and recorded turns never reach the provider, so they cost nothing.
             billed = case.mode == "live"
             costs.append(
-                (
-                    used_in * pricing.input_usd_per_million
-                    + used_out * pricing.output_usd_per_million
-                )
-                / 1e6
+                sum(pricing.usd(t.name, t.input_tokens or 0, t.output_tokens or 0) for t in turns)
                 if billed
                 else 0.0
             )

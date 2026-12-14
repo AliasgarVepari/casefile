@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -45,10 +45,10 @@ def create_app(
     settings: Settings | None = None,
     *,
     llm: LLMClient | None = None,
-    visitor_models: KeyedModels | None = None,
+    visitor_models: Mapping[str, KeyedModels] | None = None,
 ) -> FastAPI:
-    """`llm` replaces the configured model and `visitor_models` the provider that visitors'
-    own keys are used with; tests pass fakes."""
+    """`llm` replaces the configured model and `visitor_models` the providers that visitors'
+    own keys may be for; tests pass fakes."""
     settings = settings or get_settings()
     metrics = Metrics()
     budget = DailyBudget(settings.daily_investigation_budget)

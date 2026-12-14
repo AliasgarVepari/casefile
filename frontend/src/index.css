@@ -316,7 +316,12 @@ button.ghost {
   color: var(--text);
 }
 
-.key-form input {
+.key-form select {
+  grid-column: 1 / -1;
+}
+
+.key-form input,
+.key-form select {
   min-width: 0;
   font: inherit;
   font-family: var(--mono);
@@ -325,6 +330,11 @@ button.ghost {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   padding: var(--space-1) var(--space-2);
+}
+
+/* A provider's name is not code. */
+.key-form select {
+  font-family: inherit;
 }
 
 .key-active {
