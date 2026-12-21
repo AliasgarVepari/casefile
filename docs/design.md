@@ -1,6 +1,6 @@
 # Design: a fraud investigator that learns
 
-Status: design, agreed with the owner by voice on 21 Dec 2026. Nothing here is built yet.
+Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes

@@ -75,6 +75,12 @@ flowchart LR
   the case. If not, the model gets the errors and one chance to repair. After a second failure the
   case goes to a person. The model never sees text from the world (display names, payloads)
   outside tool results, and a test plants a prompt injection in a display name.
+- **Memory.** Every finished case is remembered with its verdict and the reviewer's reason. A
+  live investigation must first look up the most similar past cases of the same rule (matched by
+  code on measurable features, not by text) and weigh them; past cases are context, never
+  evidence. Memory outlives world resets. Recorded runs predate it, so replays do not use it.
+  This is the first step of a plan to let the system learn without training a model
+  ([docs/design.md](docs/design.md)).
 - **Review.** Only a person's approval applies the recommended action, to the simulated
   account. Events are never edited.
 

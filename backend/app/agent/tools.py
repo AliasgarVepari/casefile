@@ -17,6 +17,7 @@ from app.agent.llm.base import ToolSpec
 from app.agent.validator import schema_errors
 from app.domain.cases import UtcTime
 from app.domain.events import Event, EventType
+from app.learning.memory import MemoryLookup
 from app.store import AccountStore, EventStore, TickStore
 from app.store.events import PayloadField
 
@@ -173,13 +174,35 @@ SPECS = [
 ]
 
 
-class InvestigationTools:
-    specs = SPECS
+MEMORY_TOOL = "find_similar_cases"
+MEMORY_SPEC = ToolSpec(
+    MEMORY_TOOL,
+    "Past cases from the same rule that look most like this flag, best first: the features "
+    "they were compared on, what the investigator concluded, and what the reviewer decided "
+    "and why. Also counts the decisions among the closest past cases. Past cases are context, "
+    "not evidence: they belong to earlier data and cannot be cited.",
+    _object(
+        {"flag_id": {"type": "string", "description": "The flag under investigation."}},
+        ["flag_id"],
+    ),
+)
 
-    def __init__(self, events: EventStore, accounts: AccountStore, ticks: TickStore) -> None:
+
+class InvestigationTools:
+    def __init__(
+        self,
+        events: EventStore,
+        accounts: AccountStore,
+        ticks: TickStore,
+        *,
+        memory: MemoryLookup | None = None,
+    ) -> None:
+        """With `memory`, the investigator also gets the memory tool, and must use it."""
         self._events = events
         self._accounts = accounts
         self._ticks = ticks
+        self._memory = memory
+        self.specs = [*SPECS, MEMORY_SPEC] if memory is not None else list(SPECS)
         self._handlers: dict[str, Callable[[dict[str, Any]], Awaitable[ToolOutput]]] = {
             "get_account_profile": self._profile,
             "get_transactions": self._transactions,
@@ -188,6 +211,16 @@ class InvestigationTools:
             "get_linked_accounts": self._linked,
             "get_market_context": self._market,
         }
+        if memory is not None:
+            self._handlers[MEMORY_TOOL] = self._similar
+
+    @property
+    def has_memory(self) -> bool:
+        return self._memory is not None
+
+    async def _similar(self, arguments: dict[str, Any]) -> ToolOutput:
+        assert self._memory is not None
+        return await _similar_output(self._memory, arguments)
 
     async def call(self, name: str, arguments: dict[str, Any]) -> ToolOutput:
         handler = self._handlers.get(name)
@@ -377,3 +410,42 @@ class InvestigationTools:
             f"change {window.change_pct:+.2f}%"
         )
         return ToolOutput(data, summary)
+
+
+class _SimilarArgs(_Args):
+    flag_id: str
+
+
+async def _similar_output(memory: MemoryLookup, arguments: dict[str, Any]) -> ToolOutput:
+    args = _parse(_SimilarArgs, arguments)
+    found = await memory.similar_to(args.flag_id)
+    if found is None:
+        raise ToolError(f"flag {args.flag_id} does not exist")
+    cases = [
+        {
+            "case_id": m.record.case_id,
+            "similarity": round(m.score, 3),
+            "severity": m.record.severity.value,
+            "flag_reason": m.record.flag_reason,
+            "features": {k: round(v, 3) for k, v in sorted(m.record.features.items())},
+            "investigator_typology": m.record.typology,
+            "investigator_action": m.record.recommended_action,
+            "investigator_confidence": m.record.confidence,
+            "reviewer_decision": m.record.decision,
+            "reviewer_reason": m.record.reason,
+            "reviewed_by": m.record.reviewer,
+        }
+        for m in found.matches
+    ]
+    plural = "" if len(cases) == 1 else "s"
+    return ToolOutput(
+        {
+            "similar_cases": cases,
+            "closest_counted": found.counted,
+            "approved": found.approved,
+            "rejected": found.rejected,
+            "undecided": found.undecided,
+        },
+        f"{len(cases)} similar past case{plural}: {found.approved} approved, "
+        f"{found.rejected} rejected, {found.undecided} undecided",
+    )

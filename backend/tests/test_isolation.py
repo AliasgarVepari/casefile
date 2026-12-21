@@ -13,7 +13,7 @@ import pytest
 
 APP = Path(__file__).resolve().parents[1] / "app"
 # Packages that must not know which accounts are fraudulent.
-BLIND = ("detection", "agent")
+BLIND = ("detection", "agent", "learning")
 # Shared plumbing that blind packages use. Ground truth must not travel through it either.
 SHARED = ("bus", "store", "domain", "market")
 FORBIDDEN_MODULE = "app.simulator"

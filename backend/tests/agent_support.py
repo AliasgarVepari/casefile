@@ -8,7 +8,7 @@ from typing import Any
 from app.agent.llm.base import ModelTurn, ToolCall, ToolResult, UserText
 from app.agent.llm.fake import Request, calls
 from app.agent.prompts import SUBMIT
-from app.agent.tools import InvestigationTools
+from app.agent.tools import MEMORY_TOOL, InvestigationTools
 from app.agent.validator import CaseValidator
 from app.domain.accounts import Account, BehaviourProfile, PaymentInstrument
 from app.domain.events import (
@@ -164,7 +164,10 @@ def honest(request: Request) -> ModelTurn:
     )
     if turns_taken < len(accounts):
         who = accounts[turns_taken]
+        memory = [(MEMORY_TOOL, {"flag_id": facts["flag_id"]})] if turns_taken == 0 else []
+        offered = any(tool.name == MEMORY_TOOL for tool in request.tools)
         return calls(
+            *(memory if offered else []),
             ("get_account_profile", {"account_id": who}),
             ("get_transactions", {"account_id": who, "limit": 100}),
             ("get_trades", {"account_id": who, "limit": 100}),

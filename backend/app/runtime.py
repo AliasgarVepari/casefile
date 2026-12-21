@@ -28,6 +28,9 @@ from app.detection import Detector
 from app.detection.worker import DetectionWorker
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
+from app.learning.memory import MemoryLookup, MemoryStore
+from app.learning.similarity import MemoryConfig
+from app.learning.writer import MemoryWriter
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
 from app.market.deriv import Connect, open_websocket
 from app.metrics import Metrics, MetricsWorker
@@ -182,6 +185,20 @@ class Runtime:
         self.tick_writer = TickWriter(self.bus, self.ticks, retention_s=settings.tick_retention_s)
         self.flag_writer = FlagWriter(self.bus, self.flags)
         self.metrics_worker = MetricsWorker(self.bus, self.metrics)
+        self.memory: MemoryStore | None = None
+        memory: MemoryLookup | None = None
+        self.memory_writer: MemoryWriter | None = None
+        if settings.memory_enabled:
+            self.memory = MemoryStore(settings.learning_path)
+            await self.memory.create_schema()
+            memory = MemoryLookup(
+                self.memory,
+                self.events,
+                self.accounts,
+                self.flags.get,
+                MemoryConfig(top_k=settings.memory_top_k, count_k=settings.memory_count_k),
+            )
+            self.memory_writer = MemoryWriter(self.bus, self.memory, self.events, self.accounts)
 
         factory = AccountFactory(rng)
         population = factory.generate(settings.population_size)
@@ -190,7 +207,9 @@ class Runtime:
         # One ID sequence for everyone, so IDs sort in the order things happened.
         ids = IdGenerator()
         self.detection = DetectionWorker(self.bus, Detector(ids, profiles=population))
-        tools = InvestigationTools(self.events, self.accounts, self.ticks)
+        tools = InvestigationTools(self.events, self.accounts, self.ticks, memory=memory)
+        # Recorded runs were made without memory, so they replay with the tools they had.
+        recorded_tools = InvestigationTools(self.events, self.accounts, self.ticks)
         validator = CaseValidator(self.events, self.accounts)
         limits = Limits(
             max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s
@@ -203,7 +222,7 @@ class Runtime:
             replay_llm = ReplayLLM.load(settings.recorded_investigations_dir)
             self.recorded_scenarios = load_recorded_scenarios(settings.recorded_scenarios_dir)
             if len(replay_llm) and self.recorded_scenarios:
-                replay = Investigator(replay_llm, tools, validator, limits)
+                replay = Investigator(replay_llm, recorded_tools, validator, limits)
         self.agents = Agents(
             live,
             replay,
@@ -275,6 +294,8 @@ class Runtime:
             self._spawn(self.investigations.run(), "investigations"),
             self._spawn(self.metrics_worker.run(), "metrics"),
         ]
+        if self.memory_writer is not None:
+            self._consumers.append(self._spawn(self.memory_writer.run(), "memory"))
         if settings.simulator_enabled:
             self._producers = [
                 self._spawn(self.feed.run(), "price-feed"),
@@ -294,6 +315,8 @@ class Runtime:
                 task.cancel()
             await asyncio.gather(*unfinished, return_exceptions=True)
         await self.db.dispose()
+        if self.memory is not None:
+            await self.memory.dispose()
 
     def _recording_for(self, code: str) -> RecordedScenario | None:
         """Replay mode: when the live model cannot investigate, scenarios are recordings."""

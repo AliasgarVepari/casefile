@@ -63,6 +63,13 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     (`ReplayLLM`: finds a recording in `agent/recordings/` by the flag's signature, never by
     scenario, maps recorded IDs and values to current ones through the tool results, and
     replays the recorded turns translated; anything else raises `NotRecorded`).
+  - `learning` — memory of past cases (`docs/design.md` holds the plan for the rest: fast-forward,
+    playbooks, rule proposals). `features.py` (a flag's features, computed by code),
+    `similarity.py` (weights per rule), `memory.py` (`MemoryStore` in its own `learning.db`,
+    which outlives worlds; `MemoryLookup` behind the `find_similar_cases` tool), `writer.py`
+    (remembers finished cases and reviews from the `CASES` topic). Blind like `detection` and
+    `agent`. The live investigator must call the memory tool before submitting; the replay
+    investigator keeps the six tools and the prompt its recordings were made with.
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
     at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
     Case models live in `domain/cases.py`. `review.py`: approve / reject
@@ -116,7 +123,7 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
    and the server's memory, and must never be logged, stored, or put in any response or error.
 7. Do not deploy, push to a remote or spend money without asking the owner first.
 
-Ground-truth isolation: `detection` and `agent` must never import anything from `app.simulator`
+Ground-truth isolation: `detection`, `agent` and `learning` must never import anything from `app.simulator`
 or mention `ground_truth`, and `bus`, `store`, `domain` and `market` must not carry it.
 `tests/test_isolation.py` enforces this, including indirect imports. Ground-truth records are
 written straight to their own table, never published on the bus.

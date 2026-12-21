@@ -95,6 +95,19 @@ class Settings(BaseSettings):
     # The world's SQLite file. It is wiped and rebuilt every time the app starts.
     database_path: Path = REPO_ROOT / "data" / "casefile.db"
 
+    # Memory of past cases (docs/design.md, section 3). Its own SQLite file, which outlives
+    # every world; by default `learning.db` next to the world's file. With memory on, the live
+    # investigator must consult it; recorded runs were made without it and replay as they were.
+    memory_enabled: bool = True
+    learning_database_path: Path | None = None
+    # Past cases shown to the investigator, and how many of the closest are counted.
+    memory_top_k: int = 5
+    memory_count_k: int = 20
+
+    @property
+    def learning_path(self) -> Path:
+        return self.learning_database_path or self.database_path.with_name("learning.db")
+
     # Simulator. A fixed seed gives the same population and the same sequence of behaviour.
     simulator_enabled: bool = True
     seed: int | None = None

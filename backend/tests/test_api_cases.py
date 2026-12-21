@@ -173,3 +173,31 @@ def test_a_review_needs_a_valid_decision_and_a_short_reason(tmp_path: Path) -> N
         assert c.post(url, json={"decision": "approve"}).status_code == 409
         unknown = c.post("/api/cases/case_nope/review", json={"decision": "approve"})
         assert unknown.status_code == 404
+
+
+def test_a_reviewed_case_is_remembered_and_the_investigator_consulted_memory(
+    tmp_path: Path,
+) -> None:
+    with client(tmp_path) as c:
+        mine = publish_flag(c, Severity.HIGH)
+        case = wait_for(lambda: case_for(c, mine, "awaiting_review"))
+        c.post(
+            f"/api/cases/{case['case_id']}/review",
+            json={"decision": "reject", "reason": "Salary withdrawal."},
+        )
+        memory = runtime_of(c).memory
+        assert memory is not None
+        remembered = wait_for(lambda: _decided(c, case["case_id"]))
+
+    assert "find_similar_cases" in [entry["name"] for entry in case["trace"]]
+    assert remembered.decision == "reject"
+    assert remembered.reason == "Salary withdrawal."
+    assert remembered.reviewer == "person"
+    assert (tmp_path / "learning.db").exists()
+
+
+def _decided(c: TestClient, case_id: str) -> Any:
+    memory = runtime_of(c).memory
+    assert memory is not None
+    found = c.portal.call(memory.get, case_id)  # type: ignore[union-attr]
+    return found if found is not None and found.decision is not None else None

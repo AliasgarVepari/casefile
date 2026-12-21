@@ -22,8 +22,8 @@ from app.agent.llm.base import (
     ToolResult,
     UserText,
 )
-from app.agent.prompts import NUDGE, SUBMIT, SUBMIT_SPEC, SYSTEM, opening
-from app.agent.tools import InvestigationTools, ToolError
+from app.agent.prompts import NUDGE, SUBMIT, SUBMIT_SPEC, SYSTEM, SYSTEM_WITH_MEMORY, opening
+from app.agent.tools import MEMORY_TOOL, InvestigationTools, ToolError
 from app.agent.validator import CaseValidator
 from app.domain.cases import CaseReport, CaseStatus, TraceEntry
 from app.domain.flags import Flag
@@ -59,6 +59,7 @@ class _Run:
         self.trace: list[TraceEntry] = []
         self.tool_calls = 0
         self.rejected_once = False
+        self.consulted_memory = False
 
     def outcome(
         self, status: CaseStatus, *errors: str, report: CaseReport | None = None
@@ -68,7 +69,7 @@ class _Run:
     async def turn(self) -> ModelTurn:
         llm, timer = self.investigator.llm, self.investigator.timer
         started = timer()
-        turn = await llm.next_turn(SYSTEM, self.history, self.investigator.specs)
+        turn = await llm.next_turn(self.investigator.system, self.history, self.investigator.specs)
         names = ", ".join(c.name for c in turn.tool_calls)
         self.trace.append(
             TraceEntry(
@@ -86,28 +87,28 @@ class _Run:
     async def submit(self, call: ToolCall) -> Outcome | None:
         """Validate a case file. Returns the outcome if this ends the investigation."""
         started = self.investigator.timer()
-        checked = await self.investigator.validator.check(call.arguments, self.flag)
+        if self.investigator.requires_memory and not self.consulted_memory:
+            errors = [f"Call {MEMORY_TOOL} with this flag's flag_id before submitting."]
+            report = None
+        else:
+            checked = await self.investigator.validator.check(call.arguments, self.flag)
+            errors, report = checked.errors, checked.report
         self.trace.append(
             TraceEntry(
                 kind="validation",
                 name=SUBMIT,
-                summary="accepted" if checked.report else f"{len(checked.errors)} errors",
+                summary="accepted" if report else f"{len(errors)} errors",
                 duration_ms=_ms(self.investigator.timer() - started),
-                error="; ".join(checked.errors) or None,
+                error="; ".join(errors) or None,
             )
         )
-        if checked.report is not None:
-            return self.outcome("awaiting_review", report=checked.report)
+        if report is not None:
+            return self.outcome("awaiting_review", report=report)
         if self.rejected_once:
-            return self.outcome("needs_manual", "the case file was rejected twice", *checked.errors)
+            return self.outcome("needs_manual", "the case file was rejected twice", *errors)
         self.rejected_once = True
         self.history.append(
-            ToolResult(
-                call.call_id,
-                SUBMIT,
-                {"accepted": False, "errors": checked.errors},
-                is_error=True,
-            )
+            ToolResult(call.call_id, SUBMIT, {"accepted": False, "errors": errors}, is_error=True)
         )
         return None
 
@@ -128,6 +129,8 @@ class _Run:
         else:
             result = ToolResult(call.call_id, call.name, output.data)
             entry_summary, entry_error = output.summary, None
+            if call.name == MEMORY_TOOL:
+                self.consulted_memory = True
         self.history.append(result)
         self.trace.append(
             TraceEntry(
@@ -172,6 +175,9 @@ class Investigator:
         self.limits = limits or Limits()
         self.timer = timer
         self.specs = [*tools.specs, SUBMIT_SPEC]
+        # With a memory, the model is told about it and must consult it before submitting.
+        self.requires_memory = getattr(tools, "has_memory", False)
+        self.system = SYSTEM_WITH_MEMORY if self.requires_memory else SYSTEM
 
     async def investigate(self, flag: Flag) -> Outcome:
         run = _Run(self, flag)
