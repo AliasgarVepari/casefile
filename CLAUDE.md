@@ -102,8 +102,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
 
 ## Rules that must not be broken
 
-1. All customer data is synthetic. Never use, scrape or imitate real customer data. Generated
-   names must be obviously fictional.
+1. Removed by the owner on 21 Dec 2026: real customer data may now be used. (Number kept so the
+   rule numbers below stay the same.)
 2. No Deriv branding: no logos, brand colours or wording implying endorsement. The footer text is
    fixed in `frontend/src/constants.ts` and pinned by a test.
 3. The agent only recommends. A simulated action happens only after a human clicks approve.
@@ -172,6 +172,9 @@ written straight to their own table, never published on the bus.
   its list prices (read 14 Dec 2026): `gpt-6.2-sol`, `claude-opus-5-5`, `deepseek-flash`. Only
   Gemini has been run with a real key; the page, README and architecture notes say so, and must
   keep saying so until the others are run (it costs money: ask the owner).
+- Real customer data (owner's decision, 21 Dec 2026): rule 1, "all customer data is synthetic",
+  is removed so real data can be brought in. The simulator, the public demo and the footer stay
+  synthetic until that is built.
 
 ## Conventions
 

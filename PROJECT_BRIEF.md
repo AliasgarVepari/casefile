@@ -14,7 +14,7 @@ A simulator produces a continuous stream of synthetic customer activity (logins,
 
 ## 2. Non-negotiable rules
 
-1. **All customer data is synthetic.** Never use, scrape or imitate real customer data. Generated names must be obviously fictional.
+1. *Removed by the owner on 21 Dec 2026: real customer data may now be used.* (Number kept so the rule numbers below stay the same.)
 2. **No Deriv branding.** No logos, brand colours or wording that implies the app is made or endorsed by Deriv. The footer must read: "Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv. Market prices from Deriv's public API."
 3. **The agent never acts on its own.** It only recommends. A simulated action (for example holding a withdrawal) happens only after a human clicks approve.
 4. **Every claim cites evidence.** A case file finding that does not reference real event IDs is rejected by code, not by trust in the model.
@@ -256,7 +256,7 @@ Work in order. After each one, stop and report: what was built, what was verifie
 
 ## 16. Out of scope
 
-Real customer data. Real trading or account access. User accounts and login. Training a machine-learning model. Mobile apps. Multi-tenant support. Any claim that the system is production-ready.
+Real trading or account access. User accounts and login. Training a machine-learning model. Mobile apps. Multi-tenant support. Any claim that the system is production-ready.
 
 ## 17. Needed from the owner
 
