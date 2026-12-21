@@ -6,7 +6,7 @@ import logging
 from app.bus.base import EventBus
 from app.bus.topics import CASES
 from app.domain.cases import CaseFile
-from app.learning.features import flag_features
+from app.learning.features import Features, flag_features
 from app.learning.memory import MemoryRecord, MemoryStore
 from app.store import AccountStore, EventStore
 
@@ -43,7 +43,8 @@ class MemoryWriter:
         if case.report is None or case.status not in _FINISHED:
             return
         if case.case_id not in self._remembered:
-            await self._memory.save(await self._record(case))
+            features = await flag_features(case.flag, self._events, self._accounts)
+            await self._memory.save(record_of(case, features))
             self._remembered.add(case.case_id)
         if case.review is not None and case.case_id not in self._reviewed:
             await self._memory.review(
@@ -55,18 +56,20 @@ class MemoryWriter:
             )
             self._reviewed.add(case.case_id)
 
-    async def _record(self, case: CaseFile) -> MemoryRecord:
-        assert case.report is not None
-        report = case.report
-        return MemoryRecord(
-            case_id=case.case_id,
-            rule_id=case.flag.rule_id,
-            severity=case.flag.severity,
-            flag_reason=case.flag.reason,
-            features=await flag_features(case.flag, self._events, self._accounts),
-            typology=report.typology,
-            recommended_action=report.recommended_action,
-            confidence=report.confidence,
-            model=case.model,
-            investigated_at=case.finished_at or case.updated_at,
-        )
+
+def record_of(case: CaseFile, features: Features) -> MemoryRecord:
+    """What memory keeps of a finished case, before any verdict."""
+    assert case.report is not None
+    report = case.report
+    return MemoryRecord(
+        case_id=case.case_id,
+        rule_id=case.flag.rule_id,
+        severity=case.flag.severity,
+        flag_reason=case.flag.reason,
+        features=features,
+        typology=report.typology,
+        recommended_action=report.recommended_action,
+        confidence=report.confidence,
+        model=case.model,
+        investigated_at=case.finished_at or case.updated_at,
+    )

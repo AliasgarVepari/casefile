@@ -29,6 +29,7 @@ from app.detection.worker import DetectionWorker
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
 from app.learning.memory import MemoryLookup, MemoryStore
+from app.learning.seed import load_seed
 from app.learning.similarity import MemoryConfig
 from app.learning.writer import MemoryWriter
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
@@ -191,6 +192,9 @@ class Runtime:
         if settings.memory_enabled:
             self.memory = MemoryStore(settings.learning_path)
             await self.memory.create_schema()
+            seeded = await load_seed(self.memory, settings.memory_seed_path)
+            if seeded:
+                logger.info("memory started from the seed: %d past cases", seeded)
             memory = MemoryLookup(
                 self.memory,
                 self.events,

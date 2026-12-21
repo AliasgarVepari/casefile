@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import JSON, Column, MetaData, String, Table, event, select
+from sqlalchemy import JSON, Column, MetaData, String, Table, event, func, select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
@@ -95,18 +95,29 @@ class MemoryStore:
         await self._engine.dispose()
 
     async def save(self, record: MemoryRecord) -> None:
-        values = {
-            "case_id": record.case_id,
-            "rule_id": record.rule_id,
-            "document": record.model_dump(mode="json"),
-        }
-        statement = insert(_memory).values(values)
+        await self.save_many([record])
+
+    async def save_many(self, records: list[MemoryRecord]) -> None:
+        """Insert or replace, in one transaction."""
+        if not records:
+            return
+        values = [
+            {"case_id": r.case_id, "rule_id": r.rule_id, "document": r.model_dump(mode="json")}
+            for r in records
+        ]
+        statement = insert(_memory)
         statement = statement.on_conflict_do_update(
             index_elements=["case_id"],
             set_={"rule_id": statement.excluded.rule_id, "document": statement.excluded.document},
         )
         async with self._engine.begin() as connection:
-            await connection.execute(statement)
+            await connection.execute(statement, values)
+
+    async def count(self) -> int:
+        async with self._engine.connect() as connection:
+            return (
+                await connection.execute(select(func.count()).select_from(_memory))
+            ).scalar_one()
 
     async def get(self, case_id: str) -> MemoryRecord | None:
         async with self._engine.connect() as connection:
@@ -191,9 +202,13 @@ class MemoryLookup:
         self._find_flag = find_flag
         self.config = config or MemoryConfig()
 
-    async def similar_to(self, flag_id: str) -> SimilarCases | None:
-        """Past cases like this flag's, or None if there is no such flag."""
-        flag = await self._find_flag(flag_id)
+    async def similar_to(self, flag_id: str, *, current: Flag | None = None) -> SimilarCases | None:
+        """Past cases like this flag's, or None if there is no such flag. `current`, the flag
+        under investigation, is used without a lookup."""
+        if current is not None and current.flag_id == flag_id:
+            flag: Flag | None = current
+        else:
+            flag = await self._find_flag(flag_id)
         if flag is None:
             return None
         features = await flag_features(flag, self._events, self._accounts)

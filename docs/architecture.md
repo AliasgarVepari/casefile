@@ -263,6 +263,29 @@ world. Recorded runs were made without memory, so the replay investigator keeps 
 and the old prompt; the no-model baseline consults memory only when it is offered. `make eval`
 and `make record` run without memory for now. `MEMORY_ENABLED=false` turns it off.
 
+### Fast-forward and the seed
+
+`make fastforward` (`app/scoring/fastforward.py`) plays weeks of activity in seconds to give the
+memory something to show. It reuses the evaluation's simulated world: ordinary traffic, then one
+scenario from F1 to F5 and D1 to D4 at a time, picked from a fixed seed at the app's own rate of
+four an hour. Only the stretch around each scenario is simulated step by step; the quiet time to
+the next one is skipped. Each flag is investigated (by the no-model baseline unless `AGENT=live`)
+with memory, so later cases find earlier ones, and every case file is remembered.
+
+Each case then gets a verdict from the simulated reviewer (`app/scoring/reviewer.py`). It
+decides from the answer key, so it lives in `scoring`, the one package allowed to read it. Its
+reason is written from the case's features only: a fraud verdict names the facts that look bad
+("the money left by a different method than it came in"), a verdict of ordinary activity the
+facts that clear it ("every failed attempt used the same card"). It never names a scenario. Its
+records say `reviewer: simulated`, and the memory tool passes that on to the model.
+`--error-rate` makes a share of its verdicts wrong on purpose.
+
+The result is written to `app/learning/seed/memory.json`, which is committed. At startup an
+empty memory loads it (`MEMORY_SEED_PATH`), so the public site, which cannot run the command,
+starts with past cases. A memory already in use is left alone. The run is deterministic: the
+same seed and days give the same file. A week with the baseline takes about 15 s and remembers
+575 cases; the baseline is right often enough that only 18 are rejected.
+
 ### Untrusted data
 
 Text from the world, such as display names and payload strings, could carry instructions. It

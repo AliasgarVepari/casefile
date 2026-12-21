@@ -17,6 +17,7 @@ from app.agent.llm.base import ToolSpec
 from app.agent.validator import schema_errors
 from app.domain.cases import UtcTime
 from app.domain.events import Event, EventType
+from app.domain.flags import Flag
 from app.learning.memory import MemoryLookup
 from app.store import AccountStore, EventStore, TickStore
 from app.store.events import PayloadField
@@ -211,18 +212,18 @@ class InvestigationTools:
             "get_linked_accounts": self._linked,
             "get_market_context": self._market,
         }
-        if memory is not None:
-            self._handlers[MEMORY_TOOL] = self._similar
 
     @property
     def has_memory(self) -> bool:
         return self._memory is not None
 
-    async def _similar(self, arguments: dict[str, Any]) -> ToolOutput:
-        assert self._memory is not None
-        return await _similar_output(self._memory, arguments)
-
-    async def call(self, name: str, arguments: dict[str, Any]) -> ToolOutput:
+    async def call(
+        self, name: str, arguments: dict[str, Any], *, flag: Flag | None = None
+    ) -> ToolOutput:
+        """`flag` is the one under investigation: the memory tool uses it as it is, since the
+        flag store, which follows the bus on its own, may not have written it yet."""
+        if name == MEMORY_TOOL and self._memory is not None:
+            return await _similar_output(self._memory, arguments, flag)
         handler = self._handlers.get(name)
         if handler is None:
             raise ToolError(f"unknown tool {name}")
@@ -416,9 +417,11 @@ class _SimilarArgs(_Args):
     flag_id: str
 
 
-async def _similar_output(memory: MemoryLookup, arguments: dict[str, Any]) -> ToolOutput:
+async def _similar_output(
+    memory: MemoryLookup, arguments: dict[str, Any], current: Flag | None
+) -> ToolOutput:
     args = _parse(_SimilarArgs, arguments)
-    found = await memory.similar_to(args.flag_id)
+    found = await memory.similar_to(args.flag_id, current=current)
     if found is None:
         raise ToolError(f"flag {args.flag_id} does not exist")
     cases = [

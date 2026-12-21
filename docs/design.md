@@ -1,6 +1,6 @@
 # Design: a fraud investigator that learns
 
-Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory).
+Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory), M11 (fast-forward, simulated reviewer, seed).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes
@@ -129,8 +129,8 @@ make fastforward DAYS=14 AGENT=live       # the site's model; costs money, stops
 ```
 
 It runs a world on a simulated clock (as `make eval` does today): background traffic, the
-easier scenarios (F1 to F5, D1 to D4) at the usual rate, the rules, the queue, the investigator,
-and the simulated reviewer. Weeks of activity take minutes. At the end it writes the memory,
+easier scenarios (F1 to F5, D1 to D4) at the usual rate, the rules, the investigator (called
+directly, not through the queue), and the simulated reviewer. Weeks of activity take minutes. At the end it writes the memory,
 and any lessons it drafted, to `backend/app/learning/seed/memory.json`.
 
 That file is committed, and the app loads it at startup when the memory is empty. This is how

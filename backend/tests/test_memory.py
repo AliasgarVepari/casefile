@@ -9,7 +9,7 @@ import pytest
 from app.agent.llm.fake import ScriptedLLM, call, calls
 from app.agent.loop import Investigator
 from app.agent.prompts import MEMORY_TOOL, SUBMIT, SYSTEM, SYSTEM_WITH_MEMORY
-from app.agent.tools import InvestigationTools
+from app.agent.tools import InvestigationTools, ToolError
 from app.bus.memory import InMemoryBus
 from app.bus.topics import CASES
 from app.domain.cases import CaseFile, CaseReport, Review
@@ -20,7 +20,7 @@ from app.learning.memory import MemoryLookup, MemoryRecord, MemoryStore
 from app.learning.similarity import MemoryConfig, closeness, score
 from app.learning.writer import MemoryWriter
 from app.store import Database
-from tests.agent_support import T0, Story, build_story
+from tests.agent_support import T0, Story, build_story, honest
 from tests.helpers import FakeClock, until
 
 pytestmark = pytest.mark.anyio
@@ -238,6 +238,26 @@ async def test_with_memory_the_model_gets_the_memory_prompt_and_tool(
     assert outcome.status == "awaiting_review"
     assert seen[0][0] == SYSTEM_WITH_MEMORY
     assert MEMORY_TOOL in seen[0][1]
+
+
+async def test_the_flag_under_investigation_is_found_before_the_flag_store_has_it(
+    story: Story, memory: MemoryStore
+) -> None:
+    """The queue and the flag store follow the bus separately, so an investigation can start
+    before the store has written its flag. The lookup must not depend on that."""
+
+    async def not_written_yet(flag_id: str) -> Flag | None:
+        return None
+
+    lookup = MemoryLookup(memory, story.events, story.accounts, not_written_yet)
+    tools = InvestigationTools(story.events, story.accounts, story.ticks, memory=lookup)
+    outcome = await Investigator(ScriptedLLM(honest), tools, story.validator).investigate(
+        story.flag
+    )
+
+    assert outcome.status == "awaiting_review"
+    with pytest.raises(ToolError, match="does not exist"):
+        await tools.call(MEMORY_TOOL, {"flag_id": "flg_other"}, flag=story.flag)
 
 
 # The writer

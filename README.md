@@ -79,6 +79,9 @@ flowchart LR
   live investigation must first look up the most similar past cases of the same rule (matched by
   code on measurable features, not by text) and weigh them; past cases are context, never
   evidence. Memory outlives world resets. Recorded runs predate it, so replays do not use it.
+  It starts from a seed: `make fastforward` plays a simulated week in seconds, and a simulated
+  reviewer, which knows the answers, approves or rejects each case with a reason taken from the
+  evidence. Those records are marked as the simulated reviewer's, not a person's.
   This is the first step of a plan to let the system learn without training a model
   ([docs/design.md](docs/design.md)).
 - **Review.** Only a person's approval applies the recommended action, to the simulated

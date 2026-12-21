@@ -25,6 +25,8 @@ def fast_settings(tmp_path: Path, **overrides: Any) -> Settings:
     values: dict[str, Any] = {
         "frontend_dist": tmp_path / "missing",
         "database_path": tmp_path / "world.db",
+        # Memory starts empty; a test that wants the seed passes its own.
+        "memory_seed_path": tmp_path / "no-seed.json",
         "seed": 1,
         "traffic_min_eps": 200,
         "traffic_max_eps": 500,

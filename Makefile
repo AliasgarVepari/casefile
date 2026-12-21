@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev dev-backend dev-frontend run build test test-backend test-frontend lint fmt eval record clean
+.PHONY: help install dev dev-backend dev-frontend run build test test-backend test-frontend lint fmt eval record fastforward clean
 
 BACKEND_PORT ?= 8000
 
@@ -8,6 +8,7 @@ help:
 	@echo "make run    build the frontend and serve everything from the backend on :$(BACKEND_PORT), as in production"
 	@echo "make test   lint, type-check and run all tests (no network, no API key)"
 	@echo "make eval   offline scorecard from a fixed seed (AGENT=live to use the real model)"
+	@echo "make fastforward  a simulated week reviewed by the simulated reviewer, written to the memory seed"
 	@echo "make record record scenarios and investigations for replay mode (real model, costs money)"
 	@echo "make fmt    format and auto-fix Python"
 
@@ -54,6 +55,12 @@ fmt: backend/.venv
 # AGENT=baseline (default): no model, free and repeatable. AGENT=live: the real model, which
 # spends free-tier requests (about four per case, some 300 for the full run).
 AGENT ?= baseline
+# Weeks of scenarios in minutes, reviewed by the simulated reviewer, written to the memory seed
+# (docs/design.md, section 4). Free with the no-model baseline; AGENT=live uses the site's
+# Gemini model and costs money (ask the owner first), stopping at MAX_USD.
+fastforward: backend/.venv
+	cd backend && uv run python -m app.scoring.fastforward --days $(or $(DAYS),7) --agent $(or $(AGENT),baseline) $(if $(MAX_USD),--max-usd $(MAX_USD),)
+
 eval: backend/.venv
 	cd backend && uv run python -m app.scoring.evaluate --agent $(AGENT)
 

@@ -101,6 +101,8 @@ class Settings(BaseSettings):
     memory_enabled: bool = True
     learning_database_path: Path | None = None
     # Past cases shown to the investigator, and how many of the closest are counted.
+    # Loaded into an empty memory at startup (`make fastforward` writes it). Missing: no seed.
+    memory_seed_path: Path = BACKEND / "app" / "learning" / "seed" / "memory.json"
     memory_top_k: int = 5
     memory_count_k: int = 20
 

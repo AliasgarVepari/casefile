@@ -122,7 +122,7 @@ class _Run:
         self.tool_calls += 1
         started = investigator.timer()
         try:
-            output = await investigator.tools.call(call.name, call.arguments)
+            output = await investigator.tools.call(call.name, call.arguments, flag=self.flag)
         except ToolError as error:
             result = ToolResult(call.call_id, call.name, {"error": str(error)}, is_error=True)
             entry_summary, entry_error = "", str(error)

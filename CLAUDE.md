@@ -17,6 +17,7 @@ the real model. Its project is on the paid tier, so live requests cost money.
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
 | `make record` | Records F1 to F5 and D1 to D4 (or `CODES="F1 D4"`) with the real model for replay mode, checks each replays offline, then writes it. Costs money (all nine: $0.43 on 12 Dec 2026; stops at `MAX_USD`, default $1.85): ask the owner first |
 | `make fmt` | Auto-fix and format Python |
+| `make fastforward` | A simulated week (`DAYS=7`) of scenarios in about 15 s, each case reviewed by the simulated reviewer, written to the memory seed `backend/app/learning/seed/memory.json`. Free with the baseline; `AGENT=live` costs money (stops at `MAX_USD`): ask the owner first |
 | `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (the full run: 150 requests, about $3.60 and 23 minutes on 12 Dec 2026): ask the owner first |
 
 Single test: `cd backend && uv run pytest tests/test_health.py::test_health_reports_ok`,
@@ -86,7 +87,10 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     live panel and the evaluation), `live.py` (`GET /api/scorecard`), `evaluate.py` (`make eval`:
     seeded scenarios on a simulated clock; `EVAL_SEED` is used nowhere else and thresholds are
     never tuned against it), `baseline.py` (the no-model investigator `make eval` uses by default),
-    `record.py` (`make record`).
+    `record.py` (`make record`), `fastforward.py` (`make fastforward`) and `reviewer.py` (the
+    simulated reviewer, used only by fast-forward: decides from the answer key, writes its
+    reason from the case's features). `learning/seed.py` loads the committed seed into an
+    empty memory at startup.
   - `api/` — one router per resource. `stream.py` is `GET /api/stream`, server-sent events
     (status every 2 s, events, ticks, case changes, then `reset` when the world ends), capped at
     `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
