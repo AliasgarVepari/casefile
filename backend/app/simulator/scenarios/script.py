@@ -22,6 +22,7 @@ from app.simulator.population import AccountFactory
 from app.simulator.world import AccountState, World
 
 if TYPE_CHECKING:
+    from app.simulator.scenarios.levels import LevelSpec
     from app.simulator.scenarios.recorded import RecordedScenario
 
 Step = Callable[[datetime], Event | None]
@@ -58,7 +59,7 @@ class ScenarioSpec:
 class Script:
     def __init__(
         self,
-        spec: ScenarioSpec,
+        spec: "ScenarioSpec | LevelSpec",
         run_id: str,
         start: datetime,
         *,

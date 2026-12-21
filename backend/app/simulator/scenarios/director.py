@@ -8,6 +8,7 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import TYPE_CHECKING
 
 from app.bus.base import EventBus
 from app.bus.topics import ACCOUNTS, EVENTS
@@ -19,8 +20,16 @@ from app.simulator.actions import Actions
 from app.simulator.ground_truth import GroundTruthStore, Origin, ScenarioRecord
 from app.simulator.scenarios.catalogue import CATALOGUE
 from app.simulator.scenarios.recorded import RecordedScenario, replay
-from app.simulator.scenarios.script import ScenarioUnavailable, Script, UnknownScenario
+from app.simulator.scenarios.script import (
+    ScenarioSpec,
+    ScenarioUnavailable,
+    Script,
+    UnknownScenario,
+)
 from app.simulator.world import World
+
+if TYPE_CHECKING:
+    from app.simulator.scenarios.levels import LevelSpec
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +85,14 @@ class ScenarioDirector:
         spec = CATALOGUE.get(code)
         if spec is None:
             raise UnknownScenario(code)
+        return self.start_spec(spec, now, origin)
+
+    def start_spec(
+        self, spec: "ScenarioSpec | LevelSpec", now: datetime, origin: Origin = "injected"
+    ) -> Script:
+        """Start a scenario from its description. The catalogue's go through `start`; this also
+        takes the harder ones in `levels.py`, which are not in the catalogue yet."""
+        code = spec.code
         if len(self.active) >= self.config.max_active:
             raise ScenarioUnavailable("too many scenarios are already running")
         recording = self._recorded(code)

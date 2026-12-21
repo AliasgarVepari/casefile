@@ -17,6 +17,7 @@ from app.simulator.scenarios import (
     Script,
     UnknownScenario,
 )
+from app.simulator.scenarios.levels import LevelSpec
 from tests.helpers import FakeClock
 
 FRAUD = ("F1", "F2", "F3", "F4", "F5")
@@ -87,8 +88,15 @@ class Stage:
                 self.background.append(event)
         return self.director.step(self.clock()).events
 
-    def play(self, code: str) -> tuple[Script, list[Event]]:
-        script = self.director.start(code, self.clock())
+    def start(self, scenario: str | LevelSpec) -> Script:
+        """A catalogue scenario by its code, or one of the harder ones not in the catalogue."""
+        if isinstance(scenario, str):
+            return self.director.start(scenario, self.clock())
+        return self.director.start_spec(scenario, self.clock())
+
+    def play(self, scenario: str | LevelSpec) -> tuple[Script, list[Event]]:
+        code = scenario if isinstance(scenario, str) else scenario.code
+        script = self.start(scenario)
         events: list[Event] = []
         for _ in range(round(120 / DT)):
             events += self.advance()

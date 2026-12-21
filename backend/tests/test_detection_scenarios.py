@@ -14,6 +14,7 @@ from app.domain.events import Event
 from app.domain.flags import Flag, Severity
 from app.domain.ids import IdGenerator
 from app.simulator.scenarios import ScenarioConfig
+from app.simulator.scenarios.levels import LevelSpec
 from tests.helpers import FakeClock
 from tests.test_scenarios import FRAUD, LOOK_ALIKES, Stage
 from tests.test_traffic import Sim
@@ -25,7 +26,7 @@ LOOK_ALIKE_RULE = {"D1": "R1", "D2": "R2", "D3": "R5", "D4": "R4"}
 class Watched:
     """A scenario played into background traffic, with a detector reading every event."""
 
-    def __init__(self, code: str, seed: int, warm_up_s: float = 60) -> None:
+    def __init__(self, code: str | LevelSpec, seed: int, warm_up_s: float = 60) -> None:
         clock = FakeClock()
         config = ScenarioConfig(random_per_hour=0, max_active=9)
         self.stage = Stage(clock, seed=seed, traffic=True, config=config)
@@ -39,7 +40,7 @@ class Watched:
             self._feed(self.stage.advance())
         self._before = len(self.flags)
 
-        script = self.stage.director.start(code, clock())
+        script = self.stage.start(code)
         played: list[Event] = []
         while not script.finished:
             events = self.stage.advance()
