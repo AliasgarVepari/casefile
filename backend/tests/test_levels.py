@@ -11,7 +11,7 @@ from app.domain.cases import Typology
 from app.domain.events import PAYLOAD_MODELS, CredentialsChange, Event, EventType, PaymentMethod
 from app.domain.flags import Flag, Severity
 from app.simulator.population import COUNTRIES, FIRST_NAMES, LAST_NAMES
-from app.simulator.scenarios import CATALOGUE, ScenarioUnavailable, UnknownScenario
+from app.simulator.scenarios import CATALOGUE, ScenarioUnavailable
 from app.simulator.scenarios.levels import LEVELS
 from tests.helpers import FakeClock
 from tests.test_detection_scenarios import Watched
@@ -62,10 +62,10 @@ def test_level_three_is_fraud_no_rule_catches() -> None:
         assert LEVELS[code].expected == ()
 
 
-def test_none_of_them_is_live_yet(clock: FakeClock) -> None:
+def test_none_of_them_is_in_level_1_and_a_new_run_refuses_them(clock: FakeClock) -> None:
     assert not set(LEVELS) & set(CATALOGUE)
     for code in EVERY:
-        with pytest.raises(UnknownScenario):
+        with pytest.raises(ScenarioUnavailable, match=f"level {LEVELS[code].level}"):
             Stage(clock).director.start(code, clock())
 
 

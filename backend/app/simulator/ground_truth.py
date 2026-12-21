@@ -6,16 +6,32 @@ out of reach, the table is not part of the shared schema in `app.store.db`, and 
 written straight to the database, never published on the bus.
 """
 
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import JSON, Boolean, Column, MetaData, String, Table, select
+from sqlalchemy import JSON, Boolean, Column, Integer, MetaData, String, Table, select
 from sqlalchemy.dialects.sqlite import insert
 
 from app.domain.cases import Typology
 from app.store.db import Database, UTCDateTime
 
-ScenarioCode = Literal["F1", "F2", "F3", "F4", "F5", "D1", "D2", "D3", "D4"]
+ScenarioCode = Literal[
+    # Level 1: one rule, graded as the truth would have it.
+    "F1", "F2", "F3", "F4", "F5", "D1", "D2", "D3", "D4",
+    # Level 2: graded wrongly by the rules.
+    "H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8",
+    # Level 3: fraud no rule flags.
+    "X1", "X2", "X3", "X4", "X5",
+]  # fmt: skip
+# The answers can name patterns a case file cannot yet: level 3's, which no rule flags. They
+# join the case file's typologies once a rule catches them (docs/design.md, section 5).
+ScenarioTypology = Literal[
+    Typology,
+    "hedging_ring",
+    "structuring",
+    "multi_accounting",
+]
+assert set(get_args(Typology)) < set(get_args(ScenarioTypology))
 # Look-alikes are recorded as "no_fraud_found", the answer a correct case file gives.
 Origin = Literal["injected", "random"]
 
@@ -25,8 +41,9 @@ class ScenarioRecord(BaseModel):
 
     run_id: str
     scenario: ScenarioCode
+    level: int = 1
     fraud: bool
-    typology: Typology
+    typology: ScenarioTypology
     origin: Origin
     account_ids: list[str]
     # Every event the scenario produced, in order. Background events on the same accounts
@@ -43,6 +60,7 @@ _table = Table(
     _metadata,
     Column("run_id", String, primary_key=True),
     Column("scenario", String, nullable=False),
+    Column("level", Integer, nullable=False, default=1),
     Column("fraud", Boolean, nullable=False),
     Column("typology", String, nullable=False),
     Column("origin", String, nullable=False),

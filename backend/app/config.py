@@ -120,6 +120,10 @@ class Settings(BaseSettings):
     # can also start them from the page.
     scenario_random_per_hour: float = 4.0
     scenario_max_active: int = 4
+    # Scenario levels (docs/design.md, section 5): the run starts at SCENARIO_START_LEVEL and
+    # moves up after SCENARIO_LEVEL_AFTER scenarios at the current one; 0 keeps it where it is.
+    scenario_start_level: int = 1
+    scenario_level_after: int = 20
 
     # Prices. "auto" uses the live public feed and falls back to simulated prices whenever it
     # is unavailable; "simulated" never contacts it (tests, and the fixed-seed evaluation,

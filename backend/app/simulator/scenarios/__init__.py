@@ -2,6 +2,7 @@
 
 from app.simulator.scenarios.catalogue import CATALOGUE
 from app.simulator.scenarios.director import ScenarioConfig, ScenarioDirector, StepResult
+from app.simulator.scenarios.levels import LEVELS, SCENARIOS, TOP_LEVEL, LevelSpec
 from app.simulator.scenarios.script import (
     ScenarioSpec,
     ScenarioUnavailable,
@@ -11,6 +12,10 @@ from app.simulator.scenarios.script import (
 
 __all__ = [
     "CATALOGUE",
+    "LEVELS",
+    "SCENARIOS",
+    "TOP_LEVEL",
+    "LevelSpec",
     "ScenarioConfig",
     "ScenarioDirector",
     "ScenarioSpec",

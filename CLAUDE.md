@@ -38,9 +38,13 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     between them) and the price book.
   - `simulator` — population, world state, background traffic, and `actions.py` (the events a
     customer can cause, shared by traffic and scenarios).
-    - `scenarios/` — F1 to F5 and D1 to D4 as scripts of timed steps (`fraud.py`,
-      `lookalikes.py`), the catalogue, and the director that starts them (on request via
-      `POST /api/scenarios/{id}/inject`, or at random) and reserves their accounts.
+    - `scenarios/` — F1 to F5 and D1 to D4 (level 1, `CATALOGUE`) as scripts of timed steps
+      (`fraud.py`, `lookalikes.py`); levels 2 and 3 (H1 to H8 graded wrongly by the rules, X1 to
+      X5 flagged by none) in `misgraded.py` and `unflagged.py`, described in `levels.py`
+      (`SCENARIOS` holds all three). The director starts them (on request via
+      `POST /api/scenarios/{id}/inject`, or at random), reserves their accounts, and moves the
+      run up a level after `SCENARIO_LEVEL_AFTER` scenarios; it offers the current level and
+      below. Evaluation, fast-forward and recordings use level 1 only.
       `recorded.py`: a recorded scenario (files in `recorded/`) replays its exact events on
       private accounts with new IDs, times, devices, addresses and instruments.
     - `ground_truth.py` — the answers. Only `scoring` (and the runtime that writes them) may

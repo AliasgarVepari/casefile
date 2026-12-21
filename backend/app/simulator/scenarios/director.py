@@ -8,7 +8,6 @@ import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
 
 from app.bus.base import EventBus
 from app.bus.topics import ACCOUNTS, EVENTS
@@ -18,18 +17,10 @@ from app.domain.ids import IdGenerator
 from app.market.prices import PriceBook
 from app.simulator.actions import Actions
 from app.simulator.ground_truth import GroundTruthStore, Origin, ScenarioRecord
-from app.simulator.scenarios.catalogue import CATALOGUE
+from app.simulator.scenarios.levels import SCENARIOS, TOP_LEVEL, AnySpec
 from app.simulator.scenarios.recorded import RecordedScenario, replay
-from app.simulator.scenarios.script import (
-    ScenarioSpec,
-    ScenarioUnavailable,
-    Script,
-    UnknownScenario,
-)
+from app.simulator.scenarios.script import ScenarioUnavailable, Script, UnknownScenario
 from app.simulator.world import World
-
-if TYPE_CHECKING:
-    from app.simulator.scenarios.levels import LevelSpec
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +33,10 @@ class ScenarioConfig:
     max_active: int = 4
     # How often the director checks for due steps. Steps run at most this late.
     tick_s: float = 0.1
+    # The run starts at this level and moves up after this many scenarios at the current one
+    # (docs/design.md, section 5). 0: it never moves up.
+    start_level: int = 1
+    level_after: int = 20
 
 
 @dataclass
@@ -80,18 +75,28 @@ class ScenarioDirector:
         self._ground_truth = ground_truth
         self._next_random: datetime | None = None
         self._recorded = recorded
+        self.level = min(max(self.config.start_level, 1), TOP_LEVEL)
+        self._at_level = 0
+
+    @property
+    def next_level_in(self) -> int | None:
+        """Scenarios still to start before the next level, or None at the top or when fixed."""
+        if self.level >= TOP_LEVEL or self.config.level_after <= 0:
+            return None
+        return self.config.level_after - self._at_level
 
     def start(self, code: str, now: datetime, origin: Origin = "injected") -> Script:
-        spec = CATALOGUE.get(code)
+        spec = SCENARIOS.get(code)
         if spec is None:
             raise UnknownScenario(code)
+        if spec.level > self.level:
+            raise ScenarioUnavailable(
+                f"{code} unlocks at level {spec.level}; this run is at level {self.level}"
+            )
         return self.start_spec(spec, now, origin)
 
-    def start_spec(
-        self, spec: "ScenarioSpec | LevelSpec", now: datetime, origin: Origin = "injected"
-    ) -> Script:
-        """Start a scenario from its description. The catalogue's go through `start`; this also
-        takes the harder ones in `levels.py`, which are not in the catalogue yet."""
+    def start_spec(self, spec: AnySpec, now: datetime, origin: Origin = "injected") -> Script:
+        """Start a scenario from its description, whatever the level (tests use this)."""
         code = spec.code
         if len(self.active) >= self.config.max_active:
             raise ScenarioUnavailable("too many scenarios are already running")
@@ -115,7 +120,17 @@ class ScenarioDirector:
             spec.build(script)  # may raise ScenarioUnavailable; nothing is reserved until then
         self.world.reserve(script.account_ids)
         self.active.append(script)
+        self._count_toward_level()
         return script
+
+    def _count_toward_level(self) -> None:
+        if self.next_level_in is None:
+            return
+        self._at_level += 1
+        if self._at_level >= self.config.level_after:
+            self.level += 1
+            self._at_level = 0
+            logger.info("scenarios move up to level %d", self.level)
 
     def step(self, now: datetime) -> StepResult:
         result = StepResult()
@@ -139,8 +154,12 @@ class ScenarioDirector:
             self._next_random += self._gap(rate)
             # Busy, or no prices yet: then this one simply does not happen.
             with contextlib.suppress(ScenarioUnavailable):
-                started.append(self.start(self._rng.choice(list(CATALOGUE)), now, "random"))
+                started.append(self.start(self._rng.choice(self.offered()), now, "random"))
         return started
+
+    def offered(self) -> list[str]:
+        """The codes the random mix picks from: the current level and below, in a fixed order."""
+        return [code for code, spec in SCENARIOS.items() if spec.level <= self.level]
 
     def _gap(self, per_hour: float) -> timedelta:
         return timedelta(seconds=self._rng.expovariate(per_hour / 3600))

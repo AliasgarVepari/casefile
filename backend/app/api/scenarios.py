@@ -6,7 +6,7 @@ from pydantic import AwareDatetime, BaseModel
 
 from app.api.guards import InjectLimit, visitor_address
 from app.runtime import Runtime
-from app.simulator.scenarios import CATALOGUE, ScenarioUnavailable, UnknownScenario
+from app.simulator.scenarios import SCENARIOS, ScenarioUnavailable, UnknownScenario
 
 router = APIRouter()
 
@@ -16,6 +16,8 @@ class ScenarioInfo(BaseModel):
     name: str
     description: str
     kind: Literal["fraud", "look_alike"]
+    # Offered once the run reaches this level (WorldStatus.scenario_level).
+    level: int
 
 
 class Injected(BaseModel):
@@ -36,15 +38,16 @@ async def list_scenarios() -> list[ScenarioInfo]:
             name=spec.name,
             description=spec.description,
             kind="fraud" if spec.fraud else "look_alike",
+            level=spec.level,
         )
-        for spec in CATALOGUE.values()
+        for spec in SCENARIOS.values()
     ]
 
 
 @router.post("/scenarios/{scenario_id}/inject", status_code=202)
 async def inject(scenario_id: str, request: Request) -> Injected:
     runtime: Runtime | None = getattr(request.app.state, "runtime", None)
-    if scenario_id not in CATALOGUE:
+    if scenario_id not in SCENARIOS:
         raise HTTPException(404, f"no scenario {scenario_id}")
     if runtime is None or not runtime.settings.simulator_enabled:
         raise HTTPException(503, "the simulator is not running")

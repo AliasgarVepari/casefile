@@ -62,7 +62,9 @@ flowchart LR
   bonuses, trades priced from the live ticks, and withdrawals. Nine scenarios can be injected
   into that traffic. Five are fraud: low-trade cash-out, bonus abuse ring, mirror trading, card
   testing and account takeover. Four are innocent behaviour that resembles them: a lucky winner,
-  a household sharing a device, a traveller and a fumbled card. Scenario events look exactly
+  a household sharing a device, a traveller and a fumbled card. Thirteen harder ones open as the
+  run goes on: eight that the rules grade wrongly (an innocent traveller graded high, card testing
+  with one card graded low) and five frauds that no rule flags at all. Scenario events look exactly
   like ordinary ones. Which accounts were involved is written to a separate table that only
   the scorecard reads. A test fails if detection or the agent ever imports it.
 - **Rules.** Five deterministic rules, one per fraud pattern. Each is deliberately loose, so it
@@ -169,7 +171,8 @@ What this shows:
   runs and cleared all 20 look-alikes it was given. The model reached this from the evidence, but
   it never disagreed with the rule that fired. The scenarios are clean, so this evaluation cannot
   yet show what the model adds. Harder cases would: a look-alike that the rules grade high, or a
-  fraud run that only a low flag catches.
+  fraud run that only a low flag catches. Those now exist as scenario levels 2 and 3, but the
+  evaluation has not been run on them yet.
 - **The weak numbers are time and cost.** A case file arrives a median 17.5 s after the
   scenario's last event, against 0 s for the baseline. Each case uses about 21,000 tokens, which
   costs about 7 cents.

@@ -20,6 +20,9 @@ PATTERN = {
     "mirror_trading": "mirror trading: accounts taking opposite sides to move money between them",
     "card_testing": "card testing: failed deposits across cards, then one that works",
     "account_takeover": "an account takeover: an unfamiliar login, then money out",
+    "hedging_ring": "a hedging ring: several accounts staking against each other at once",
+    "structuring": "a structured cash-out: the money taken out in several smaller withdrawals",
+    "multi_accounting": "multi-accounting: separate accounts paying out to one destination",
 }
 
 

@@ -1,6 +1,7 @@
 # Design: a fraud investigator that learns
 
-Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory), M11 (fast-forward, simulated reviewer, seed).
+Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory),
+M11 (fast-forward, simulated reviewer, seed), M12 (scenario levels).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes
@@ -192,9 +193,14 @@ running Claude Fable 5.2. The app itself never calls Anthropic.
   the rules are expected to do (for example "R5 fires, graded high" or "no rule fires"). A test
   plays it among background traffic and checks the rules do exactly that.
 - **Free to run.** Writing them uses Claude Code, not the API; running them costs nothing.
-- **Typologies.** Level 3 adds typologies the case file cannot name today (`chargeback`,
-  `hedging_ring`, `multi_accounting`). Level 3 fraud raises no flag, so the case file needs them
-  only once a rule proposal catches it; adding them changes the schema and the prompt.
+- **Typologies.** Level 3 adds typologies the case file cannot name today (`hedging_ring`,
+  `structuring`, `multi_accounting`). Level 3 fraud raises no flag, so the case file needs them
+  only once a rule proposal catches it; adding them changes the schema and the prompt. As built
+  (M12), only the answer key has them; the case file gains them in M14.
+- **As built (M12).** Thirteen scenarios: H1 to H8 at level 2, one innocent graded high and one
+  fraud graded low for each of R1, R2, R4 and R5 (R3 has no low or medium grade), and X1 to X5
+  at level 3. Dropped: chargeback (needs an event type the simulator does not have) and slow
+  card testing (does not fit in a 40 s scenario). The table is in `docs/architecture.md`.
 
 ## 6. Playbooks and lessons
 

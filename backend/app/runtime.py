@@ -37,7 +37,7 @@ from app.market.deriv import Connect, open_websocket
 from app.metrics import Metrics, MetricsWorker
 from app.simulator import AccountFactory, BackgroundTraffic, TrafficConfig, World
 from app.simulator.ground_truth import GroundTruthStore
-from app.simulator.scenarios import ScenarioConfig, ScenarioDirector
+from app.simulator.scenarios import TOP_LEVEL, ScenarioConfig, ScenarioDirector
 from app.simulator.scenarios.recorded import RecordedScenario
 from app.simulator.scenarios.recorded import load as load_recorded_scenarios
 from app.store import (
@@ -65,6 +65,11 @@ class WorldStatus(BaseModel):
     # The symbols being priced by that source right now.
     symbols: list[str]
     scenarios_running: int
+    # Scenario levels: the run's current one, how many there are, and how many more scenarios
+    # until the next (null at the top, or when the level is fixed).
+    scenario_level: int = 1
+    scenario_levels: int = 1
+    next_level_in: int | None = None
     flags_open: int
     # Who investigates new cases: "live" (the real model), "recorded" (replays of recorded
     # runs), "scripted" (the test fake) or "off" (nobody).
@@ -281,6 +286,8 @@ class Runtime:
             config=ScenarioConfig(
                 random_per_hour=settings.scenario_random_per_hour,
                 max_active=settings.scenario_max_active,
+                start_level=settings.scenario_start_level,
+                level_after=settings.scenario_level_after,
             ),
             payout_multiplier=traffic_config.payout_multiplier,
             bus=self.bus,
@@ -337,6 +344,9 @@ class Runtime:
             price_source=self.feed.source,
             symbols=self.prices.symbols(),
             scenarios_running=len(self.director.active),
+            scenario_level=self.director.level,
+            scenario_levels=TOP_LEVEL,
+            next_level_in=self.director.next_level_in,
             flags_open=len(self.detection.detector.open_flags),
             agent=self.investigations.agent_mode,
             model=self.investigations.model,

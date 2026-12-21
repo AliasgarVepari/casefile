@@ -3,10 +3,10 @@
 Level 2 (H1 to H8) is what the rules grade wrongly: innocent customers graded high and fraud
 graded low. Level 3 (X1 to X5) is fraud that raises no flag at all.
 
-Not live yet. These are not in `CATALOGUE`, so the inject menu and the random mix do not offer
-them, and the ground-truth store cannot record them: its scenario codes and typologies are
-level 1's. `ScenarioDirector.start_spec` plays one; `tests/test_levels.py` checks each against
-the rules among background traffic.
+`SCENARIOS` holds all three levels. The director offers a level once the run has reached it
+(`tests/test_scenario_levels.py`); `tests/test_levels.py` checks each scenario against the
+rules among background traffic. `CATALOGUE` stays level 1 only: the evaluation, fast-forward
+and the recordings use it.
 """
 
 from collections.abc import Callable
@@ -14,8 +14,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from app.domain.flags import RuleId, Severity
+from app.simulator.ground_truth import ScenarioCode, ScenarioTypology
 from app.simulator.scenarios import misgraded, unflagged
-from app.simulator.scenarios.script import Script
+from app.simulator.scenarios.catalogue import CATALOGUE
+from app.simulator.scenarios.script import ScenarioSpec, Script
 
 
 @dataclass(frozen=True)
@@ -28,13 +30,13 @@ class Graded:
 
 @dataclass(frozen=True)
 class LevelSpec:
-    code: str
+    code: ScenarioCode
     name: str
     description: str
     level: Literal[2, 3]
     fraud: bool
     # Level 2 uses the typologies a case file can name. Level 3 may use new ones.
-    typology: str
+    typology: ScenarioTypology
     # Scenarios built around trading cannot start before there is a price.
     needs_prices: bool
     build: Callable[[Script], None]
@@ -284,3 +286,8 @@ _SPECS = (
 )
 
 LEVELS: dict[str, LevelSpec] = {spec.code: spec for spec in _SPECS}
+
+AnySpec = ScenarioSpec | LevelSpec
+# Every scenario, level 1 first, in a fixed order (the random mix picks from it).
+SCENARIOS: dict[str, AnySpec] = {**CATALOGUE, **LEVELS}
+TOP_LEVEL = max(spec.level for spec in SCENARIOS.values())

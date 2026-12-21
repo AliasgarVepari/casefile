@@ -451,7 +451,9 @@ def test_the_director_reports_scenarios_starting_and_finishing(clock: FakeClock)
 
 
 def test_scenarios_also_happen_at_random_at_a_low_rate(clock: FakeClock) -> None:
-    stage = Stage(clock, config=ScenarioConfig(random_per_hour=6, max_active=4))
+    # Kept at level 1; moving up is tested in tests/test_scenario_levels.py.
+    config = ScenarioConfig(random_per_hour=6, max_active=4, level_after=0)
+    stage = Stage(clock, config=config)
 
     started: list[Script] = []
     for _ in range(round(10 * 3600 / 1.0)):  # ten hours, a second at a time

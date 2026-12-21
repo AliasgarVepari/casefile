@@ -102,7 +102,12 @@ export function App() {
       )}
 
       <div className="toolbar">
-        <InjectMenu onInjected={onInjected} />
+        <InjectMenu
+          onInjected={onInjected}
+          level={live.status?.scenario_level}
+          levels={live.status?.scenario_levels}
+          nextLevelIn={live.status?.next_level_in}
+        />
         {live.status?.visitor_keys_allowed && (
           <ModelKey
             view={modelKey}

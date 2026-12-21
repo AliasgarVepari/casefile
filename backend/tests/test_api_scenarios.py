@@ -30,9 +30,11 @@ def test_the_menu_lists_every_scenario(tmp_path: Path) -> None:
     with client(tmp_path) as c:
         listed = c.get("/api/scenarios").json()
 
-    assert [s["id"] for s in listed] == CODES
-    assert {s["kind"] for s in listed[:5]} == {"fraud"}
-    assert {s["kind"] for s in listed[5:]} == {"look_alike"}
+    first = [s for s in listed if s["level"] == 1]
+    assert [s["id"] for s in first] == CODES
+    assert {s["kind"] for s in first[:5]} == {"fraud"}
+    assert {s["kind"] for s in first[5:]} == {"look_alike"}
+    assert {s["level"] for s in listed} == {1, 2, 3}  # harder ones: tests/test_scenario_levels.py
     assert all(s["name"] and s["description"] for s in listed)
 
 

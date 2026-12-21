@@ -54,6 +54,8 @@ class ScenarioSpec:
     # Scenarios built around trading cannot start before there is a price.
     needs_prices: bool
     build: Callable[["Script"], None]
+    # Level 1: one rule flags it, graded as the truth would have it (docs/design.md, section 5).
+    level: int = 1
 
 
 class Script:
@@ -94,6 +96,7 @@ class Script:
         return ScenarioRecord(
             run_id=self.run_id,
             scenario=self.spec.code,
+            level=self.spec.level,
             fraud=self.spec.fraud,
             typology=self.spec.typology,
             origin=self.origin,

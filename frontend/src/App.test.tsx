@@ -99,6 +99,9 @@ function status(overrides: Partial<WorldStatus> = {}): WorldStatus {
     on_visitor_key: false,
     your_key: null,
     cases: {},
+    scenario_level: 1,
+    scenario_levels: 3,
+    next_level_in: 20,
     ...overrides,
   };
 }
@@ -551,8 +554,8 @@ test("a rate-limited case says the provider refused", () => {
 test("injecting a scenario hides the hint and opens its case when it arrives", async () => {
   routes["/api/scenarios"] = () =>
     Response.json([
-      { id: "F1", name: "Low-trade cash-out", description: "In and out fast.", kind: "fraud" },
-      { id: "D1", name: "Big winner", description: "Wins then withdraws.", kind: "look_alike" },
+      { id: "F1", name: "Low-trade cash-out", description: "In and out fast.", kind: "fraud", level: 1 },
+      { id: "D1", name: "Big winner", description: "Wins then withdraws.", kind: "look_alike", level: 1 },
     ]);
   routes["/api/scenarios/F1/inject"] = () =>
     Response.json(
@@ -576,8 +579,29 @@ test("injecting a scenario hides the hint and opens its case when it arrives", a
   expect(screen.getByRole("region", { name: "R1 Low-trade cash-out" })).toBeTruthy();
 });
 
+test("the inject menu offers the levels the run has reached and says when the next one opens", async () => {
+  routes["/api/scenarios"] = () =>
+    Response.json([
+      { id: "F1", name: "Low-trade cash-out", description: "", kind: "fraud", level: 1 },
+      { id: "H1", name: "Holiday on a new phone", description: "", kind: "look_alike", level: 2 },
+      { id: "X1", name: "Hedging ring", description: "", kind: "fraud", level: 3 },
+    ]);
+  render(<App />);
+  emit("status", status({ scenario_level: 2, next_level_in: 7 }));
+
+  const button = screen.getByRole("button", { name: "Inject scenario" });
+  await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
+
+  const harder = screen.getByRole("group", { name: "Level 2: the rules grade these wrongly" });
+  expect(harder.textContent).toContain("Holiday on a new phone");
+  expect(screen.queryByRole("group", { name: "Level 3: no rule flags these" })).toBeNull();
+  expect(screen.queryByText(/Hedging ring/)).toBeNull();
+  expect(screen.getByText("Level 2 of 3. Level 3 opens after 7 more scenarios.")).toBeTruthy();
+});
+
 test("the inject menu closes on Escape", async () => {
-  routes["/api/scenarios"] = () => Response.json([{ id: "F1", name: "Low-trade cash-out", description: "", kind: "fraud" }]);
+  routes["/api/scenarios"] = () => Response.json([{ id: "F1", name: "Low-trade cash-out", description: "", kind: "fraud", level: 1 }]);
   render(<App />);
   const button = screen.getByRole("button", { name: "Inject scenario" });
   await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
@@ -590,7 +614,7 @@ test("the inject menu closes on Escape", async () => {
 });
 
 test("a refused injection shows the server's reason", async () => {
-  routes["/api/scenarios"] = () => Response.json([{ id: "F2", name: "Bonus abuse ring", description: "", kind: "fraud" }]);
+  routes["/api/scenarios"] = () => Response.json([{ id: "F2", name: "Bonus abuse ring", description: "", kind: "fraud", level: 1 }]);
   routes["/api/scenarios/F2/inject"] = () =>
     Response.json({ detail: "too many scenarios are already running" }, { status: 409 });
   render(<App />);

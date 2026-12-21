@@ -108,6 +108,45 @@ in charge, and the page labels the prices accordingly.
 | D3 | Traveller | Login from a new country, no credential change, withdrawal to a known place |
 | D4 | Fumbled card | Three failed deposits with the same card, then success |
 
+Those nine are level 1: one rule fires, graded as the truth would have it. Two harder levels
+were written by a Claude Fable 5.2 subagent during development (`levels.py`, `misgraded.py`,
+`unflagged.py`; the app never calls Anthropic):
+
+| ID | Level | Scenario | Truth | Rules |
+|---|---|---|---|---|
+| H1 | 2 | Holiday on a new phone: abroad, two-factor moved, part withdrawn to a new wallet | innocent | R5 high |
+| H2 | 2 | Family of three on one device, each taking the bonus, each trading for themselves | innocent | R2 high |
+| H3 | 2 | The bank declines three cards; the deposit works by e-wallet | innocent | R4 high |
+| H4 | 2 | Mistyped deposit: ten times too much, nine tenths sent back by another known method | innocent | R1 high |
+| H5 | 2 | Card testing with one card, tiny amounts, then a real deposit | fraud | R4 low |
+| H6 | 2 | Takeover through a planted wallet that looks like a known destination | fraud | R5 low |
+| H7 | 2 | Pass-through: a new card pays in, a little trading, nearly all out | fraud | R1 low |
+| H8 | 2 | Mirror pair on one device, stakes a few percent apart | fraud | R2 low, R3 silent |
+| X1 | 3 | Hedging ring: one stake against several smaller ones that nearly add up | fraud | none |
+| X2 | 3 | Structured cash-out: F1 cut into several smaller withdrawals | fraud | none |
+| X3 | 3 | Several unconnected accounts withdraw to one new wallet | fraud | none |
+| X4 | 3 | Takeover on a cloned device, from the victim's own country | fraud | none |
+| X5 | 3 | Card testing scattered over accounts, no card tried twice | fraud | none |
+
+`tests/test_levels.py` plays each among background traffic over four seeds and checks the rules
+do exactly what the table says, that no payload gives the scenario away, and that the fact
+that does give it away (each spec's `tell`) is in the events.
+
+A run starts at level 1 (`SCENARIO_START_LEVEL`) and moves up after `SCENARIO_LEVEL_AFTER`
+scenarios at the current level (default 20, injected or random; 0 keeps it where it is). A new
+world starts again at level 1. The random mix and the inject menu offer the current level and
+below; injecting a higher one is refused with the level it opens at. The status stream carries
+the level and how many scenarios are left before the next. At four random scenarios an hour a
+world reaches level 2 in about five hours, close to the six-hour reset, so on the public site
+the higher levels arrive mostly through visitors' injections.
+
+The answer key names three patterns a case file cannot (`hedging_ring`, `structuring`,
+`multi_accounting`). Level 3 raises no flag, so no investigation needs them; they join the case
+file's typologies, and so the prompt, once a rule proposal catches them (design, section 7).
+Until then level 3 shows only on the scorecard, as missed fraud. The evaluation, fast-forward
+and the recordings stay on level 1. No level 2 or 3 scenario has a recording, so in replay mode
+their flags wait for a live model, and the page says so.
+
 Anything that needs time or randomness takes a `Clock` and a `random.Random`, so the offline
 evaluation is repeatable from one seed.
 

@@ -27,6 +27,11 @@ export type WorldStatus = {
   price_source: PriceSource | null;
   symbols: string[];
   scenarios_running: number;
+  // Scenario levels: the run's current one, how many there are, and how many more scenarios
+  // until the next (null at the top, or when the level is fixed).
+  scenario_level: number;
+  scenario_levels: number;
+  next_level_in: number | null;
   flags_open: number;
   agent: AgentMode;
   model: string | null;
@@ -154,6 +159,8 @@ export type ScenarioInfo = {
   name: string;
   description: string;
   kind: "fraud" | "look_alike";
+  // Offered once the run reaches this level.
+  level: number;
 };
 
 export type Injected = {
