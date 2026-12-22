@@ -325,7 +325,7 @@ This is a demo, not a production system. Going further would take at least the f
 
 ## Built with
 
-**Built with AI.** Claude Code (Claude Opus 5.5 and Claude Fable 5.2) wrote the code, tests and
+**Built with AI.** Claude Code (Claude Opus and Claude Sonnet) wrote the code, tests and
 documentation from the owner's brief; every commit names the model that wrote it. The owner set
 the scope, made the decisions and approved every spend, push and deploy. Which tool did what is
 in the [AI build log](docs/ai-build-log.md). The scope and milestones are in
