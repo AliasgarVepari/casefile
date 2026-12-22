@@ -6,12 +6,23 @@ import { MEMORY_PAGE, type MemoryFilters } from "./store";
 import type {
   Approved,
   Area,
+  BacktestRequest,
+  BacktestResult,
   Change,
+  Collected,
+  Decided,
   Draft,
+  DryRuns,
   Lesson,
   MemoryPage,
   Playbook,
+  Proposal,
+  RoundView,
+  RuleMode,
+  RuleSummary,
+  RuleVersion,
   SettingView,
+  TriggerKind,
   VersionInfo,
 } from "./types";
 
@@ -32,6 +43,12 @@ export const KEYS = {
   settings: ["settings"],
   changes: (area: Area | "") => ["changes", area],
   allChanges: ["changes"],
+  rules: ["rules"],
+  ruleVersions: (ruleId: string) => ["rules", ruleId, "versions"],
+  dryRuns: (ruleId: string) => ["rules", ruleId, "dry-runs"],
+  collected: ["collected"],
+  proposals: ["proposals"],
+  round: ["proposals-round"],
 } as const;
 
 const path = (value: string) => encodeURIComponent(value);
@@ -194,4 +211,143 @@ export function useSaveSetting() {
 
 export function useResetSetting() {
   return useChange(({ name }: { name: string }) => deleteJson<SettingView>(`${BASE}/settings/${path(name)}`), SETTINGS);
+}
+
+// --- rules ---
+
+// How many dry-run hits to show for a rule; the total says how many there were.
+export const DRY_RUNS_SHOWN = 50;
+
+export function useRules() {
+  return useQuery({
+    queryKey: KEYS.rules,
+    queryFn: ({ signal }) => getJson<RuleSummary[]>(`${BASE}/rules`, signal),
+  });
+}
+
+export function useRuleVersions(ruleId: string) {
+  return useQuery({
+    queryKey: KEYS.ruleVersions(ruleId),
+    queryFn: ({ signal }) => getJson<RuleVersion[]>(`${BASE}/rules/${path(ruleId)}/versions`, signal),
+  });
+}
+
+export function useDryRuns(ruleId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: KEYS.dryRuns(ruleId),
+    queryFn: ({ signal }) =>
+      getJson<DryRuns>(`${BASE}/rules/${path(ruleId)}/dry-runs?limit=${DRY_RUNS_SHOWN}`, signal),
+    enabled,
+  });
+}
+
+export function useCollected() {
+  return useQuery({
+    queryKey: KEYS.collected,
+    queryFn: ({ signal }) => getJson<Collected>(`${BASE}/collected`, signal),
+  });
+}
+
+// A rule change can move a setting (a built-in rule's thresholds), add a playbook (a new rule)
+// and is always logged.
+const RULES: QueryKey[] = [KEYS.rules, KEYS.settings, KEYS.playbooks, KEYS.allChanges];
+
+export function useSetRuleMode() {
+  return useChange(
+    ({ ruleId, mode }: { ruleId: string; mode: RuleMode }) =>
+      postJson<RuleVersion>(`${BASE}/rules/${path(ruleId)}/mode`, { mode }),
+    RULES,
+  );
+}
+
+export function useEditRule() {
+  return useChange(
+    ({ ruleId, definition }: { ruleId: string; definition: unknown }) =>
+      putJson<RuleVersion>(`${BASE}/rules/${path(ruleId)}`, { definition }),
+    RULES,
+  );
+}
+
+export function useRestoreRule() {
+  return useChange(
+    ({ ruleId, version }: { ruleId: string; version: number }) =>
+      postJson<RuleVersion>(`${BASE}/rules/${path(ruleId)}/restore`, { version }),
+    RULES,
+  );
+}
+
+// A backtest changes nothing on the server: its result lives in the mutation that asked.
+export function useBacktest() {
+  return useMutation({
+    mutationFn: (request: BacktestRequest) => postJson<BacktestResult>(`${BASE}/backtest`, request),
+  });
+}
+
+// --- rule proposals ---
+
+// While a round runs, look at it every 2 s; otherwise now and then (a round can start by itself).
+export const ROUND_POLL_MS = 2_000;
+const ROUND_IDLE_MS = 30_000;
+
+export function useProposals() {
+  return useQuery({
+    queryKey: KEYS.proposals,
+    queryFn: ({ signal }) => getJson<Proposal[]>(`${BASE}/proposals?limit=200`, signal),
+  });
+}
+
+export function useRound() {
+  return useQuery({
+    queryKey: KEYS.round,
+    queryFn: ({ signal }) => getJson<RoundView>(`${BASE}/proposals/round`, signal),
+    refetchInterval: (query) => (query.state.data?.running ? ROUND_POLL_MS : ROUND_IDLE_MS),
+  });
+}
+
+export function useSetSchedule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ trigger, every }: { trigger: TriggerKind; every: number }) =>
+      putJson<RoundView>(`${BASE}/proposals/schedule`, { trigger, every }),
+    onSuccess: (view) => {
+      client.setQueryData(KEYS.round, view);
+      return client.invalidateQueries({ queryKey: KEYS.allChanges });
+    },
+  });
+}
+
+export function useRunRound() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => postJson<RoundView>(`${BASE}/proposals/run`),
+    // The answer says the round is running, which starts the polling.
+    onSuccess: (view) => {
+      client.setQueryData(KEYS.round, view);
+      return client.invalidateQueries({ queryKey: KEYS.proposals });
+    },
+  });
+}
+
+export type ApproveBody = { definition?: unknown; value?: number; mode?: "live" | "dry_run"; note?: string };
+
+// A decision can add or change a rule, move a setting and add a playbook.
+const DECISIONS: QueryKey[] = [KEYS.proposals, ...RULES];
+
+export function useApproveChange() {
+  return useChange(
+    ({ proposalId, changeId, body }: { proposalId: string; changeId: string; body: ApproveBody }) =>
+      postJson<Decided>(`${BASE}/proposals/${path(proposalId)}/changes/${path(changeId)}/approve`, body),
+    DECISIONS,
+  );
+}
+
+export function useRejectChange() {
+  return useChange(
+    ({ proposalId, changeId, note }: { proposalId: string; changeId: string; note: string }) =>
+      postJson<Decided>(
+        `${BASE}/proposals/${path(proposalId)}/changes/${path(changeId)}/reject`,
+        note ? { note } : {},
+      ),
+    DECISIONS,
+  );
 }

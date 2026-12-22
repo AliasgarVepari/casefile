@@ -6,7 +6,7 @@ import {
   humanise,
   MODE_LABELS,
   RECORDED_RUN_NOTE,
-  RULE_NAMES,
+  ruleName,
   SEVERITY_LABELS,
   STATUS_LABELS,
 } from "../format";
@@ -198,7 +198,7 @@ export function CaseDetail({ file, agent, note, evidence, onEvidence, onCase }: 
     <section className="panel detail" aria-labelledby="detail-title">
       <div className="panel-head">
         <h2 id="detail-title">
-          {flag.rule_id} {RULE_NAMES[flag.rule_id]}
+          {flag.rule_id} {ruleName(flag.rule_id)}
         </h2>
         <span className={`status status-${file.status}`}>{STATUS_LABELS[file.status]}</span>
       </div>

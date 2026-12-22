@@ -247,6 +247,15 @@ def test_a_round_with_no_model_is_kept_saying_why(tmp_path: Path) -> None:
         assert view["problem"] == failed["problem"]
 
 
+def test_a_round_on_request_is_refused_once_the_day_s_rounds_are_used(tmp_path: Path) -> None:
+    settings = fast_settings(tmp_path, proposal_rounds_per_day=0)
+    with TestClient(create_app(settings)) as c:
+        refused = c.post("/api/console/proposals/run")
+        assert refused.status_code == 409
+        assert refused.json()["detail"] == "today's rounds of rule proposals are used up"
+        assert c.get("/api/console/proposals").json() == []
+
+
 def test_the_trigger_starts_a_round_by_itself(tmp_path: Path) -> None:
     c, _ = app(tmp_path, THRESHOLD)
     with c:

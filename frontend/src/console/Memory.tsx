@@ -1,7 +1,7 @@
 import { Fragment, useState, type FormEvent } from "react";
 import { humanise, RULE_NAMES, SEVERITY_LABELS } from "../format";
 import { when } from "./format";
-import { errorText, useMemory } from "./queries";
+import { errorText, useMemory, useRules } from "./queries";
 import { MEMORY_PAGE, useConsole, type MemoryFilters } from "./store";
 import type { MemoryRecord } from "./types";
 
@@ -35,6 +35,8 @@ function Filters() {
   const filters = useConsole((state) => state.memory);
   const filter = useConsole((state) => state.filterMemory);
   const [text, setText] = useState(filters.q);
+  // Every rule, approved ones included; R1 to R5 until the list arrives.
+  const rules = useRules().data?.map((rule) => [rule.rule_id, rule.name] as const) ?? Object.entries(RULE_NAMES);
   const search = (event: FormEvent) => {
     event.preventDefault();
     filter({ q: text });
@@ -45,7 +47,7 @@ function Filters() {
         Rule
         <select value={filters.rule} onChange={(event) => filter({ rule: event.target.value })}>
           <option value="">All rules</option>
-          {Object.entries(RULE_NAMES).map(([id, name]) => (
+          {rules.map(([id, name]) => (
             <option key={id} value={id}>
               {id} {name}
             </option>

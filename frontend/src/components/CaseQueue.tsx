@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { clockTime, RULE_NAMES, SEVERITY_LABELS, STATUS_LABELS } from "../format";
+import { clockTime, ruleName, SEVERITY_LABELS, STATUS_LABELS } from "../format";
 import type { CaseFile } from "../types";
 
 type Props = {
@@ -30,7 +30,7 @@ export const CaseQueue = memo(function CaseQueue({ cases, selected, onSelect }: 
                 <span className={`severity severity-${file.flag.severity}`}>{SEVERITY_LABELS[file.flag.severity]}</span>
                 <span className="case-main">
                   <span className="case-title">
-                    {file.flag.rule_id} {RULE_NAMES[file.flag.rule_id]}
+                    {file.flag.rule_id} {ruleName(file.flag.rule_id)}
                   </span>
                   <span className="mono muted case-accounts">{file.flag.account_ids.join(", ")}</span>
                 </span>

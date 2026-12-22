@@ -7,7 +7,7 @@ import { InjectMenu } from "./components/InjectMenu";
 import { ModelKey } from "./components/ModelKey";
 import { ScorecardPanel } from "./components/ScorecardPanel";
 import { TopBar } from "./components/TopBar";
-import { RECORDED_RUN_NOTE, RULE_NAMES } from "./format";
+import { RECORDED_RUN_NOTE, ruleName } from "./format";
 import { useLive } from "./live";
 import { useModelKey } from "./modelKey";
 import { reloadPage } from "./reload";
@@ -34,7 +34,7 @@ function useAnnouncement(cases: CaseFile[]): string {
     for (const file of cases) {
       const before = seen.current.get(file.case_id);
       if (before !== undefined && before !== file.status && file.status === "awaiting_review") {
-        setText(`${file.flag.rule_id} ${RULE_NAMES[file.flag.rule_id]} case is ready for review.`);
+        setText(`${file.flag.rule_id} ${ruleName(file.flag.rule_id)} case is ready for review.`);
       }
       seen.current.set(file.case_id, file.status);
     }

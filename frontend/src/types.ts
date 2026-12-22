@@ -76,7 +76,8 @@ export type Severity = "low" | "medium" | "high";
 
 export type Flag = {
   flag_id: string;
-  rule_id: "R1" | "R2" | "R3" | "R4" | "R5";
+  // R1 to R5 (code), or N1, N2 and on (rules approved from an AI proposal).
+  rule_id: string;
   account_ids: string[];
   triggering_event_ids: string[];
   severity: Severity;

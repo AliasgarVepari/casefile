@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { humanise, RULE_NAMES, SEVERITY_LABELS } from "../format";
+import { humanise, ruleName, SEVERITY_LABELS } from "../format";
 import { DRAFT_ORDER, DRAFT_STATUS_LABELS, LESSON_MAX_CHARS, PLAYBOOK_TITLES, when } from "./format";
 import { errorText, useApproveDraft, useDrafts, useRejectDraft } from "./queries";
 import { useConsole } from "./store";
@@ -14,8 +14,8 @@ function sorted(drafts: Draft[]): Draft[] {
   });
 }
 
-function ruleName(ruleId: string): string {
-  return `${ruleId} ${RULE_NAMES[ruleId] ?? ""}`.trim();
+function ruleTitle(ruleId: string): string {
+  return `${ruleId} ${ruleName(ruleId)}`;
 }
 
 function DraftList({ drafts, selected }: { drafts: Draft[]; selected: string | null }) {
@@ -68,7 +68,7 @@ function CaseEvidence({ snapshot, drafted }: { snapshot: DraftCase; drafted: boo
       <h4>The flag</h4>
       <p>
         <span className={`severity severity-${flag.severity}`}>{SEVERITY_LABELS[flag.severity]}</span>{" "}
-        {ruleName(flag.rule_id)} · <span className="mono">{flag.flag_id}</span>
+        {ruleTitle(flag.rule_id)} · <span className="mono">{flag.flag_id}</span>
       </p>
       <p>
         <span className="muted small">Reason, written by the rule's code: </span>
@@ -331,7 +331,7 @@ function DraftDetail({ draft }: { draft: Draft | null }) {
         <span className={`status draft-${draft.status}`}>{DRAFT_STATUS_LABELS[draft.status]}</span>
       </div>
       <p className="meta muted">
-        {ruleName(draft.rule_id)} · for playbook {PLAYBOOK_TITLES[draft.playbook] ?? draft.playbook} · drafted{" "}
+        {ruleTitle(draft.rule_id)} · for playbook {PLAYBOOK_TITLES[draft.playbook] ?? draft.playbook} · drafted{" "}
         {when(draft.created_at)} · {draft.model ? `by ${draft.model}${tokens}` : "no model wrote it"}
       </p>
 

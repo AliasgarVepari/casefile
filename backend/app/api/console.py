@@ -559,6 +559,8 @@ async def proposal_schedule(body: ScheduleChange, request: Request) -> RoundView
 @router.post("/proposals/run", status_code=202)
 async def run_proposals(request: Request) -> RoundView:
     console = _console(request)
+    if console.proposal_budget.remaining() <= 0:
+        raise HTTPException(409, "today's rounds of rule proposals are used up")
     if not console.start_round("manual", _runtime(request)):
         raise HTTPException(409, "a round of rule proposals is already running")
     return await _round_view(console)

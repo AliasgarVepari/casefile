@@ -2,7 +2,7 @@
 
 Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory),
 M11 (fast-forward, simulated reviewer, seed), M12 (scenario levels), M13 (playbooks,
-lesson drafts, the console).
+lesson drafts, the console), M14 (rules as data, rule proposals).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes
@@ -285,6 +285,20 @@ rule. Each change comes with:
 A person approves, edits or rejects each change separately. An approved change can run first
 in dry-run mode (it records what it would flag without raising flags) before it goes live.
 
+**As built (M14).** The details are in `docs/architecture.md` ("Rules as data", "Rule
+proposals"). Where it differs from the above:
+
+- Only a new rule has a dry run. A threshold change or a switch-off takes effect when approved.
+- R1 to R5's thresholds stay console settings; their version history records each change.
+- "Fraud" in a backtest means a case on the same accounts was decided fraud, by a person or by
+  the investigator alone; the app never reads the simulator's answers. Most of a new rule's
+  matches were never investigated, and the console says so.
+- The language catches X2 to X5 among background traffic with no false alarm. It cannot single
+  out the hedging ring (X1): that needs "the same accounts, round after round".
+- A "Run a round now" button was built (open question 1), so a round can be shown without
+  waiting for the trigger. It uses a round of the day's allowance and a live investigation.
+  Remove it if the owner prefers triggers only.
+
 ### Proposal library and merging
 
 Every proposal is kept in a proposal library. When a round runs while earlier proposals are
@@ -368,6 +382,7 @@ scenarios need recordings of their own.
 ## 13. Open questions
 
 1. Should the console have a "Run now" button that starts a rule-proposal round immediately?
+   (Built in M14, pending the owner's answer.)
 2. Should the simulated reviewer's mistakes be random, or biased toward one kind of case?
 3. On the public site, lessons and settings changed by visitors are lost when Render restarts
    the app. Is that acceptable, or should the console be read-only there?

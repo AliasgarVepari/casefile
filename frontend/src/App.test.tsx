@@ -298,6 +298,21 @@ test("a case appears in the queue and opens its case file", () => {
   expect(screen.getByTestId("case-mode").textContent).toBe("Scripted run (test model)");
 });
 
+test("a case from a rule approved from an AI proposal shows in the queue and opens", () => {
+  render(<App />);
+  emit("status", status());
+
+  const flag = { ...FLAG, rule_id: "N1", reason: "Structured cash-out. withdrawal_requested events: 3." };
+  const report = { ...caseFile().report!, typology: "structuring" };
+  emit("case", caseFile({ flag, report }));
+
+  const row = screen.getByRole("button", { name: /N1 Approved rule/ });
+  fireEvent.click(row);
+  const detail = screen.getByRole("region", { name: "N1 Approved rule" });
+  expect(detail.textContent).toContain("Structured cash-out. withdrawal_requested events: 3.");
+  expect(detail.textContent).toContain("Structuring");
+});
+
 test.each([
   ["recorded", null, "Recorded run"],
   ["live", "gemini-4-hydrogen", "Live run · gemini-4-hydrogen"],

@@ -93,6 +93,17 @@ flowchart LR
   playbook version that can be restored. The console also holds the settings (budgets,
   scenarios, every detection threshold, applied at once), the memory and a change log. It has
   no login, so anyone who can open the site can change these.
+- **Rule proposals.** Every event and case outcome is kept, up to a cap, for the AI to read.
+  When its trigger is due (every 30 days by default, or after a number of events or cases), or
+  when someone asks in the console, the AI looks for fraud the rules miss and proposes new
+  rules, changed thresholds or rules switched off. New rules are written in a small language
+  that code checks: it can count fingerprints and accounts but never name one. Code backtests
+  every change over what was collected and counts what it would flag, and how much of that a
+  person, or only the investigator, has called fraud. A person approves, edits or rejects each
+  change; a new rule can run in dry run first, recording what it would flag. Proposals still
+  waiting when a new round runs are merged into it, with conflicts stated. The language catches
+  four of the five patterns no built-in rule flags; a hedging ring spread over busy symbols it
+  cannot single out.
 - **Review.** Only a person's approval applies the recommended action, to the simulated
   account. Events are never edited.
 
@@ -255,6 +266,12 @@ why and reloads into the new world.
   scenarios are recorded.
 - **Only Gemini has been run for real.** A visitor's key may also be for OpenAI, Anthropic or
   DeepSeek, but those three clients have only met stand-ins, never the real model.
+- **Lesson drafts and rule proposals have not met the real model.** Both are tested only with a
+  scripted stand-in. Whether Gemini drafts useful lessons, or finds the level 3 patterns by
+  itself, is untested.
+- **Backtests know little about fraud.** They count what a change would flag, but whether it was
+  fraud is known only where a case on the same accounts was decided. A new rule's matches were
+  mostly never investigated, so the backtest shows how much it flags, not how often it is right.
 - **Visitors are told apart by connection address.** Behind a proxy, every visitor would share
   one inject allowance until forwarded addresses are handled.
 

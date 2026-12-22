@@ -91,6 +91,14 @@ export const RULE_NAMES: Record<string, string> = {
   R5: "Account takeover",
 };
 
+// The name to show after a rule's ID. R1 to R5 are code; N1, N2 and on are rules a person
+// approved from an AI proposal, whose names live in the console, not in the flag.
+export const APPROVED_RULE = "Approved rule";
+
+export function ruleName(ruleId: string): string {
+  return RULE_NAMES[ruleId] ?? (/^N\d+$/.test(ruleId) ? APPROVED_RULE : "Rule");
+}
+
 export function humanise(value: string): string {
   const text = value.replaceAll("_", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);

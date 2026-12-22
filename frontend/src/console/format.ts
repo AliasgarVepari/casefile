@@ -1,5 +1,5 @@
 // Wording shared by the console's sections.
-import type { Area, DraftStatus, Lesson } from "./types";
+import type { Area, Cause, ChangeKind, ChangeStatus, DraftStatus, Known, Lesson, ProposalStatus, RuleMode, TriggerKind } from "./types";
 
 // The playbooks the backend keeps (app/learning/playbooks.py), in its order.
 export const PLAYBOOK_TITLES: Record<string, string> = {
@@ -50,4 +50,78 @@ export function plainValue(value: unknown): string {
 
 export function settingNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(6)));
+}
+
+// --- rules and proposals ---
+
+export const RULE_MODE_LABELS: Record<RuleMode, string> = {
+  live: "Live",
+  dry_run: "Dry run",
+  off: "Off",
+};
+
+export const CHANGE_KIND_LABELS: Record<ChangeKind, string> = {
+  new_rule: "New rule",
+  edit_rule: "Edit a rule",
+  threshold: "Change a threshold",
+  switch_off: "Switch a rule off",
+};
+
+export const CHANGE_STATUS_LABELS: Record<ChangeStatus, string> = {
+  waiting: "Waiting for a person",
+  approved: "Approved",
+  rejected: "Rejected",
+  merged: "Merged",
+};
+
+export const PROPOSAL_STATUS_LABELS: Record<ProposalStatus, string> = {
+  waiting: "Waiting for a person",
+  decided: "Decided",
+  merged: "Merged",
+  failed: "Failed",
+};
+
+export const TRIGGER_LABELS: Record<TriggerKind, string> = {
+  time: "By time",
+  events: "By total events",
+  investigated: "By investigated cases",
+  reviewed: "By reviewed cases",
+};
+
+export const CAUSE_LABELS: Record<Cause, string> = { ...TRIGGER_LABELS, manual: "Run by hand" };
+
+// What is known about a flagged group, from a case on the same accounts.
+export const KNOWN_LABELS: Record<Known, string> = {
+  person_fraud: "A person decided: fraud",
+  person_not_fraud: "A person decided: not fraud",
+  ai_fraud: "The investigator alone: fraud",
+  ai_not_fraud: "The investigator alone: not fraud",
+  not_investigated: "Never investigated",
+};
+
+// A count with its noun, singular or plural.
+export function count(value: number, one: string, many = `${one}s`): string {
+  return `${value.toLocaleString("en")} ${value === 1 ? one : many}`;
+}
+
+// A definition typed as JSON: the value, or why it does not parse. Code on the server checks the
+// rest and lists every problem.
+export type Parsed = { ok: true; value: unknown } | { ok: false; error: string };
+
+export function parseJson(text: string): Parsed {
+  try {
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch (error) {
+    return { ok: false, error: `Not valid JSON: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+export function asJson(value: unknown): string {
+  return JSON.stringify(value, null, 2);
+}
+
+// Arguments on one line, cut short when long.
+export function compactJson(value: unknown, max = 240): string {
+  const text = JSON.stringify(value) ?? "";
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }

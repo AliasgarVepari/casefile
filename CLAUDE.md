@@ -3,7 +3,9 @@
 Demo AI fraud and risk investigator for an online trading platform. Scope, milestones and
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
 change. Current state: M0 to M9 done (scaffold, event backbone, market data, scenarios and ground
-truth, detection, agent, UI, review and scorecard, demo hardening, write-up, deploy). The
+truth, detection, agent, UI, review and scorecard, demo hardening, write-up, deploy), and
+M10 to M14 of `docs/design.md` (memory, fast-forward, scenario levels, playbooks and the
+console, rule proposals); M15 (recordings and write-up) is next. The
 site is live at https://casefile-jxrp.onrender.com. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
 detail and the design decisions. Keep both current when behaviour changes. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
@@ -57,6 +59,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
   - `detection` — `Detector` (rules R1 to R5 in `rules.py`, a rolling `History` in event time,
     deduplication), `DetectionConfig` (every threshold and window), and the bus `worker.py`.
     Flags go out on the `FLAGS` topic and into the `flags` table; `GET /api/flags` lists them.
+    Rules approved from proposals (N1 and on) are data: `language.py` (the rule language and
+    `check_definition`, the only way a definition gets in) and `data_rules.py` (runs them; a
+    rule in dry run only records what it would flag). Any rule can be switched off.
   - `agent` — the investigator. `tools.py` (six read-only tools; each returns event IDs and a
     one-line trace summary), `prompts.py` (system prompt, `submit_case_file` schema, the opening
     message built only from the flag's code-generated fields), `loop.py` (`Investigator`: 12
@@ -75,11 +80,18 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     `CASES` topic), `playbooks.py` (versioned lessons per rule and a general playbook,
     `check_lesson`, the prompt section), `drafts.py` (`LessonDrafter`: an AI lesson draft for
     each rejected case, with a snapshot of what it was shown), `changes.py` (the change log),
-    `seed.py`. Blind like `detection` and `agent`. The live investigator must call the memory
+    `seed.py`. Rule proposals (M14): `collected.py` (every event, account and case outcome,
+    capped, for proposals and backtests), `rules.py` (`RuleStore`: every rule's versions and
+    mode, dry-run hits), `backtest.py` (replays the collected events through the `Detector`
+    before and after a change; fraud is known only from decided cases), `explore.py` (the
+    proposer's read-only views) and `proposals.py` (a round: the model explores, tests and
+    submits; code checks and backtests each change; waiting proposals are merged, conflicts
+    stated; the trigger schedule). Blind like `detection` and `agent`. The live investigator must call the memory
     tool before submitting and gets the playbooks in its prompt; the replay investigator keeps
     the six tools and the prompt its recordings were made with.
   - `console` — `Console` (built once in the app's lifespan, given to every world: playbooks,
-    drafts, settings, change log) and `settings.py` (every setting the console can change, its
+    drafts, settings, rules, collected data, proposals, change log; approving a proposed change
+    applies it here) and `settings.py` (every setting the console can change, its
     range and how it applies to a running world; overrides live in `learning.db`).
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
     at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
@@ -107,7 +119,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     (`InjectLimit`: one inject per visitor every 20 s, six a minute overall);
     `model_key.py` (`PUT` / `DELETE /api/model-key/{visitor}`: lend or delete a visitor's key;
     no response ever repeats the key); `console.py` (`/api/console`: settings, playbooks,
-    lesson drafts, memory, change log; no login, by the owner's decision).
+    lesson drafts, memory, rules, backtests, proposals, change log; no login, by the owner's
+    decision).
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
   `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`). `Root.tsx` picks the live view or,
@@ -208,8 +221,12 @@ written straight to their own table, never published on the bus.
   `gemini_api_key=None`.
 - Text from the world (display names, payloads) reaches the model only inside tool results,
   never in the system prompt or the opening message. Keep tool summaries free of it too.
-  `tests/test_prompt_injection.py` checks this. The one exception is a playbook lesson, which a
-  person wrote or approved and `check_lesson` checked (no IDs, fingerprints, addresses or names).
+  `tests/test_prompt_injection.py` checks this. The exceptions are a playbook lesson, which a
+  person wrote or approved and `check_lesson` checked (no IDs, fingerprints, addresses or names),
+  and an approved rule's name, description and conditions, which `check_definition` checked.
+- A rule definition describes a pattern, never a customer: fingerprints, addresses, countries,
+  symbols and accounts can be counted (`distinct`), never tested. Backtest figures come from
+  code only; the AI's own numbers are never shown as statistics.
 - Gemini goes through `google-genai`'s Interactions API in stateless mode (`store=False`); the
   model's steps are sent back unchanged. The SDK's own retries are off: a 429 is final and the
   case becomes `rate_limited`. The SDKs and FastAPI's test client use `httpx2`, not `httpx`.

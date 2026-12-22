@@ -5,7 +5,9 @@ import { ChangeLog } from "./ChangeLog";
 import { LessonQueue } from "./LessonQueue";
 import { Memory } from "./Memory";
 import { Playbooks } from "./Playbooks";
+import { Proposals } from "./Proposals";
 import { newConsoleClient } from "./queries";
+import { Rules } from "./Rules";
 import { Settings } from "./Settings";
 import { TABS, useConsole, type Tab } from "./store";
 
@@ -62,6 +64,8 @@ function Tabs() {
 const SECTIONS: Record<Tab, () => JSX.Element> = {
   lessons: LessonQueue,
   playbooks: Playbooks,
+  rules: Rules,
+  proposals: Proposals,
   memory: Memory,
   settings: Settings,
   changes: ChangeLog,
@@ -77,8 +81,8 @@ function Section() {
   );
 }
 
-// The console (docs/design.md, section 8): settings, playbooks, lesson drafts, memory and the
-// change log. No login, by the owner's decision.
+// The console (docs/design.md, section 8): settings, playbooks, lesson drafts, rules, rule
+// proposals, memory and the change log. No login, by the owner's decision.
 export function Console({ client }: { client?: QueryClient }) {
   const [own] = useState(() => client ?? newConsoleClient());
   return (
