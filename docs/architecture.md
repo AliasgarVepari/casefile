@@ -247,6 +247,9 @@ How the key is handled:
   `/api/stream?visitor=<id>`. `PUT /api/model-key/<id>` is refused unless that stream is open,
   and the key is forgotten when the visitor's last stream closes. The browser keeps the key in
   session storage (gone when the tab closes) and lends it again each time the stream reopens.
+  The console opens its own quiet stream (`quiet=true`: status and case changes only) and shows
+  the same key panel, so a key survives the move from the live view to the console in one tab,
+  and AI lesson drafts and rounds of rule proposals can run on it.
 - **For one of four providers.** The visitor says which: Gemini, OpenAI, Anthropic or DeepSeek
   (owner's request, 14 Dec 2026). Each has its own client behind the same `LLMClient`
   interface, its own model (a setting) and that model's list prices, which the scorecard uses

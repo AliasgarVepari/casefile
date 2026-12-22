@@ -8,7 +8,7 @@ const BACKLOG = 50;
 // A refused stream (503 while the world is being replaced, or too many streams open) is not
 // retried by the browser, so the page tries again after this long.
 export const RECONNECT_MS = 5_000;
-const CLOSED = 2; // EventSource.CLOSED
+export const CLOSED = 2; // EventSource.CLOSED
 
 export type Connection = "connecting" | "open" | "reconnecting";
 

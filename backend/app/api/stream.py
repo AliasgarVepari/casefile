@@ -6,14 +6,16 @@ events per second) is sent on connecting and then every few seconds, so the page
 something at once and notices if the stream stalls.
 
 Message kinds: `status`, `event`, `tick`, `flag`, `case`. The data line is the JSON of the
-same model the REST endpoints return. When the world stops (a reset, or the server stopping) a
-last `reset` message says why, `{"reason": ...}`, and the stream ends.
+same model the REST endpoints return. A quiet stream (`quiet=true`, the console's) carries
+only `status` and `case`: enough to hold the visitor's key and to hear when the world ends.
+When the world stops (a reset, or the server stopping) a last `reset` message says why,
+`{"reason": ...}`, and the stream ends.
 """
 
 import asyncio
 import itertools
 import json
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Collection
 from typing import Annotated, Any
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -33,6 +35,7 @@ _TOPICS: tuple[tuple[str, Topic[Any]], ...] = (
     ("flag", FLAGS),
     ("case", CASES),
 )
+QUIET = ("case",)
 _browser_numbers = itertools.count(1)
 
 
@@ -64,7 +67,10 @@ async def sse_messages(
     status_every_s: float = 2.0,
     max_queue: int = 200,
     ended: Callable[[], str] = lambda: "the server is restarting",
+    kinds: Collection[str] | None = None,
 ) -> AsyncIterator[str]:
+    """`kinds` limits the message kinds besides status (all of them when None). Keep at least
+    one: the stream learns that the world has ended from its subscriptions closing."""
     browser = next(_browser_numbers)
     subscriptions = [
         (
@@ -72,6 +78,7 @@ async def sse_messages(
             bus.subscribe(topic, name=f"browser-{browser}-{kind}", lossy=True, max_queue=max_queue),
         )
         for kind, topic in _TOPICS
+        if kinds is None or kind in kinds
     ]
     outbox: asyncio.Queue[str | None] = asyncio.Queue(maxsize=max_queue)
 
@@ -116,10 +123,13 @@ def personal_status(
 
 @router.get("/stream")
 async def stream(
-    request: Request, visitor: Annotated[str | None, Query(max_length=64)] = None
+    request: Request,
+    visitor: Annotated[str | None, Query(max_length=64)] = None,
+    quiet: bool = False,
 ) -> StreamingResponse:
     """`visitor` is a random ID the page makes up. A key the visitor lends is tied to it and
-    forgotten when their last stream closes."""
+    forgotten when their last stream closes. The console opens a quiet one, so a key lent from
+    the live page and lent again from the console outlives the move between them."""
     runtime: Runtime | None = getattr(request.app.state, "runtime", None)
     if runtime is None:
         raise HTTPException(503, "the world is not running")
@@ -138,6 +148,7 @@ async def stream(
                 runtime.bus,
                 personal_status(runtime.status, keys, visitor),
                 ended=lambda: runtime.ended_because,
+                kinds=QUIET if quiet else None,
             ):
                 yield message
         finally:

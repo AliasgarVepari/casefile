@@ -76,6 +76,26 @@ async def test_flags_and_cases_are_streamed_too() -> None:
     await stream.aclose()
 
 
+async def test_a_quiet_stream_carries_status_and_cases_only(clock: FakeClock) -> None:
+    """The console's stream: it holds the visitor's key and hears when the world ends, without
+    the traffic of events and prices it does not show."""
+    from tests.test_case_store import case
+
+    bus = InMemoryBus()
+    stream = sse_messages(bus, Status, status_every_s=60, kinds=("case",))
+    assert parse(await anext(stream))[0] == "status"
+    assert bus.subscribers(EVENTS) == 0
+    assert bus.subscribers(TICKS) == 0
+
+    one = case(1)
+    await bus.publish(CASES, one)
+    assert (await take(stream, "case"))["case_id"] == "case_1"
+
+    await bus.close()
+    async with asyncio.timeout(2):
+        assert parse(await anext(stream))[0] == "reset"
+
+
 async def test_status_repeats() -> None:
     stream = sse_messages(InMemoryBus(), Status, status_every_s=0.05)
 

@@ -1,11 +1,15 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { useRef, useState, type JSX, type KeyboardEvent } from "react";
 import { Footer } from "../components/Footer";
+import { ModelKey } from "../components/ModelKey";
+import { useModelKey } from "../modelKey";
+import { newVisitorId } from "../visitor";
 import { ChangeLog } from "./ChangeLog";
 import { LessonQueue } from "./LessonQueue";
 import { Memory } from "./Memory";
 import { Playbooks } from "./Playbooks";
 import { Proposals } from "./Proposals";
+import { useQuietStream } from "./keyStream";
 import { newConsoleClient } from "./queries";
 import { Rules } from "./Rules";
 import { Settings } from "./Settings";
@@ -81,6 +85,28 @@ function Section() {
   );
 }
 
+// A visitor's own model key, as on the live view: AI lesson drafts and rounds of rule
+// proposals need a model, and the public site has no key of its own.
+function YourKey() {
+  const [visitor] = useState(newVisitorId);
+  const { connection, status } = useQuietStream(visitor);
+  const view = useModelKey(visitor, connection, status?.your_key ?? null);
+  if (!status?.visitor_keys_allowed) return null;
+  return (
+    <div className="console-key">
+      <ModelKey
+        view={view}
+        providers={status.visitor_key_providers ?? []}
+        investigations={status.visitor_key_investigations}
+      />
+      <p className="hint">
+        While this page is open, AI lesson drafts and rounds of rule proposals run on it too, each using one of its
+        investigations.
+      </p>
+    </div>
+  );
+}
+
 // The console (docs/design.md, section 8): settings, playbooks, lesson drafts, rules, rule
 // proposals, memory and the change log. No login, by the owner's decision.
 export function Console({ client }: { client?: QueryClient }) {
@@ -98,6 +124,7 @@ export function Console({ client }: { client?: QueryClient }) {
           There is no login: anyone who can open this site can change these settings, lessons and rules.
           Every change is recorded in the change log.
         </p>
+        <YourKey />
         <main className="console-main">
           <Tabs />
           <Section />

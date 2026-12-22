@@ -628,3 +628,65 @@ test("a change made in one section refreshes the change log", async () => {
   });
   await waitFor(() => expect(gets("/api/console/changes?limit=200")).toBeGreaterThanOrEqual(2));
 });
+
+// --- the visitor's own model key ---
+
+class OpenEventSource {
+  static last: OpenEventSource | null = null;
+  url: string;
+  readyState = 0;
+  onopen: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  listeners: Record<string, ((message: MessageEvent<string>) => void)[]> = {};
+  constructor(url: string) {
+    this.url = url;
+    OpenEventSource.last = this;
+  }
+  addEventListener(kind: string, listener: (message: MessageEvent<string>) => void) {
+    (this.listeners[kind] ??= []).push(listener);
+  }
+  close() {}
+  open() {
+    this.readyState = 1;
+    this.onopen?.();
+  }
+  emit(kind: string, data: unknown) {
+    for (const listener of this.listeners[kind] ?? []) listener({ data: JSON.stringify(data) } as MessageEvent<string>);
+  }
+}
+
+const KEY_STATUS = {
+  visitor_keys_allowed: true,
+  visitor_key_providers: [{ id: "gemini", label: "Gemini", model: "gemini-4-hydrogen" }],
+  visitor_key_investigations: 50,
+  your_key: null,
+};
+
+test("the console holds the tab's model key, so drafts and proposal rounds can run on it", async () => {
+  vi.stubGlobal("EventSource", OpenEventSource);
+  window.sessionStorage.setItem("casefile.modelKey", "AIza-a-key-the-visitor-lent-earlier");
+  window.sessionStorage.setItem("casefile.modelKeyProvider", "gemini");
+  routes["GET /api/console/drafts"] = () => Response.json([]);
+  try {
+    renderConsole();
+    const stream = OpenEventSource.last!;
+    // A quiet stream: status and cases only, under this page's own visitor ID.
+    const visitor = /^\/api\/stream\?visitor=([\w-]+)&quiet=true$/.exec(stream.url)?.[1];
+    expect(visitor).toBeTruthy();
+
+    routes[`PUT /api/model-key/${visitor}`] = () =>
+      Response.json({ active: true, provider: "Gemini", model: "gemini-4-hydrogen", left: 49, note: null });
+    act(() => stream.open());
+    await waitFor(() => expect(sent("PUT", `/api/model-key/${visitor}`)).toHaveLength(1));
+    expect(sent("PUT", `/api/model-key/${visitor}`)[0]?.body).toEqual({
+      key: "AIza-a-key-the-visitor-lent-earlier",
+      provider: "gemini",
+    });
+
+    act(() => stream.emit("status", KEY_STATUS));
+    expect(await screen.findByRole("button", { name: "Use your own model key" })).toBeTruthy();
+    expect(screen.getByText(/lesson drafts and rounds of rule proposals run on it/)).toBeTruthy();
+  } finally {
+    window.sessionStorage.clear();
+  }
+});

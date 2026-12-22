@@ -946,6 +946,19 @@ button.ghost {
   margin-left: auto;
 }
 
+.console-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.console-key .hint {
+  margin: 0;
+}
+
 .console-notice {
   margin: 0;
   padding: var(--space-2) var(--space-4);

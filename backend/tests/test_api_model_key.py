@@ -251,3 +251,19 @@ def test_the_site_takes_keys_for_the_four_major_providers(tmp_path: Path) -> Non
     client = models["deepseek"].client(KEY)
     assert (client.model, client.mode) == ("deepseek-v4-pro", "live")
     assert hasattr(client, "max_wait_s")
+
+
+def test_a_round_of_proposals_runs_on_a_visitor_s_key(tmp_path: Path) -> None:
+    """The public site has no key of its own. A visitor who lends theirs (from the console's
+    own quiet stream, say) pays for a round of rule proposals too."""
+    from tests.test_console_rules import THRESHOLD, everyone
+
+    models = Models(client=ScriptedLLM(everyone(THRESHOLD)))
+    with app(tmp_path, models) as c:
+        connected(c)
+        assert c.put(URL, json={"key": KEY}).status_code == 200
+        assert c.post("/api/console/proposals/run").status_code == 202
+        done = wait_for(lambda: next(iter(c.get("/api/console/proposals").json()), None))
+
+    assert done["status"] != "failed", done.get("problem")
+    assert models.made == [KEY]

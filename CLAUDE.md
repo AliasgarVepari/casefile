@@ -5,7 +5,7 @@ acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before
 change. Current state: M0 to M9 done (scaffold, event backbone, market data, scenarios and ground
 truth, detection, agent, UI, review and scorecard, demo hardening, write-up, deploy), and
 M10 to M15 of `docs/design.md` (memory, fast-forward, scenario levels, playbooks and the
-console, rule proposals, recordings). Nothing of M10 to M15 is pushed or deployed yet. The
+console, rule proposals, recordings), pushed and deployed. The
 site is live at https://casefile-jxrp.onrender.com. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
 detail and the design decisions. Keep both current when behaviour changes. `docs/ai-build-log.md` lists which AI tools built the project and what each did (the hackathon asks for it): add to it when a new tool is used. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
@@ -115,8 +115,8 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     reason from the case's features). `learning/seed.py` loads the committed seed into an
     empty memory at startup.
   - `api/` — one router per resource. `stream.py` is `GET /api/stream`, server-sent events
-    (status every 2 s, events, ticks, case changes, then `reset` when the world ends), capped at
-    `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
+    (status every 2 s, events, ticks, case changes, then `reset` when the world ends; with
+    `quiet=true`, the console's, status and cases only), capped at `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
     (`InjectLimit`: one inject per visitor every 20 s, six a minute overall);
     `model_key.py` (`PUT` / `DELETE /api/model-key/{visitor}`: lend or delete a visitor's key;
     no response ever repeats the key); `console.py` (`/api/console`: settings, playbooks,
