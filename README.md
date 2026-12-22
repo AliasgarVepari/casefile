@@ -325,8 +325,20 @@ This is a demo, not a production system. Going further would take at least the f
 
 ## Built with
 
-Python 3.12, FastAPI, SQLAlchemy (SQLite), React, Vite and TypeScript, with Google Gemini as the
-model. The scope and milestones are in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+**Built with AI.** Claude Code (Claude Opus 5.5 and Claude Fable 5.2) wrote the code, tests and
+documentation from the owner's brief; every commit names the model that wrote it. The owner set
+the scope, made the decisions and approved every spend, push and deploy. Which tool did what is
+in the [AI build log](docs/ai-build-log.md). The scope and milestones are in
+[PROJECT_BRIEF.md](PROJECT_BRIEF.md).
+
+**Open-source software used.** Backend: Python 3.12, FastAPI, Uvicorn, SQLAlchemy with
+aiosqlite (SQLite), Pydantic Settings, websockets, prometheus-client, and the `google-genai`,
+`openai` and `anthropic` SDKs; uv, pytest, Ruff and httpx2 for development. Frontend: React,
+Vite, TypeScript, TanStack Query and Zustand; Vitest, Testing Library and jsdom for tests. The
+diagram above is Mermaid.
+
+**Services.** Google Gemini as the model, Deriv's public API for market prices, Render for
+hosting, and an AWS Lambda that keeps the free instance awake.
 
 Independent demo. All accounts and transactions are synthetic. Not affiliated with Deriv.
 Market prices from Deriv's public API.

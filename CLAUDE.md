@@ -7,7 +7,7 @@ truth, detection, agent, UI, review and scorecard, demo hardening, write-up, dep
 M10 to M15 of `docs/design.md` (memory, fast-forward, scenario levels, playbooks and the
 console, rule proposals, recordings). Nothing of M10 to M15 is pushed or deployed yet. The
 site is live at https://casefile-jxrp.onrender.com. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
-detail and the design decisions. Keep both current when behaviour changes. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
+detail and the design decisions. Keep both current when behaviour changes. `docs/ai-build-log.md` lists which AI tools built the project and what each did (the hackathon asks for it): add to it when a new tool is used. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
 
 ## Commands
