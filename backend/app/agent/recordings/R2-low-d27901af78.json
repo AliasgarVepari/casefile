@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:45:28.273771Z",
+ "recorded_at": "2026-12-22T05:46:05.260626Z",
  "flag": {
   "flag_id": "flg_01KT16JSZ4F4F64T",
   "rule": "R2 linked new accounts",
@@ -22,6 +22,190 @@
    "text": "",
    "tool_calls": [
     {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16JSZ4F4F64T"
+     }
+    }
+   ],
+   "input_tokens": 2291,
+   "output_tokens": 235,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT4EJTMWD3J76G",
+      "similarity": 1.0,
+      "severity": "low",
+      "flag_reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+      "features": {
+       "account_age_days": 684.216,
+       "accounts": 2.0,
+       "amount": 0.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 5.9,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the linked accounts took no bonuses and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2QMWY4DTMZ6G",
+      "similarity": 1.0,
+      "severity": "low",
+      "flag_reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+      "features": {
+       "account_age_days": 699.553,
+       "accounts": 2.0,
+       "amount": 0.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 5.8,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the linked accounts took no bonuses and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT5V75NW2TKSSY",
+      "similarity": 0.999,
+      "severity": "low",
+      "flag_reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+      "features": {
+       "account_age_days": 601.974,
+       "accounts": 2.0,
+       "amount": 0.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 3.7,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the linked accounts took no bonuses and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2JGBA4D6TW7H",
+      "similarity": 0.999,
+      "severity": "low",
+      "flag_reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+      "features": {
+       "account_age_days": 599.96,
+       "accounts": 2.0,
+       "amount": 0.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 4.9,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the linked accounts took no bonuses and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT48JKRRAZ7T3H",
+      "similarity": 0.998,
+      "severity": "low",
+      "flag_reason": "2 accounts used the same device within 300s; 1 of them opened in that time and 0 collected a signup bonus.",
+      "features": {
+       "account_age_days": 549.993,
+       "accounts": 2.0,
+       "amount": 0.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 4.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the linked accounts took no bonuses and no money left the account.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
      "name": "get_account_profile",
      "arguments": {
       "account_id": "acc_000058"
@@ -34,20 +218,32 @@
      }
     },
     {
-     "name": "get_linked_accounts",
+     "name": "get_transactions",
      "arguments": {
       "account_id": "acc_000058"
      }
     },
     {
-     "name": "get_linked_accounts",
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_login_history",
      "arguments": {
       "account_id": "acc_000061"
      }
     }
    ],
-   "input_tokens": 1940,
-   "output_tokens": 485,
+   "input_tokens": 4085,
+   "output_tokens": 477,
    "name": "",
    "content": {},
    "is_error": false
@@ -110,33 +306,15 @@
    "tool_calls": [],
    "input_tokens": null,
    "output_tokens": null,
-   "name": "get_linked_accounts",
+   "name": "get_transactions",
    "content": {
     "account_id": "acc_000058",
-    "links": [
-     {
-      "account_id": "acc_000061",
-      "shared": "device",
-      "value": "dev_fp_6984d4",
-      "their_event_ids": [
-       "evt_01KT16JSZ4F4F64S"
-      ],
-      "own_event_ids": [
-       "evt_01KT16JPMWCQHBNR"
-      ]
-     },
-     {
-      "account_id": "acc_000061",
-      "shared": "ip",
-      "value": "10.6.213.222",
-      "their_event_ids": [
-       "evt_01KT16JSZ4F4F64S"
-      ],
-      "own_event_ids": [
-       "evt_01KT16JPMWCQHBNR"
-      ]
-     }
-    ],
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
     "truncated": false
    },
    "is_error": false
@@ -147,82 +325,17 @@
    "tool_calls": [],
    "input_tokens": null,
    "output_tokens": null,
-   "name": "get_linked_accounts",
+   "name": "get_transactions",
    "content": {
     "account_id": "acc_000061",
-    "links": [
-     {
-      "account_id": "acc_000058",
-      "shared": "device",
-      "value": "dev_fp_6984d4",
-      "their_event_ids": [
-       "evt_01KT16JPMWCQHBNR"
-      ],
-      "own_event_ids": [
-       "evt_01KT16JSZ4F4F64S"
-      ]
-     },
-     {
-      "account_id": "acc_000058",
-      "shared": "ip",
-      "value": "10.6.213.222",
-      "their_event_ids": [
-       "evt_01KT16JPMWCQHBNR"
-      ],
-      "own_event_ids": [
-       "evt_01KT16JSZ4F4F64S"
-      ]
-     }
-    ],
+    "transactions": [],
+    "totals": {
+     "deposited": 0.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 0.0
+    },
     "truncated": false
    },
-   "is_error": false
-  },
-  {
-   "kind": "model",
-   "text": "",
-   "tool_calls": [
-    {
-     "name": "get_login_history",
-     "arguments": {
-      "account_id": "acc_000058"
-     }
-    },
-    {
-     "name": "get_login_history",
-     "arguments": {
-      "account_id": "acc_000061"
-     }
-    },
-    {
-     "name": "get_transactions",
-     "arguments": {
-      "account_id": "acc_000058"
-     }
-    },
-    {
-     "name": "get_transactions",
-     "arguments": {
-      "account_id": "acc_000061"
-     }
-    },
-    {
-     "name": "get_trades",
-     "arguments": {
-      "account_id": "acc_000058"
-     }
-    },
-    {
-     "name": "get_trades",
-     "arguments": {
-      "account_id": "acc_000061"
-     }
-    }
-   ],
-   "input_tokens": 3185,
-   "output_tokens": 254,
-   "name": "",
-   "content": {},
    "is_error": false
   },
   {
@@ -273,20 +386,73 @@
    "is_error": false
   },
   {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000058"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061"
+     }
+    }
+   ],
+   "input_tokens": 5346,
+   "output_tokens": 1210,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
    "kind": "tool_result",
    "text": "",
    "tool_calls": [],
    "input_tokens": null,
    "output_tokens": null,
-   "name": "get_transactions",
+   "name": "get_linked_accounts",
    "content": {
     "account_id": "acc_000058",
-    "transactions": [],
-    "totals": {
-     "deposited": 0.0,
-     "bonuses": 0.0,
-     "withdrawals_requested": 0.0
-    },
+    "links": [
+     {
+      "account_id": "acc_000061",
+      "shared": "device",
+      "value": "dev_fp_6984d4",
+      "their_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ]
+     },
+     {
+      "account_id": "acc_000061",
+      "shared": "ip",
+      "value": "10.6.213.222",
+      "their_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ]
+     }
+    ],
     "truncated": false
    },
    "is_error": false
@@ -297,15 +463,33 @@
    "tool_calls": [],
    "input_tokens": null,
    "output_tokens": null,
-   "name": "get_transactions",
+   "name": "get_linked_accounts",
    "content": {
     "account_id": "acc_000061",
-    "transactions": [],
-    "totals": {
-     "deposited": 0.0,
-     "bonuses": 0.0,
-     "withdrawals_requested": 0.0
-    },
+    "links": [
+     {
+      "account_id": "acc_000058",
+      "shared": "device",
+      "value": "dev_fp_6984d4",
+      "their_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ]
+     },
+     {
+      "account_id": "acc_000058",
+      "shared": "ip",
+      "value": "10.6.213.222",
+      "their_event_ids": [
+       "evt_01KT16JPMWCQHBNR"
+      ],
+      "own_event_ids": [
+       "evt_01KT16JSZ4F4F64S"
+      ]
+     }
+    ],
     "truncated": false
    },
    "is_error": false
@@ -353,32 +537,32 @@
        "acc_000058",
        "acc_000061"
       ],
-      "confidence": 0.9,
+      "confidence": 0.75,
       "findings": [
        {
-        "claim": "Account acc_000058, registered since 2024-07-30 in MX, logged in from its registered device dev_fp_6984d4 and home IP 10.6.213.222 on 2026-06-01T09:00:03.100000Z.",
+        "claim": "Existing account acc_000058 (opened in July 2024 in MX) logged in from device dev_fp_6984d4 and IP 10.6.213.222 at 2026-06-01T09:00:03.100000Z.",
         "evidence_event_ids": [
          "evt_01KT16JPMWCQHBNR"
         ]
        },
        {
-        "claim": "Account acc_000061 was opened 3.4 seconds later on 2026-06-01T09:00:06.500000Z in MX using the same device dev_fp_6984d4 and IP 10.6.213.222, while holding a distinct registered payment instrument (card vs. e-wallet on acc_000058).",
+        "claim": "New account acc_000061 (MX) was opened 3.4 seconds later at 2026-06-01T09:00:06.500000Z using the exact same device dev_fp_6984d4 and IP 10.6.213.222, linking the two accounts.",
         "evidence_event_ids": [
          "evt_01KT16JPMWCQHBNR",
          "evt_01KT16JSZ4F4F64S"
         ]
        },
        {
-        "claim": "Neither account has any deposits, sign-up bonuses, withdrawals, or trades, showing no bonus abuse, trading manipulation, or fund movement associated with the shared device and IP event.",
+        "claim": "Despite the shared device and IP link, neither account has collected any sign-up bonus, made any deposits, placed any trades, or requested any withdrawals, and each profile lists a distinct display name and payment instrument type (ewallet on acc_000058 vs. card on acc_000061).",
         "evidence_event_ids": [
          "evt_01KT16JPMWCQHBNR",
          "evt_01KT16JSZ4F4F64S"
         ]
        }
       ],
-      "innocent_explanation": "The most plausible innocent explanation is that two household members or individuals sharing a home device (dev_fp_6984d4) and home network (10.6.213.222) in Mexico accessed the platform around the same time, with an existing user logging into acc_000058 and another person opening acc_000061 using their own payment method. The evidence supports rather than rules out this explanation: acc_000058 is a longstanding account from 2024, the accounts have different payment instrument types, and neither account has claimed any bonuses, deposited funds, placed trades, or attempted withdrawals.",
-      "recommended_action": "no_action",
-      "summary": "Established account acc_000058 logged in from its registered device and home IP in MX, and three seconds later new account acc_000061 was opened from the same device and IP. Neither account has collected a sign-up bonus, made any deposits or withdrawals, or placed any trades, and each has a distinct payment instrument type. Because there is no financial activity or bonus exploitation, the evidence is consistent with innocent shared-device usage and no fraud is found.",
+      "innocent_explanation": "Two different individuals in the same household (Zib Knickerbock and Tolliver Jellybottom, with distinct payment instruments) sharing a home device and IP address in Mexico, or a user opening a second account without attempting to exploit promotions. This innocent explanation is accepted because neither account received a sign-up bonus, deposited funds, traded, or attempted a withdrawal, leaving no evidence of bonus abuse or fraudulent activity.",
+      "recommended_action": "monitor",
+      "summary": "Account acc_000058 logged in and account acc_000061 was opened 3.4 seconds later from the same device and IP address in Mexico. Neither account has collected a sign-up bonus, deposited funds, placed trades, or requested withdrawals, and they hold different display names and payment instrument types. No fraudulent activity is evident, though monitoring is recommended given the shared device and immediate sequence of events.",
       "timeline": [
        {
         "description": "acc_000058 logged in from MX using device dev_fp_6984d4 and IP 10.6.213.222.",
@@ -388,7 +572,7 @@
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "acc_000061 was opened in MX using the same device dev_fp_6984d4 and IP 10.6.213.222.",
+        "description": "acc_000061 was opened from MX using the same device dev_fp_6984d4 and IP 10.6.213.222, triggering the linked new accounts flag.",
         "event_ids": [
          "evt_01KT16JSZ4F4F64S"
         ],
@@ -399,8 +583,8 @@
      }
     }
    ],
-   "input_tokens": 4016,
-   "output_tokens": 2824,
+   "input_tokens": 7109,
+   "output_tokens": 2368,
    "name": "",
    "content": {},
    "is_error": false

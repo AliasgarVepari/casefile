@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:45:41.744831Z",
+ "recorded_at": "2026-12-22T05:46:22.766648Z",
  "flag": {
   "flag_id": "flg_01KT16KFEM1XHTES",
   "rule": "R5 account takeover",
@@ -21,6 +21,190 @@
    "text": "",
    "tool_calls": [
     {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KFEM1XHTES"
+     }
+    }
+   ],
+   "input_tokens": 2271,
+   "output_tokens": 204,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT312W7421TGXT",
+      "similarity": 0.998,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (ES); 0 credential changes; withdrawal 25s later to a known destination.",
+      "features": {
+       "account_age_days": 388.72,
+       "accounts": 1.0,
+       "amount": 158.64,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 25.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTC96HSR7WJZKP",
+      "similarity": 0.995,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (IN); 0 credential changes; withdrawal 24s later to a known destination.",
+      "features": {
+       "account_age_days": 451.487,
+       "accounts": 1.0,
+       "amount": 169.08,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 24.3,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT73HKM47WB2GB",
+      "similarity": 0.993,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (GB); 0 credential changes; withdrawal 23s later to a known destination.",
+      "features": {
+       "account_age_days": 296.721,
+       "accounts": 1.0,
+       "amount": 193.14,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 23.0,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTE706C081PS2J",
+      "similarity": 0.988,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (IN); 0 credential changes; withdrawal 28s later to a known destination.",
+      "features": {
+       "account_age_days": 243.018,
+       "accounts": 1.0,
+       "amount": 241.1,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 27.7,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT3J84CM51D26B",
+      "similarity": 0.988,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (KE); 0 credential changes; withdrawal 23s later to a known destination.",
+      "features": {
+       "account_age_days": 722.779,
+       "accounts": 1.0,
+       "amount": 158.23,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 23.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
      "name": "get_account_profile",
      "arguments": {
       "account_id": "acc_000007"
@@ -30,21 +214,21 @@
      "name": "get_login_history",
      "arguments": {
       "account_id": "acc_000007",
-      "limit": 100
+      "limit": 50
      }
     },
     {
      "name": "get_transactions",
      "arguments": {
       "account_id": "acc_000007",
-      "limit": 100
+      "limit": 50
      }
     },
     {
      "name": "get_trades",
      "arguments": {
       "account_id": "acc_000007",
-      "limit": 100
+      "limit": 50
      }
     },
     {
@@ -54,8 +238,8 @@
      }
     }
    ],
-   "input_tokens": 1920,
-   "output_tokens": 216,
+   "input_tokens": 4062,
+   "output_tokens": 215,
    "name": "",
    "content": {},
    "is_error": false
@@ -222,16 +406,16 @@
       "account_ids": [
        "acc_000007"
       ],
-      "confidence": 0.95,
+      "confidence": 0.85,
       "findings": [
        {
-        "claim": "The login from Kenya (country KE, IP 10.9.198.106) used the account's already-registered device dev_fp_0d2570, and no credential changes occurred.",
+        "claim": "The login from Kenya (KE) used a previously registered device (dev_fp_0d2570) on an established account signed up in May 2025, with zero credential changes afterward.",
         "evidence_event_ids": [
          "evt_01KT16JPMW3ZY9GA"
         ]
        },
        {
-        "claim": "After logging in, the user placed three small trades on R_75 and R_50 totaling $16.00 staked and $25.35 paid out before requesting a withdrawal.",
+        "claim": "Prior to requesting the withdrawal, the account placed three small short-duration trades on R_75 and R_50 totaling $16.00 staked and $25.35 paid out.",
         "evidence_event_ids": [
          "evt_01KT16JWGC8Q3SSW",
          "evt_01KT16K22GBB22EQ",
@@ -242,37 +426,43 @@
         ]
        },
        {
-        "claim": "The $185.84 withdrawal request was directed to the account's existing registered card instrument (card_fp_43fcee) rather than a new or third-party destination.",
+        "claim": "The $185.84 withdrawal request targets the account's existing registered card (card_fp_43fcee) rather than a new payout instrument and remains pending.",
         "evidence_event_ids": [
          "evt_01KT16KFEM1XHTER"
         ]
        }
       ],
-      "innocent_explanation": "The legitimate account holder logged in from their own registered device (dev_fp_0d2570) while traveling or using a VPN/proxy routed through Kenya, placed a few normal trades, and requested a withdrawal back to their own registered card (card_fp_43fcee). Accepted because there were no new devices, no credential changes, no linked suspicious accounts, and the withdrawal destination belongs to the account owner.",
-      "recommended_action": "no_action",
-      "summary": "Account acc_000007 triggered a low-severity account takeover flag after logging in from Kenya and requesting a withdrawal 25 seconds later. Investigation shows the login used a registered device with no credential changes, was followed by three small trades, and the withdrawal was sent to the account's own registered card. The activity is consistent with legitimate user behavior via travel or VPN, so no fraud is found.",
+      "innocent_explanation": "The account holder most likely logged in from their own registered device (dev_fp_0d2570) while traveling in Kenya or using a VPN/roaming connection, placed a few routine small trades, and requested a withdrawal back to their own registered card (card_fp_43fcee). The evidence supports and does not rule out this explanation because there was no new device, no credential change, and no attempt to divert funds to an unknown destination.",
+      "recommended_action": "monitor",
+      "summary": "Account acc_000007 was flagged for a login from Kenya (KE) followed 25.4 seconds later by a $185.84 withdrawal request. Investigation shows the login came from an already registered device (dev_fp_0d2570) with no credential changes, normal small trading activity occurred, and the pending withdrawal is directed to the account's known card (card_fp_43fcee). No signs of account takeover or fraud were found.",
       "timeline": [
        {
-        "description": "Login from IP 10.9.198.106 (country KE) using registered device dev_fp_0d2570.",
+        "description": "Logged in to acc_000007 from IP 10.9.198.106 (KE) using registered device dev_fp_0d2570; no credential changes occurred.",
         "event_ids": [
          "evt_01KT16JPMW3ZY9GA"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "Placed and settled three small trades on R_75 and R_50 ($16.00 total stake, $25.35 total payout).",
+        "description": "Opened and settled an $8.00 down trade on R_75 paying out $15.60.",
         "event_ids": [
          "evt_01KT16JWGC8Q3SSW",
-         "evt_01KT16JYN444Z5CM",
-         "evt_01KT16JZ1MD1TFYP",
-         "evt_01KT16K22GBB22EQ",
-         "evt_01KT16K3TR50QQBQ",
-         "evt_01KT16K4PW0DKBHW"
+         "evt_01KT16K22GBB22EQ"
         ],
         "time": "2026-06-01T09:00:09.100000Z"
        },
        {
-        "description": "Requested $185.84 withdrawal to registered card card_fp_43fcee.",
+        "description": "Opened and settled two down trades on R_50 ($3.00 and $5.00 stakes) with payouts of $0.00 and $9.75.",
+        "event_ids": [
+         "evt_01KT16JYN444Z5CM",
+         "evt_01KT16K3TR50QQBQ",
+         "evt_01KT16JZ1MD1TFYP",
+         "evt_01KT16K4PW0DKBHW"
+        ],
+        "time": "2026-06-01T09:00:11.300000Z"
+       },
+       {
+        "description": "Requested a $185.84 withdrawal to registered card card_fp_43fcee (status pending).",
         "event_ids": [
          "evt_01KT16KFEM1XHTER"
         ],
@@ -283,8 +473,8 @@
      }
     }
    ],
-   "input_tokens": 3364,
-   "output_tokens": 2412,
+   "input_tokens": 5505,
+   "output_tokens": 2939,
    "name": "",
    "content": {},
    "is_error": false

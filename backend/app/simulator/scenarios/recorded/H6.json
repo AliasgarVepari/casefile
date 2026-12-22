@@ -1,0 +1,98 @@
+{
+ "code": "H6",
+ "recorded_at": "2026-12-22T05:52:34.633930Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000051",
+    "display_name": "Yonk Dumblewomp",
+    "country": "ID",
+    "signed_up_at": "2025-12-02T07:17:35.240824Z",
+    "home_ip": "10.11.209.190",
+    "devices": [
+     "dev_fp_882468"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "wallet_fp_93e87e",
+      "method": "ewallet"
+     }
+    ],
+    "profile": "active"
+   },
+   "signed_up_offset_s": -15644547.759176,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMWCXTN10",
+   "offset_s": 0.1,
+   "account_id": "acc_000051",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_f3203a",
+    "ip": "10.11.177.93",
+    "country": "ID"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JVXMAJGA8Z",
+   "offset_s": 5.5,
+   "account_id": "acc_000051",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 10.0,
+    "currency": "USD",
+    "method": "ewallet",
+    "instrument_fp": "wallet_fp_03be50",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16K1W89H4FJE",
+   "offset_s": 11.6,
+   "account_id": "acc_000051",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K1W89H4FJD",
+    "symbol": "R_75",
+    "direction": "up",
+    "stake": 20.0,
+    "entry_quote": 60933.6748,
+    "duration_s": 6.1
+   }
+  },
+  {
+   "event_id": "evt_01KT16K7TWAW5WCB",
+   "offset_s": 17.7,
+   "account_id": "acc_000051",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K1W89H4FJD",
+    "opened_event_id": "evt_01KT16K1W89H4FJE",
+    "symbol": "R_75",
+    "exit_quote": 60843.7279,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KDSG2WEVDN",
+   "offset_s": 23.8,
+   "account_id": "acc_000051",
+   "type": "withdrawal_requested",
+   "payload": {
+    "amount": 1123.44,
+    "currency": "USD",
+    "method": "ewallet",
+    "destination_fp": "wallet_fp_03be50",
+    "status": "pending"
+   }
+  }
+ ],
+ "investigations": [
+  "R5-low-ec6fae8dc0.json"
+ ]
+}

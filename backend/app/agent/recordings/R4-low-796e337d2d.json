@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:45:54.816090Z",
+ "recorded_at": "2026-12-22T05:46:42.289967Z",
  "flag": {
   "flag_id": "flg_01KT16KD9W9J50WG",
   "rule": "R4 card testing",
@@ -23,6 +23,190 @@
    "text": "",
    "tool_calls": [
     {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KD9W9J50WG"
+     }
+    }
+   ],
+   "input_tokens": 2303,
+   "output_tokens": 202,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT4CVSAC0VZB68",
+      "similarity": 0.986,
+      "severity": "low",
+      "flag_reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+      "features": {
+       "account_age_days": 700.199,
+       "accounts": 1.0,
+       "amount": 30.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 3.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 19.0,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: every failed attempt used the same card and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2RGH3WDWXSDF",
+      "similarity": 0.977,
+      "severity": "low",
+      "flag_reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+      "features": {
+       "account_age_days": 459.449,
+       "accounts": 1.0,
+       "amount": 45.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 3.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 22.2,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: every failed attempt used the same card and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTGM87HM4KE751",
+      "similarity": 0.975,
+      "severity": "low",
+      "flag_reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+      "features": {
+       "account_age_days": 475.139,
+       "accounts": 1.0,
+       "amount": 70.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 3.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 19.5,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: every failed attempt used the same card and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTCJMYR8DMNTE0",
+      "similarity": 0.974,
+      "severity": "low",
+      "flag_reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+      "features": {
+       "account_age_days": 267.929,
+       "accounts": 1.0,
+       "amount": 100.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 3.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 20.3,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: every failed attempt used the same card and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTC5RYFC4A2VGM",
+      "similarity": 0.971,
+      "severity": "low",
+      "flag_reason": "3 deposits failed within 60s using 1 different instrument, then one succeeded.",
+      "features": {
+       "account_age_days": 285.398,
+       "accounts": 1.0,
+       "amount": 130.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 3.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 20.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: every failed attempt used the same card and no money left the account.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
      "name": "get_account_profile",
      "arguments": {
       "account_id": "acc_000045"
@@ -31,22 +215,19 @@
     {
      "name": "get_transactions",
      "arguments": {
-      "account_id": "acc_000045",
-      "limit": 100
+      "account_id": "acc_000045"
      }
     },
     {
      "name": "get_trades",
      "arguments": {
-      "account_id": "acc_000045",
-      "limit": 100
+      "account_id": "acc_000045"
      }
     },
     {
      "name": "get_login_history",
      "arguments": {
-      "account_id": "acc_000045",
-      "limit": 100
+      "account_id": "acc_000045"
      }
     },
     {
@@ -56,8 +237,8 @@
      }
     }
    ],
-   "input_tokens": 1952,
-   "output_tokens": 263,
+   "input_tokens": 4029,
+   "output_tokens": 169,
    "name": "",
    "content": {},
    "is_error": false
@@ -210,67 +391,63 @@
       "account_ids": [
        "acc_000045"
       ],
-      "confidence": 0.95,
+      "confidence": 0.9,
       "findings": [
        {
-        "claim": "The account holder logged in from their registered device (dev_fp_5a00e3), home IP (10.12.31.253), and registered country (MY) immediately prior to the deposit attempts, indicating legitimate account access.",
+        "claim": "The session began with a normal login from the account's registered device (dev_fp_5a00e3), home IP (10.12.31.253), and country (MY).",
         "evidence_event_ids": [
          "evt_01KT16JPMWC7J9G1"
         ]
        },
        {
-        "claim": "Three consecutive $60.00 deposit attempts failed with authentication_failed on a single registered card (card_fp_3ee66c), followed immediately by a successful $30.00 deposit on the same card.",
+        "claim": "Three deposit attempts of 60.0 failed with authentication_failed within 14 seconds, all using the same registered card (card_fp_3ee66c) rather than multiple different cards.",
         "evidence_event_ids": [
          "evt_01KT16JT5CFM65RP",
          "evt_01KT16K19GCY309F",
-         "evt_01KT16K7EC4YR483",
-         "evt_01KT16KD9W9J50WF"
+         "evt_01KT16K7EC4YR483"
         ]
        },
        {
-        "claim": "Only one payment instrument (card_fp_3ee66c) was used across all attempts, which does not match card testing across multiple cards, and no withdrawal was requested after the successful $30.00 deposit.",
+        "claim": "A fourth deposit attempt six seconds later succeeded for a smaller amount of 30.0 using the same card (card_fp_3ee66c), with no subsequent withdrawal requests or linked-account activity.",
         "evidence_event_ids": [
-         "evt_01KT16JT5CFM65RP",
-         "evt_01KT16K19GCY309F",
-         "evt_01KT16K7EC4YR483",
          "evt_01KT16KD9W9J50WF"
         ]
        }
       ],
-      "innocent_explanation": "The legitimate owner of acc_000045 (an aged account opened in August 2025 with no linked accounts) logged in from their home IP and registered device, repeatedly failed card authentication (such as 3DS/OTP or a card limit) on three $60.00 deposit attempts using their single registered card, and then successfully deposited a smaller amount of $30.00 on the same card. The evidence supports and does not rule out this innocent explanation, as only one card was involved, access matched the customer's established profile, and no withdrawal was attempted.",
+      "innocent_explanation": "The account holder experienced repeated card authentication failures (such as 3-D Secure or OTP errors, or hitting an available balance/limit threshold) while trying to deposit 60.0 on their own registered card, and then successfully deposited a lower amount of 30.0. The evidence supports and does not rule out this innocent explanation: only one card was used, the session originated from the established home device, IP, and country on a nine-month-old account with no linked accounts, and no withdrawals were requested.",
       "recommended_action": "no_action",
-      "summary": "Account acc_000045 triggered the R4 card testing rule after three $60.00 card deposit attempts failed authentication within 20 seconds before a $30.00 deposit succeeded. However, all attempts used the account's single registered card from its registered device, home IP, and country, with no linked accounts or withdrawal attempts. This pattern reflects ordinary payment authentication friction rather than card testing across multiple cards, so no fraud was found.",
+      "summary": "Account acc_000045 logged in from its registered device, home IP, and country on 2026-06-01, then made three failed 60.0 deposit attempts due to authentication errors before succeeding on a 30.0 deposit six seconds later. All four attempts used the same registered card, and there are no linked accounts, credential changes, or withdrawal requests. The activity reflects ordinary customer retry behavior rather than card testing, so no fraud was found.",
       "timeline": [
        {
-        "description": "Account acc_000045 logged in from registered device dev_fp_5a00e3 and home IP 10.12.31.253 in MY.",
+        "description": "Account acc_000045 logged in from registered device dev_fp_5a00e3, home IP 10.12.31.253, and country MY.",
         "event_ids": [
          "evt_01KT16JPMWC7J9G1"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "First $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "description": "First deposit attempt of 60.0 via card card_fp_3ee66c failed with authentication_failed.",
         "event_ids": [
          "evt_01KT16JT5CFM65RP"
         ],
         "time": "2026-06-01T09:00:06.700000Z"
        },
        {
-        "description": "Second $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "description": "Second deposit attempt of 60.0 via card card_fp_3ee66c failed with authentication_failed.",
         "event_ids": [
          "evt_01KT16K19GCY309F"
         ],
         "time": "2026-06-01T09:00:14Z"
        },
        {
-        "description": "Third $60.00 card deposit attempt on card_fp_3ee66c failed due to authentication_failed.",
+        "description": "Third deposit attempt of 60.0 via card card_fp_3ee66c failed with authentication_failed.",
         "event_ids": [
          "evt_01KT16K7EC4YR483"
         ],
         "time": "2026-06-01T09:00:20.300000Z"
        },
        {
-        "description": "A $30.00 card deposit attempt on the same card (card_fp_3ee66c) succeeded.",
+        "description": "Fourth deposit attempt of 30.0 via the same card card_fp_3ee66c succeeded.",
         "event_ids": [
          "evt_01KT16KD9W9J50WF"
         ],
@@ -281,8 +458,8 @@
      }
     }
    ],
-   "input_tokens": 3120,
-   "output_tokens": 2660,
+   "input_tokens": 5103,
+   "output_tokens": 2895,
    "name": "",
    "content": {},
    "is_error": false

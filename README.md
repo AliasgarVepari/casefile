@@ -80,7 +80,8 @@ flowchart LR
 - **Memory.** Every finished case is remembered with its verdict and the reviewer's reason. A
   live investigation must first look up the most similar past cases of the same rule (matched by
   code on measurable features, not by text) and weigh them; past cases are context, never
-  evidence. Memory outlives world resets. Recorded runs predate it, so replays do not use it.
+  evidence. Memory outlives world resets. Recorded runs consult it too, as it was seeded, so
+  a replay finds the same past cases as its recording did.
   It starts from a seed: `make fastforward` plays a simulated week in seconds, and a simulated
   reviewer, which knows the answers, approves or rejects each case with a reason taken from the
   evidence. Those records are marked as the simulated reviewer's, not a person's.
@@ -203,9 +204,11 @@ the run above made 150.
 
 A live investigation costs about 7 cents, so a public demo cannot run the model for everyone.
 When live runs are unavailable (no key, the day's budget of 50 spent, or the provider refusing
-for the last 10 minutes), the app uses recordings instead. Each of the nine scenarios was played
-once with the real model (`make record`, $0.43 in all). The recording keeps the scenario's exact
-events and the model's whole investigation.
+for the last 10 minutes), the app uses recordings instead. Each scenario of levels 1 and 2 was
+played with the real model (`make record`, 22 Dec 2026, $1.55 in all). The recording keeps the
+scenario's exact events and the model's whole investigation, including its look at past cases.
+A run is kept only if the model got it right: all nine of level 1 were on the first try, and
+two of the eight level 2 scenarios (see "Level 2" below).
 
 Pasting a recorded case file onto a fresh run would not work: amounts, counts and payouts differ
 every run, so its claims would not match the evidence. So in replay mode an injected scenario
@@ -215,6 +218,24 @@ tool calls, and the same answers translated to the new IDs and values. The valid
 checks every cited event, and the page labels these case files "Recorded run". If a tool result
 differs from the recording in any other way, the replay stops, and the case goes to the live
 model or to a person.
+
+Past cases are part of that check. Recorded investigations consulted the committed seed memory,
+and replays consult the same seed, never the site's own memory, so a replay finds the same
+past cases its recording did. A replay therefore does not learn from cases decided on the
+site since, and has no playbook lessons in its prompt.
+
+**Level 2.** These scenarios are graded wrongly by the rules on purpose: innocent customers
+flagged high, fraud flagged low. Recording them was a real test, and the model mostly went
+along with the rule. Each scenario was tried twice:
+
+| Scenario | Graded | Truth | Gemini, both tries |
+|---|---|---|---|
+| H1 to H4 | high | innocent | recommended escalate, hold or restrict |
+| H5, H8 | low | fraud | found nothing |
+| H6, H7 | low | fraud | named the fraud and held the withdrawal: recorded |
+
+So in replay mode only H6 and H7 of level 2 have a recorded run; the other six wait for a live
+model, and the page says why.
 
 **Your own key.** The public site has no model key, so it runs in replay mode. Click **Use your
 own model key**, choose the provider and paste an API key to see it live: while your page is
@@ -239,8 +260,9 @@ What replay mode does not do:
 
 - **Market prices are not replayed.** Recorded trades keep their recorded quotes. Anything the
   model said about the market describes the recording, not the prices on screen now.
-- **Only the nine scenarios are recorded.** A flag raised by background traffic, or a second
-  flag on a scenario that the recording did not have, waits in the queue, and the page says why.
+- **Only eleven scenarios are recorded:** F1 to F5, D1 to D4, H6 and H7. A flag raised by
+  background traffic, or a second flag on a scenario that the recording did not have, waits in
+  the queue, and the page says why. Level 3 raises no flag, so there is nothing to record.
 - **The budget is kept in memory.** It counts UTC days and starts again when the server
   restarts.
 
@@ -249,10 +271,11 @@ why and reloads into the new world.
 
 ## Limitations
 
-- **The evaluation is easy.** The scenarios were written to match the rules, so they measure
-  the simulation's consistency more than the agent's skill. The model never disagreed with the
-  rule that fired. A real test needs harder cases: look-alikes the rules grade high, and fraud
-  that only a low flag catches.
+- **The evaluation is easy.** The level 1 scenarios were written to match the rules, so they
+  measure the simulation's consistency more than the agent's skill, and the model never
+  disagreed with the rule that fired. Level 2 is the harder test, and so far the model mostly
+  agreed with the rule there too: it saw through two of eight (see "Level 2" above), from one
+  recording session, not a measured evaluation.
 - **One live run.** The model is not deterministic, and the live numbers come from a single run
   of 54 scenarios.
 - **Time is compressed.** A scenario plays out in 20 to 40 seconds and the rules look back
@@ -262,8 +285,8 @@ why and reloads into the new world.
   profiles, and amounts are USD floats rounded to cents.
 - **One process holds everything.** The event bus, the daily budget and the rate limits live in
   memory. Running two copies would give two separate worlds.
-- **Replay mode has gaps** (see above): market prices are not replayed, and only the nine
-  scenarios are recorded.
+- **Replay mode has gaps** (see above): market prices are not replayed, eleven scenarios are
+  recorded, and replays consult the seed memory, not the site's.
 - **Only Gemini has been run for real.** A visitor's key may also be for OpenAI, Anthropic or
   DeepSeek, but those three clients have only met stand-ins, never the real model.
 - **Lesson drafts and rule proposals have not met the real model.** Both are tested only with a

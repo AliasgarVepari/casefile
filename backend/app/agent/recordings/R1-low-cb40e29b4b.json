@@ -1,0 +1,642 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-22T05:53:11.540216Z",
+ "flag": {
+  "flag_id": "flg_01KT16KH3R2AR86Z",
+  "rule": "R1 low-trade cash-out",
+  "severity": "low",
+  "reason": "Deposited 750.00 USD by card, staked 22% of it in trades, then asked to withdraw 592.95 USD to card 25s after depositing.",
+  "account_ids": [
+   "acc_000001"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JRZWBRRMQE",
+   "evt_01KT16JY5GBVEE20",
+   "evt_01KT16JYVCFFWN65",
+   "evt_01KT16K5P4AT30JJ",
+   "evt_01KT16KH3R2AR86Y"
+  ],
+  "raised_at": "2026-06-01T09:00:30.200000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KH3R2AR86Z"
+     }
+    }
+   ],
+   "input_tokens": 2344,
+   "output_tokens": 261,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KTJVFSMM7Q2HZD",
+      "similarity": 0.954,
+      "severity": "low",
+      "flag_reason": "Deposited 2,029.00 USD by card, staked 20% of it in trades, then asked to withdraw 1,637.28 USD to card 30s after depositing.",
+      "features": {
+       "account_age_days": 621.839,
+       "accounts": 1.0,
+       "amount": 2029.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 34.9,
+       "trades": 8.0,
+       "turnover": 0.2,
+       "withdrawal_share": 0.807
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT5JM9FR1C958Y",
+      "similarity": 0.859,
+      "severity": "low",
+      "flag_reason": "Deposited 185.00 USD by card, staked 11% of it in trades, then asked to withdraw 137.65 USD to card 14s after depositing.",
+      "features": {
+       "account_age_days": 402.234,
+       "accounts": 1.0,
+       "amount": 185.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 29.8,
+       "trades": 2.0,
+       "turnover": 0.113,
+       "withdrawal_share": 0.744
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTHE06TRC3TGM0",
+      "similarity": 0.817,
+      "severity": "low",
+      "flag_reason": "Deposited 679.00 USD by bank_transfer, staked 14% of it in trades, then asked to withdraw 611.41 USD to bank_transfer 17s after depositing.",
+      "features": {
+       "account_age_days": 0.448,
+       "accounts": 1.0,
+       "amount": 679.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 16.7,
+       "trades": 1.0,
+       "turnover": 0.144,
+       "withdrawal_share": 0.9
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT199QX0C4GW47",
+      "similarity": 0.809,
+      "severity": "low",
+      "flag_reason": "Deposited 342.00 USD by card, staked 19% of it in trades, then asked to withdraw 936.03 USD to card 32s after depositing.",
+      "features": {
+       "account_age_days": 496.482,
+       "accounts": 1.0,
+       "amount": 936.03,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 33.4,
+       "trades": 2.0,
+       "turnover": 0.193,
+       "withdrawal_share": 2.737
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTBA9T841MPH11",
+      "similarity": 0.792,
+      "severity": "low",
+      "flag_reason": "Deposited 128.00 USD by card, staked 16% of it in trades, then asked to withdraw 108.05 USD to card 3s after depositing.",
+      "features": {
+       "account_age_days": 13.641,
+       "accounts": 1.0,
+       "amount": 128.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 3.4,
+       "trades": 2.0,
+       "turnover": 0.159,
+       "withdrawal_share": 0.844
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 19,
+    "rejected": 1,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000001"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000001",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000001",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000001",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000001"
+     }
+    }
+   ],
+   "input_tokens": 4276,
+   "output_tokens": 230,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000001",
+    "display_name": "Fizz Flapdoodle",
+    "country": "NG",
+    "signed_up_at": "2024-12-27T08:40:03.330033Z",
+    "home_ip": "10.8.173.68",
+    "devices": [
+     "dev_fp_ea72ea"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_e89cf1",
+      "method": "card"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000001",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JRZWBRRMQE",
+      "time": "2026-06-01T09:00:05.500000Z",
+      "type": "deposit_attempt",
+      "amount": 750.0,
+      "method": "card",
+      "instrument_fp": "card_fp_9f664f",
+      "status": "succeeded"
+     },
+     {
+      "event_id": "evt_01KT16KH3R2AR86Y",
+      "time": "2026-06-01T09:00:30.200000Z",
+      "type": "withdrawal_requested",
+      "amount": 592.95,
+      "method": "card",
+      "destination_fp": "card_fp_e89cf1",
+      "status": "pending"
+     }
+    ],
+    "totals": {
+     "deposited": 750.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 592.95
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000001",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16JY5GBVEE1Z",
+      "symbol": "R_100",
+      "direction": "down",
+      "stake": 64.0,
+      "entry_quote": 1404.2,
+      "duration_s": 5.9,
+      "opened_at": "2026-06-01T09:00:10.800000Z",
+      "opened_event_id": "evt_01KT16JY5GBVEE20",
+      "settled_at": "2026-06-01T09:00:16.700000Z",
+      "settled_event_id": "evt_01KT16K3XW6ZEFBQ",
+      "exit_quote": 1404.54,
+      "payout": 0.0
+     },
+     {
+      "trade_id": "trd_01KT16JYVCFFWN64",
+      "symbol": "R_50",
+      "direction": "down",
+      "stake": 53.0,
+      "entry_quote": 249.9113,
+      "duration_s": 5.4,
+      "opened_at": "2026-06-01T09:00:11.500000Z",
+      "opened_event_id": "evt_01KT16JYVCFFWN65",
+      "settled_at": "2026-06-01T09:00:16.900000Z",
+      "settled_event_id": "evt_01KT16K444FJPVEP",
+      "exit_quote": 249.9569,
+      "payout": 0.0
+     },
+     {
+      "trade_id": "trd_01KT16K5P4AT30JH",
+      "symbol": "R_75",
+      "direction": "up",
+      "stake": 46.0,
+      "entry_quote": 60818.2834,
+      "duration_s": 5.9,
+      "opened_at": "2026-06-01T09:00:18.500000Z",
+      "opened_event_id": "evt_01KT16K5P4AT30JJ",
+      "settled_at": "2026-06-01T09:00:24.400000Z",
+      "settled_event_id": "evt_01KT16KBEG8DBV0J",
+      "exit_quote": 60755.5798,
+      "payout": 0.0
+     }
+    ],
+    "total_staked": 163.0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000001",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMW3YN03B",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_ea72ea",
+      "ip": "10.8.173.68",
+      "country": "NG"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000001",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_market_context",
+     "arguments": {
+      "end": "2026-06-01T09:00:25Z",
+      "start": "2026-06-01T09:00:05Z",
+      "symbol": "R_100"
+     }
+    },
+    {
+     "name": "get_market_context",
+     "arguments": {
+      "end": "2026-06-01T09:00:25Z",
+      "start": "2026-06-01T09:00:05Z",
+      "symbol": "R_50"
+     }
+    },
+    {
+     "name": "get_market_context",
+     "arguments": {
+      "end": "2026-06-01T09:00:25Z",
+      "start": "2026-06-01T09:00:05Z",
+      "symbol": "R_75"
+     }
+    }
+   ],
+   "input_tokens": 5817,
+   "output_tokens": 2860,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_market_context",
+   "content": {
+    "symbol": "R_100",
+    "start": "2026-06-01T09:00:05Z",
+    "end": "2026-06-01T09:00:25Z",
+    "padded_by_s": 5,
+    "first_epoch": 1780304400,
+    "last_epoch": 1780304429,
+    "tick_count": 30,
+    "open": 1400.06,
+    "close": 1411.52,
+    "high": 1413.24,
+    "low": 1400.06,
+    "change": 11.46,
+    "change_pct": 0.8185,
+    "sources": [
+     "simulated"
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_market_context",
+   "content": {
+    "symbol": "R_50",
+    "start": "2026-06-01T09:00:05Z",
+    "end": "2026-06-01T09:00:25Z",
+    "padded_by_s": 5,
+    "first_epoch": 1780304400,
+    "last_epoch": 1780304429,
+    "tick_count": 30,
+    "open": 250.0252,
+    "close": 250.2705,
+    "high": 250.2705,
+    "low": 249.8625,
+    "change": 0.2453,
+    "change_pct": 0.0981,
+    "sources": [
+     "simulated"
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_market_context",
+   "content": {
+    "symbol": "R_75",
+    "start": "2026-06-01T09:00:05Z",
+    "end": "2026-06-01T09:00:25Z",
+    "padded_by_s": 5,
+    "first_epoch": 1780304400,
+    "last_epoch": 1780304429,
+    "tick_count": 30,
+    "open": 60993.7,
+    "close": 60753.7243,
+    "high": 60993.7,
+    "low": 60747.5286,
+    "change": -239.9757,
+    "change_pct": -0.3934,
+    "sources": [
+     "simulated"
+    ]
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000001"
+      ],
+      "confidence": 0.65,
+      "findings": [
+       {
+        "claim": "Account acc_000001 logged in from its registered device (dev_fp_ea72ea), home IP (10.8.173.68), and registered country (NG), indicating no signs of account takeover.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMW3YN03B"
+        ]
+       },
+       {
+        "claim": "The account deposited 750.00 USD using card card_fp_9f664f, which is not the card registered on the account profile (card_fp_e89cf1).",
+        "evidence_event_ids": [
+         "evt_01KT16JRZWBRRMQE"
+        ]
+       },
+       {
+        "claim": "Between 10.8s and 24.4s after login, the account placed three short-duration (5.4s to 5.9s) trades on R_100, R_50, and R_75 totaling 163.00 USD in stakes (21.7% of the deposit) and lost all three (0.00 USD payout).",
+        "evidence_event_ids": [
+         "evt_01KT16JY5GBVEE20",
+         "evt_01KT16K3XW6ZEFBQ",
+         "evt_01KT16JYVCFFWN65",
+         "evt_01KT16K444FJPVEP",
+         "evt_01KT16K5P4AT30JJ",
+         "evt_01KT16KBEG8DBV0J"
+        ]
+       },
+       {
+        "claim": "Only 24.7 seconds after depositing and 5.8 seconds after the final trade settled, the account requested a pending withdrawal of 592.95 USD (evt_01KT16KH3R2AR86Y) to a different card (card_fp_e89cf1) than the deposit card (card_fp_9f664f), which warrants holding the withdrawal.",
+        "evidence_event_ids": [
+         "evt_01KT16JRZWBRRMQE",
+         "evt_01KT16KH3R2AR86Y"
+        ]
+       }
+      ],
+      "innocent_explanation": "An established customer (signed up in December 2024 with no linked accounts and a normal login from their usual device, IP, and Nigeria location) may have funded with a second personal card, lost three rapid trades totaling 163.00 USD, decided to cut losses, and withdrawn the remaining balance to their saved default card. While the clean login and account history make this plausible and prevent completely ruling out benign intent, the 24.7-second turnaround combined with switching from an unregistered deposit card (card_fp_9f664f) to a different withdrawal card (card_fp_e89cf1) after only 21.7% turnover cannot be cleared without holding the pending withdrawal to verify ownership of the funding card.",
+      "recommended_action": "hold_withdrawal",
+      "summary": "Account acc_000001 logged in from its usual device and IP, deposited 750.00 USD from an unregistered card (card_fp_9f664f), staked 163.00 USD (21.7%) across three 5-second losing trades, and requested a 592.95 USD withdrawal to a different card (card_fp_e89cf1) 24.7 seconds after depositing. Although there are no account takeover indicators or linked accounts, the rapid pass-through between two different cards after minimal trading fits low-trade cash-out risk. Holding the pending withdrawal (evt_01KT16KH3R2AR86Y) is recommended pending verification of the deposit card.",
+      "timeline": [
+       {
+        "description": "Logged in from registered device dev_fp_ea72ea, home IP 10.8.173.68, country NG.",
+        "event_ids": [
+         "evt_01KT16JPMW3YN03B"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Deposited 750.00 USD via card card_fp_9f664f.",
+        "event_ids": [
+         "evt_01KT16JRZWBRRMQE"
+        ],
+        "time": "2026-06-01T09:00:05.500000Z"
+       },
+       {
+        "description": "Opened R_100 down trade for 64.00 USD.",
+        "event_ids": [
+         "evt_01KT16JY5GBVEE20"
+        ],
+        "time": "2026-06-01T09:00:10.800000Z"
+       },
+       {
+        "description": "Opened R_50 down trade for 53.00 USD.",
+        "event_ids": [
+         "evt_01KT16JYVCFFWN65"
+        ],
+        "time": "2026-06-01T09:00:11.500000Z"
+       },
+       {
+        "description": "R_100 and R_50 trades settled with 0.00 USD payout.",
+        "event_ids": [
+         "evt_01KT16K3XW6ZEFBQ",
+         "evt_01KT16K444FJPVEP"
+        ],
+        "time": "2026-06-01T09:00:16.700000Z"
+       },
+       {
+        "description": "Opened R_75 up trade for 46.00 USD.",
+        "event_ids": [
+         "evt_01KT16K5P4AT30JJ"
+        ],
+        "time": "2026-06-01T09:00:18.500000Z"
+       },
+       {
+        "description": "R_75 trade settled with 0.00 USD payout.",
+        "event_ids": [
+         "evt_01KT16KBEG8DBV0J"
+        ],
+        "time": "2026-06-01T09:00:24.400000Z"
+       },
+       {
+        "description": "Requested pending withdrawal of 592.95 USD to card card_fp_e89cf1.",
+        "event_ids": [
+         "evt_01KT16KH3R2AR86Y"
+        ],
+        "time": "2026-06-01T09:00:30.200000Z"
+       }
+      ],
+      "typology": "low_trade_cashout"
+     }
+    }
+   ],
+   "input_tokens": 9325,
+   "output_tokens": 5125,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

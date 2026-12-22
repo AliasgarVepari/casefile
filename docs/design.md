@@ -2,7 +2,7 @@
 
 Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory),
 M11 (fast-forward, simulated reviewer, seed), M12 (scenario levels), M13 (playbooks,
-lesson drafts, the console), M14 (rules as data, rule proposals).
+lesson drafts, the console), M14 (rules as data, rule proposals), M15 (recordings).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes
@@ -378,6 +378,13 @@ scenarios need recordings of their own.
 | M13 Playbooks and console | Playbooks in the prompt, lesson drafts, the console (settings, library, lesson queue, memory, change log) | A rejection produces a draft; an approved lesson appears in the next prompt |
 | M14 Rule proposals | Rules as data, triggers, proposals, backtests, merging, dry-run | A level 3 pattern is proposed as a rule and its backtest catches it |
 | M15 Recordings and write-up | `make record`, README and architecture notes | The public site replays the new flow, labelled honestly |
+
+**As built (M15).** Recordings consult memory, but a frozen copy of the committed seed, and so
+do their replays: a memory that grows could never replay exactly. Features measure an account's
+age up to the flag's last event, not to when the flag was processed, for the same reason.
+Levels 1 and 2 were recorded on 22 Dec 2026 for $1.55. All nine of level 1 were kept; of level
+2 only H6 and H7, because Gemini agreed with the rules' wrong grading on the other six, twice
+each. Level 3 raises no flag and has nothing to record.
 
 ## 13. Open questions
 

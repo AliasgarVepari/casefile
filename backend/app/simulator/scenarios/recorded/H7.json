@@ -1,0 +1,152 @@
+{
+ "code": "H7",
+ "recorded_at": "2026-12-22T05:53:11.540216Z",
+ "model": "gemini-4-hydrogen",
+ "accounts": [
+  {
+   "account": {
+    "account_id": "acc_000001",
+    "display_name": "Fizz Flapdoodle",
+    "country": "NG",
+    "signed_up_at": "2024-12-27T08:40:03.330033Z",
+    "home_ip": "10.8.173.68",
+    "devices": [
+     "dev_fp_ea72ea"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "card_fp_e89cf1",
+      "method": "card"
+     }
+    ],
+    "profile": "dormant"
+   },
+   "signed_up_offset_s": -45015599.669967,
+   "opened_by_scenario": false
+  }
+ ],
+ "events": [
+  {
+   "event_id": "evt_01KT16JPMW3YN03B",
+   "offset_s": 0.1,
+   "account_id": "acc_000001",
+   "type": "login",
+   "payload": {
+    "device_fp": "dev_fp_ea72ea",
+    "ip": "10.8.173.68",
+    "country": "NG"
+   }
+  },
+  {
+   "event_id": "evt_01KT16JRZWBRRMQE",
+   "offset_s": 2.5,
+   "account_id": "acc_000001",
+   "type": "deposit_attempt",
+   "payload": {
+    "amount": 750.0,
+    "currency": "USD",
+    "method": "card",
+    "instrument_fp": "card_fp_9f664f",
+    "status": "succeeded",
+    "failure_reason": null
+   }
+  },
+  {
+   "event_id": "evt_01KT16JY5GBVEE20",
+   "offset_s": 7.8,
+   "account_id": "acc_000001",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JY5GBVEE1Z",
+    "symbol": "R_100",
+    "direction": "down",
+    "stake": 64.0,
+    "entry_quote": 1404.2,
+    "duration_s": 5.9
+   }
+  },
+  {
+   "event_id": "evt_01KT16JYVCFFWN65",
+   "offset_s": 8.5,
+   "account_id": "acc_000001",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16JYVCFFWN64",
+    "symbol": "R_50",
+    "direction": "down",
+    "stake": 53.0,
+    "entry_quote": 249.9113,
+    "duration_s": 5.4
+   }
+  },
+  {
+   "event_id": "evt_01KT16K3XW6ZEFBQ",
+   "offset_s": 13.7,
+   "account_id": "acc_000001",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JY5GBVEE1Z",
+    "opened_event_id": "evt_01KT16JY5GBVEE20",
+    "symbol": "R_100",
+    "exit_quote": 1404.54,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K444FJPVEP",
+   "offset_s": 13.9,
+   "account_id": "acc_000001",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16JYVCFFWN64",
+    "opened_event_id": "evt_01KT16JYVCFFWN65",
+    "symbol": "R_50",
+    "exit_quote": 249.9569,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16K5P4AT30JJ",
+   "offset_s": 15.5,
+   "account_id": "acc_000001",
+   "type": "trade_opened",
+   "payload": {
+    "trade_id": "trd_01KT16K5P4AT30JH",
+    "symbol": "R_75",
+    "direction": "up",
+    "stake": 46.0,
+    "entry_quote": 60818.2834,
+    "duration_s": 5.9
+   }
+  },
+  {
+   "event_id": "evt_01KT16KBEG8DBV0J",
+   "offset_s": 21.4,
+   "account_id": "acc_000001",
+   "type": "trade_settled",
+   "payload": {
+    "trade_id": "trd_01KT16K5P4AT30JH",
+    "opened_event_id": "evt_01KT16K5P4AT30JJ",
+    "symbol": "R_75",
+    "exit_quote": 60755.5798,
+    "payout": 0.0
+   }
+  },
+  {
+   "event_id": "evt_01KT16KH3R2AR86Y",
+   "offset_s": 27.2,
+   "account_id": "acc_000001",
+   "type": "withdrawal_requested",
+   "payload": {
+    "amount": 592.95,
+    "currency": "USD",
+    "method": "card",
+    "destination_fp": "card_fp_e89cf1",
+    "status": "pending"
+   }
+  }
+ ],
+ "investigations": [
+  "R1-low-cb40e29b4b.json"
+ ]
+}

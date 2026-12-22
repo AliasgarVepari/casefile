@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:44:10.608886Z",
+ "recorded_at": "2026-12-22T05:44:38.602074Z",
  "flag": {
   "flag_id": "flg_01KT16K87CB2ZH7E",
   "rule": "R3 mirror trading",
@@ -25,6 +25,12 @@
    "kind": "model",
    "text": "",
    "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16K87CB2ZH7E"
+     }
+    },
     {
      "name": "get_account_profile",
      "arguments": {
@@ -62,10 +68,177 @@
      }
     }
    ],
-   "input_tokens": 2023,
-   "output_tokens": 290,
+   "input_tokens": 2374,
+   "output_tokens": 637,
    "name": "",
    "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KTBC10VCE6QXEX",
+      "similarity": 0.995,
+      "severity": "high",
+      "flag_reason": "acc_000069 and acc_000175 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+      "features": {
+       "account_age_days": 635.766,
+       "accounts": 2.0,
+       "amount": 680.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 12.5,
+       "trades": 6.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "mirror_trading",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is mirror trading: accounts taking opposite sides to move money between them.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2SBZ4R0T3DEK",
+      "similarity": 0.995,
+      "severity": "high",
+      "flag_reason": "acc_000114 and acc_000164 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+      "features": {
+       "account_age_days": 668.292,
+       "accounts": 2.0,
+       "amount": 530.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 12.5,
+       "trades": 6.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "mirror_trading",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is mirror trading: accounts taking opposite sides to move money between them.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT1Q15AM2RPQQE",
+      "similarity": 0.993,
+      "severity": "high",
+      "flag_reason": "acc_000127 and acc_000192 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+      "features": {
+       "account_age_days": 552.962,
+       "accounts": 2.0,
+       "amount": 520.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 13.2,
+       "trades": 6.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "mirror_trading",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is mirror trading: accounts taking opposite sides to move money between them.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT5G1Q6MFEA6R8",
+      "similarity": 0.992,
+      "severity": "high",
+      "flag_reason": "acc_000085 and acc_000167 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+      "features": {
+       "account_age_days": 684.623,
+       "accounts": 2.0,
+       "amount": 630.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 10.8,
+       "trades": 6.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "mirror_trading",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is mirror trading: accounts taking opposite sides to move money between them.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTBR1BJR29Q0D6",
+      "similarity": 0.991,
+      "severity": "high",
+      "flag_reason": "acc_000025 and acc_000497 opened opposite trades on the same symbol with the same stake, within 2s of each other, 3 times in 120s.",
+      "features": {
+       "account_age_days": 563.084,
+       "accounts": 2.0,
+       "amount": 510.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 0.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 12.3,
+       "trades": 6.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "mirror_trading",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is mirror trading: accounts taking opposite sides to move money between them.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
    "is_error": false
   },
   {
@@ -308,18 +481,10 @@
      "arguments": {
       "account_id": "acc_000051"
      }
-    },
-    {
-     "name": "get_market_context",
-     "arguments": {
-      "end": "2026-06-01T09:00:30Z",
-      "start": "2026-06-01T09:00:00Z",
-      "symbol": "R_100"
-     }
     }
    ],
-   "input_tokens": 4087,
-   "output_tokens": 301,
+   "input_tokens": 6438,
+   "output_tokens": 1219,
    "name": "",
    "content": {},
    "is_error": false
@@ -399,33 +564,6 @@
    "is_error": false
   },
   {
-   "kind": "tool_result",
-   "text": "",
-   "tool_calls": [],
-   "input_tokens": null,
-   "output_tokens": null,
-   "name": "get_market_context",
-   "content": {
-    "symbol": "R_100",
-    "start": "2026-06-01T09:00:00Z",
-    "end": "2026-06-01T09:00:30Z",
-    "padded_by_s": 5,
-    "first_epoch": 1780304400,
-    "last_epoch": 1780304421,
-    "tick_count": 22,
-    "open": 1399.4,
-    "close": 1399.62,
-    "high": 1399.94,
-    "low": 1395.51,
-    "change": 0.22,
-    "change_pct": 0.0157,
-    "sources": [
-     "simulated"
-    ]
-   },
-   "is_error": false
-  },
-  {
    "kind": "model",
    "text": "",
    "tool_calls": [
@@ -436,17 +574,17 @@
        "acc_000025",
        "acc_000051"
       ],
-      "confidence": 0.93,
+      "confidence": 0.9,
       "findings": [
        {
-        "claim": "acc_000051 (GB) and acc_000025 (BR) logged in within 1.9 seconds of each other despite having no shared devices, IPs, or payment instruments.",
+        "claim": "acc_000051 and acc_000025 logged in from their usual registered devices and home IPs in GB and BR within 1.9 seconds of each other, immediately preceding the synchronized trades.",
         "evidence_event_ids": [
          "evt_01KT16JPMW6EJ1R0",
          "evt_01KT16JRG8FA9GCA"
         ]
        },
        {
-        "claim": "Immediately after logging in, the two accounts opened three consecutive pairs of opposite-direction trades on simulated symbol R_100 within 0.5s to 1.7s of each other, matching exact varying stakes ($150, $60, $100) and exact varying durations (5s, 6s, 8s).",
+        "claim": "Both accounts opened three consecutive pairs of opposite-direction trades on R_100 (acc_000051 up, acc_000025 down) within 0.5s to 1.7s of each other, with matching stakes of $150, $60, and $100 and matching durations of 5s, 6s, and 8s.",
         "evidence_event_ids": [
          "evt_01KT16JVE00CWED4",
          "evt_01KT16JW70EYTJZR",
@@ -457,7 +595,7 @@
         ]
        },
        {
-        "claim": "In every pair acc_000051 took the 'up' side and acc_000025 took the 'down' side; on the first two settled pairs, acc_000051 lost $210 ($0 payout) while acc_000025 won $409.50 ($199.50 net profit), effectively transferring value from acc_000051 to acc_000025.",
+        "claim": "On the first two settled trade pairs, acc_000051 lost its total $210.00 in stakes while acc_000025 received $409.50 in payouts ($292.50 and $117.00), effectively transferring value to acc_000025.",
         "evidence_event_ids": [
          "evt_01KT16K0A812FFZB",
          "evt_01KT16K13889KXSA",
@@ -466,26 +604,26 @@
         ]
        }
       ],
-      "innocent_explanation": "Two unrelated traders on different continents (GB and BR) with no shared devices, IPs, or payment instruments happened to independently trade R_100 in opposite directions at the same time. This is ruled out because both accounts logged in within 1.9 seconds of each other and immediately executed three sequential opposing trades on a simulated synthetic index with identical non-uniform stakes ($150, $60, $100), identical varying durations (5s, 6s, 8s), consistent side assignments (acc_000051 always up, acc_000025 always down), and tight 0.5s-1.7s offsets.",
-      "recommended_action": "restrict_account",
-      "summary": "Accounts acc_000025 and acc_000051 logged in 1.9 seconds apart from Brazil and Great Britain and immediately placed three consecutive pairs of opposite-direction R_100 trades within 0.5 to 1.7 seconds of each other, matching exact stakes ($150, $60, $100) and durations (5s, 6s, 8s). This pattern is consistent with coordinated mirror trading to transfer funds from acc_000051 to acc_000025 while avoiding device or IP linkage. Restricting both accounts is recommended pending human review.",
+      "innocent_explanation": "Two unrelated customers in different countries (BR and GB) using separate registered devices and home IPs with no shared links coincidentally traded R_100 at the same time in opposite directions. This is ruled out because both accounts logged in within 1.9 seconds of each other and immediately placed three consecutive trades matching on symbol, exact stake ($150, $60, $100), exact duration (5s, 6s, 8s), opposite direction, and sub-2-second execution gaps, which is virtually impossible by chance.",
+      "recommended_action": "escalate",
+      "summary": "Accounts acc_000025 and acc_000051 logged in within 1.9 seconds of each other and immediately executed three consecutive pairs of opposite-direction trades on R_100 within 0.5s to 1.7s using identical stakes and durations. Although the accounts have no shared devices, IPs, or payment instruments, the tight synchronization and net payout shift of $409.50 to acc_000025 against $210.00 in losses on acc_000051 indicate coordinated mirror trading.",
       "timeline": [
        {
-        "description": "acc_000051 logged in from GB (IP 10.1.60.219, device dev_fp_851dd5).",
+        "description": "acc_000051 logged in from registered device dev_fp_851dd5 and home IP 10.1.60.219 in GB.",
         "event_ids": [
          "evt_01KT16JPMW6EJ1R0"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "acc_000025 logged in from BR (IP 10.5.172.244, device dev_fp_0afaaf), 1.9s after acc_000051.",
+        "description": "acc_000025 logged in from registered device dev_fp_0afaaf and home IP 10.5.172.244 in BR.",
         "event_ids": [
          "evt_01KT16JRG8FA9GCA"
         ],
         "time": "2026-06-01T09:00:05Z"
        },
        {
-        "description": "Pair 1 opened: acc_000051 opened R_100 up ($150, 5s) at 09:00:08Z and acc_000025 opened R_100 down ($150, 5s) 0.8s later.",
+        "description": "Pair 1 opened on R_100 for $150.00 (5s): acc_000051 went up at 09:00:08Z and acc_000025 went down 0.8s later at 09:00:08.8Z.",
         "event_ids": [
          "evt_01KT16JVE00CWED4",
          "evt_01KT16JW70EYTJZR"
@@ -493,7 +631,7 @@
         "time": "2026-06-01T09:00:08Z"
        },
        {
-        "description": "Pair 1 settled: acc_000051 lost ($0 payout) and acc_000025 won $292.50.",
+        "description": "Pair 1 settled with acc_000051 receiving $0.00 and acc_000025 receiving $292.50.",
         "event_ids": [
          "evt_01KT16K0A812FFZB",
          "evt_01KT16K13889KXSA"
@@ -501,7 +639,7 @@
         "time": "2026-06-01T09:00:13Z"
        },
        {
-        "description": "Pair 2 opened: acc_000051 opened R_100 up ($60, 6s) at 09:00:13.7Z and acc_000025 opened R_100 down ($60, 6s) 0.5s later.",
+        "description": "Pair 2 opened on R_100 for $60.00 (6s): acc_000051 went up at 09:00:13.7Z and acc_000025 went down 0.5s later at 09:00:14.2Z.",
         "event_ids": [
          "evt_01KT16K1048RD025",
          "evt_01KT16K1FR89W3YW"
@@ -509,22 +647,28 @@
         "time": "2026-06-01T09:00:13.700000Z"
        },
        {
-        "description": "Pair 3 opened: acc_000051 opened R_100 up ($100, 8s) at 09:00:19.4Z and acc_000025 opened R_100 down ($100, 8s) 1.7s later; Pair 2 settled in between with acc_000051 paying $0 and acc_000025 winning $117.00.",
+        "description": "Pair 3 opened on R_100 for $100.00 (8s): acc_000051 went up at 09:00:19.4Z and acc_000025 went down 1.7s later at 09:00:21.1Z.",
         "event_ids": [
          "evt_01KT16K6J81WCDGA",
-         "evt_01KT16K6VM160ABG",
-         "evt_01KT16K7B89YGNB4",
          "evt_01KT16K87CB2ZH7D"
         ],
         "time": "2026-06-01T09:00:19.400000Z"
+       },
+       {
+        "description": "Pair 2 settled with acc_000051 receiving $0.00 and acc_000025 receiving $117.00.",
+        "event_ids": [
+         "evt_01KT16K6VM160ABG",
+         "evt_01KT16K7B89YGNB4"
+        ],
+        "time": "2026-06-01T09:00:19.700000Z"
        }
       ],
       "typology": "mirror_trading"
      }
     }
    ],
-   "input_tokens": 4967,
-   "output_tokens": 5052,
+   "input_tokens": 8027,
+   "output_tokens": 5335,
    "name": "",
    "content": {},
    "is_error": false

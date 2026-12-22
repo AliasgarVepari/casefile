@@ -1,0 +1,469 @@
+{
+ "model": "gemini-4-hydrogen",
+ "recorded_at": "2026-12-22T05:52:34.633930Z",
+ "flag": {
+  "flag_id": "flg_01KT16KDSG2WEVDP",
+  "rule": "R5 account takeover",
+  "severity": "low",
+  "reason": "Logged in from a new device; 0 credential changes; withdrawal 24s later to a known destination.",
+  "account_ids": [
+   "acc_000051"
+  ],
+  "triggering_event_ids": [
+   "evt_01KT16JPMWCXTN10",
+   "evt_01KT16KDSG2WEVDN"
+  ],
+  "raised_at": "2026-06-01T09:00:26.800000Z"
+ },
+ "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KDSG2WEVDP"
+     }
+    }
+   ],
+   "input_tokens": 2271,
+   "output_tokens": 233,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KTHGJ8PWAPPRHX",
+      "similarity": 0.593,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (ES); 0 credential changes; withdrawal 20s later to a known destination.",
+      "features": {
+       "account_age_days": 203.894,
+       "accounts": 1.0,
+       "amount": 1120.11,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 20.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT4Q567RCMYJS1",
+      "similarity": 0.592,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (FR); 0 credential changes; withdrawal 24s later to a known destination.",
+      "features": {
+       "account_age_days": 130.823,
+       "accounts": 1.0,
+       "amount": 1559.18,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 24.3,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTJGAJJW9VMPHD",
+      "similarity": 0.589,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (MX); 1 credential change; withdrawal 23s later to a destination never used before.",
+      "features": {
+       "account_age_days": 139.812,
+       "accounts": 1.0,
+       "amount": 584.17,
+       "bonuses": 0.0,
+       "credentials_changed": 1.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 22.8,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT448YCW1HKX2W",
+      "similarity": 0.587,
+      "severity": "low",
+      "flag_reason": "Logged in from a new country (BR); 0 credential changes; withdrawal 24s later to a known destination.",
+      "features": {
+       "account_age_days": 497.597,
+       "accounts": 1.0,
+       "amount": 1016.25,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 24.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: nothing about the account was changed after the new country and no money left the account.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT9CG4GC8N0R5X",
+      "similarity": 0.587,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (MY); 2 credential changes; withdrawal 21s later to a destination never used before.",
+      "features": {
+       "account_age_days": 328.018,
+       "accounts": 1.0,
+       "amount": 1255.7,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 20.8,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "get_account_profile",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    },
+    {
+     "name": "get_transactions",
+     "arguments": {
+      "account_id": "acc_000051",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_login_history",
+     "arguments": {
+      "account_id": "acc_000051",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000051",
+      "limit": 100
+     }
+    },
+    {
+     "name": "get_linked_accounts",
+     "arguments": {
+      "account_id": "acc_000051"
+     }
+    }
+   ],
+   "input_tokens": 4089,
+   "output_tokens": 219,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_account_profile",
+   "content": {
+    "account_id": "acc_000051",
+    "display_name": "Yonk Dumblewomp",
+    "country": "ID",
+    "signed_up_at": "2025-12-02T07:17:35.240824Z",
+    "home_ip": "10.11.209.190",
+    "devices": [
+     "dev_fp_882468"
+    ],
+    "instruments": [
+     {
+      "fingerprint": "wallet_fp_93e87e",
+      "method": "ewallet"
+     }
+    ],
+    "opened_event_id": null
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_transactions",
+   "content": {
+    "account_id": "acc_000051",
+    "transactions": [
+     {
+      "event_id": "evt_01KT16JVXMAJGA8Z",
+      "time": "2026-06-01T09:00:08.500000Z",
+      "type": "deposit_attempt",
+      "amount": 10.0,
+      "method": "ewallet",
+      "instrument_fp": "wallet_fp_03be50",
+      "status": "succeeded"
+     },
+     {
+      "event_id": "evt_01KT16KDSG2WEVDN",
+      "time": "2026-06-01T09:00:26.800000Z",
+      "type": "withdrawal_requested",
+      "amount": 1123.44,
+      "method": "ewallet",
+      "destination_fp": "wallet_fp_03be50",
+      "status": "pending"
+     }
+    ],
+    "totals": {
+     "deposited": 10.0,
+     "bonuses": 0.0,
+     "withdrawals_requested": 1123.44
+    },
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_login_history",
+   "content": {
+    "account_id": "acc_000051",
+    "logins": [
+     {
+      "event_id": "evt_01KT16JPMWCXTN10",
+      "time": "2026-06-01T09:00:03.100000Z",
+      "type": "login",
+      "device_fp": "dev_fp_f3203a",
+      "ip": "10.11.177.93",
+      "country": "ID"
+     }
+    ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000051",
+    "trades": [
+     {
+      "trade_id": "trd_01KT16K1W89H4FJD",
+      "symbol": "R_75",
+      "direction": "up",
+      "stake": 20.0,
+      "entry_quote": 60933.6748,
+      "duration_s": 6.1,
+      "opened_at": "2026-06-01T09:00:14.600000Z",
+      "opened_event_id": "evt_01KT16K1W89H4FJE",
+      "settled_at": "2026-06-01T09:00:20.700000Z",
+      "settled_event_id": "evt_01KT16K7TWAW5WCB",
+      "exit_quote": 60843.7279,
+      "payout": 0.0
+     }
+    ],
+    "total_staked": 20.0,
+    "total_paid_out": 0,
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_linked_accounts",
+   "content": {
+    "account_id": "acc_000051",
+    "links": [],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "submit_case_file",
+     "arguments": {
+      "account_ids": [
+       "acc_000051"
+      ],
+      "confidence": 0.75,
+      "findings": [
+       {
+        "claim": "Account acc_000051 logged in from an unrecognized device (dev_fp_f3203a) and IP (10.11.177.93) in ID, differing from the profile's registered device (dev_fp_882468) and home IP (10.11.209.190), with no credential changes.",
+        "evidence_event_ids": [
+         "evt_01KT16JPMWCXTN10"
+        ]
+       },
+       {
+        "claim": "5.4 seconds after login, a $10.00 deposit succeeded using a new ewallet (wallet_fp_03be50) that does not match the profile's registered ewallet (wallet_fp_93e87e).",
+        "evidence_event_ids": [
+         "evt_01KT16JVXMAJGA8Z"
+        ]
+       },
+       {
+        "claim": "A single 6.1-second trade on R_75 with a $20.00 stake was opened and settled at a full loss ($0.00 payout) immediately before the cashout request.",
+        "evidence_event_ids": [
+         "evt_01KT16K1W89H4FJE",
+         "evt_01KT16K7TWAW5WCB"
+        ]
+       },
+       {
+        "claim": "23.7 seconds after the new-device login and 18.3 seconds after the $10.00 deposit, a pending withdrawal of $1,123.44 was requested to the newly introduced ewallet (wallet_fp_03be50), bypassing the registered ewallet (wallet_fp_93e87e) and extracting existing account funds.",
+        "evidence_event_ids": [
+         "evt_01KT16JVXMAJGA8Z",
+         "evt_01KT16KDSG2WEVDN"
+        ]
+       }
+      ],
+      "innocent_explanation": "A legitimate customer in ID could have logged in from a newly acquired device (dev_fp_f3203a) on a nearby IP (10.11.177.93), deposited $10.00 from a secondary ewallet (wallet_fp_03be50), placed a quick $20.00 trade, and decided to withdraw their balance to that new wallet without changing account credentials. However, this explanation is largely ruled out by the automated-like 23.7-second sequence from unfamiliar login to cashout and the disproportionate funding pattern—depositing just $10.00 from an unprofiled ewallet solely to establish it as a destination before immediately requesting a $1,123.44 withdrawal to it rather than the registered ewallet (wallet_fp_93e87e).",
+      "recommended_action": "hold_withdrawal",
+      "summary": "Account acc_000051 logged in from an unfamiliar device (dev_fp_f3203a) and IP, made a $10.00 deposit from an unprofiled ewallet (wallet_fp_03be50), placed one losing $20.00 trade, and requested a $1,123.44 withdrawal to that new ewallet all within 24 seconds. Although no credentials were changed and the login originated in the same country (ID), using a minimal deposit from a new wallet to immediately extract over $1,100 of existing balance is consistent with an account takeover attempt. The pending withdrawal (evt_01KT16KDSG2WEVDN) should be held pending customer verification.",
+      "timeline": [
+       {
+        "description": "Logged in from new device dev_fp_f3203a and IP 10.11.177.93 (country ID), differing from registered device dev_fp_882468 and home IP 10.11.209.190.",
+        "event_ids": [
+         "evt_01KT16JPMWCXTN10"
+        ],
+        "time": "2026-06-01T09:00:03.100000Z"
+       },
+       {
+        "description": "Succeeded deposit of $10.00 via ewallet wallet_fp_03be50, which is not the profile's registered instrument wallet_fp_93e87e.",
+        "event_ids": [
+         "evt_01KT16JVXMAJGA8Z"
+        ],
+        "time": "2026-06-01T09:00:08.500000Z"
+       },
+       {
+        "description": "Opened R_75 up trade (trd_01KT16K1W89H4FJD) with $20.00 stake.",
+        "event_ids": [
+         "evt_01KT16K1W89H4FJE"
+        ],
+        "time": "2026-06-01T09:00:14.600000Z"
+       },
+       {
+        "description": "Settled R_75 trade (trd_01KT16K1W89H4FJD) with $0.00 payout.",
+        "event_ids": [
+         "evt_01KT16K7TWAW5WCB"
+        ],
+        "time": "2026-06-01T09:00:20.700000Z"
+       },
+       {
+        "description": "Requested pending withdrawal of $1,123.44 to the newly used ewallet wallet_fp_03be50.",
+        "event_ids": [
+         "evt_01KT16KDSG2WEVDN"
+        ],
+        "time": "2026-06-01T09:00:26.800000Z"
+       }
+      ],
+      "typology": "account_takeover"
+     }
+    }
+   ],
+   "input_tokens": 5222,
+   "output_tokens": 7812,
+   "name": "",
+   "content": {},
+   "is_error": false
+  }
+ ]
+}

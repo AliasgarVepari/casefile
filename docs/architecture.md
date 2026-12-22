@@ -142,11 +142,10 @@ the higher levels arrive mostly through visitors' injections.
 
 Level 3 adds three typologies (`hedging_ring`, `structuring`, `multi_accounting`). Level 3
 raises no flag until a rule approved from a proposal catches it (see "Rule proposals"), so the
-case file and the live investigator's prompt name them; the replay investigator keeps the
-prompt and schema its recordings were made with. Until such a rule exists, level 3 shows only
-on the scorecard, as missed fraud. The evaluation, fast-forward
-and the recordings stay on level 1. No level 2 or 3 scenario has a recording, so in replay mode
-their flags wait for a live model, and the page says so.
+case file and the investigator's prompt name them. Until such a rule exists, level 3 shows
+only on the scorecard, as missed fraud. The evaluation and fast-forward stay on level 1.
+Levels 1 and 2 are recorded for replay mode; level 3 raises no flag, so it has nothing to
+record.
 
 Anything that needs time or randomness takes a `Clock` and a `random.Random`, so the offline
 evaluation is repeatable from one seed.
@@ -331,9 +330,17 @@ that refusal uses the one repair attempt.
 
 Memory lives in its own SQLite file, `learning.db` next to the world's (`LEARNING_DATABASE_PATH`),
 so it outlives world resets and restarts. A record names no event, since events belong to one
-world. Recorded runs were made without memory, so the replay investigator keeps the six tools
-and the old prompt; the no-model baseline consults memory only when it is offered. `make eval`
-and `make record` run without memory for now. `MEMORY_ENABLED=false` turns it off.
+world. The no-model baseline consults memory only when it is offered; `make eval` runs
+without memory. `MEMORY_ENABLED=false` turns it off.
+
+Recorded investigations consult memory too, but never the site's own: `make record` and every
+replay use the committed seed as a `FrozenMemory` that never changes (`learning/seed.py`).
+A replayed scenario has the same features as its recording, so the lookup finds the same past
+cases, and the replay checks that like any other tool result. A memory that grew with the
+site's cases would find different ones each time and no recording could replay. So a replay
+shows what the model concluded with the seed's past cases, not with the site's newer ones, and
+`make record` must run again whenever `make fastforward` rewrites the seed. Recordings are made
+without playbooks, so replays have none in their prompt either.
 
 ### Fast-forward and the seed
 
@@ -524,12 +531,20 @@ result like any other. Market context is not compared, because prices are not re
 anything else differs, it raises `NotRecorded`, and the case goes to the live model or to a
 person.
 
-`make record` (`scoring/record.py`) plays each scenario with the real model and checks the run.
-It rejects a run if no flag was raised, an investigation did not finish, a case file was
-rejected first time, or a look-alike got more than `monitor`. It replays the recording offline with a different seed and
-start time before writing any file. Spending stops at a cap (default $1.85). All nine
-recordings cost $0.43 on 12 Dec 2026. `tests/test_recordings.py` replays every committed
-recording offline, so any change that breaks one fails the tests.
+`make record` (`scoring/record.py`) plays each scenario of levels 1 and 2 with the real model
+and checks the run. It rejects a run if no flag was raised, an investigation did not finish, a
+case file was rejected first time, a fraud scenario's case file named the wrong typology, or a
+look-alike got more than `monitor`. Each scenario gets two tries. It replays the recording
+offline with a different seed and start time before writing any file. Spending stops at a cap
+(default $1.85). On 22 Dec 2026 all seventeen cost $1.55: the nine of level 1 were kept first
+time, and of level 2 only H6 and H7 (the README has the table). `tests/test_recordings.py`
+replays every committed recording offline, so any change that breaks one fails the tests.
+
+The memory tool's result is compared like any other. Recording and replay both consult the
+committed seed as a `FrozenMemory`, and a replayed scenario's flag has the same features as the
+recorded one: features use event times only (an account's age is measured to the flag's last
+event, since the moment a flag is processed varies). A seed case's ID is the same in both runs,
+and the translation keeps it as it is.
 
 ## Review and actions
 

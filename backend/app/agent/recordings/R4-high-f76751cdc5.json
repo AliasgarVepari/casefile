@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:44:23.760757Z",
+ "recorded_at": "2026-12-22T05:44:56.244007Z",
  "flag": {
   "flag_id": "flg_01KT16KD9W15H7PD",
   "rule": "R4 card testing",
@@ -28,6 +28,190 @@
    "text": "",
    "tool_calls": [
     {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KD9W15H7PD"
+     }
+    }
+   ],
+   "input_tokens": 2379,
+   "output_tokens": 217,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT3SZA204TVJRG",
+      "similarity": 0.985,
+      "severity": "high",
+      "flag_reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 1.0,
+       "amount": 25.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 8.0,
+       "instruments": 9.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 20.8,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "card_testing",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is card testing: failed deposits across cards, then one that works.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTHHDV4CEN8WAQ",
+      "similarity": 0.983,
+      "severity": "high",
+      "flag_reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 1.0,
+       "amount": 10.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 8.0,
+       "instruments": 9.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 20.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "card_testing",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is card testing: failed deposits across cards, then one that works.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2WSFHC2SXEXA",
+      "similarity": 0.977,
+      "severity": "high",
+      "flag_reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 1.0,
+       "amount": 40.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 8.0,
+       "instruments": 9.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 20.9,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "card_testing",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is card testing: failed deposits across cards, then one that works.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTA73WF0CGY1YR",
+      "similarity": 0.964,
+      "severity": "high",
+      "flag_reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 1.0,
+       "amount": 15.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 8.0,
+       "instruments": 9.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 27.1,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "card_testing",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is card testing: failed deposits across cards, then one that works.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTCXSS0M3ZP7ET",
+      "similarity": 0.964,
+      "severity": "high",
+      "flag_reason": "8 deposits failed within 60s using 8 different instruments, then one succeeded.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 1.0,
+       "amount": 40.0,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 8.0,
+       "instruments": 9.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 22.5,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "card_testing",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is card testing: failed deposits across cards, then one that works.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
      "name": "get_account_profile",
      "arguments": {
       "account_id": "acc_000061"
@@ -36,22 +220,19 @@
     {
      "name": "get_transactions",
      "arguments": {
-      "account_id": "acc_000061",
-      "limit": 100
-     }
-    },
-    {
-     "name": "get_trades",
-     "arguments": {
-      "account_id": "acc_000061",
-      "limit": 100
+      "account_id": "acc_000061"
      }
     },
     {
      "name": "get_login_history",
      "arguments": {
-      "account_id": "acc_000061",
-      "limit": 100
+      "account_id": "acc_000061"
+     }
+    },
+    {
+     "name": "get_trades",
+     "arguments": {
+      "account_id": "acc_000061"
      }
     },
     {
@@ -61,8 +242,8 @@
      }
     }
    ],
-   "input_tokens": 2028,
-   "output_tokens": 239,
+   "input_tokens": 4077,
+   "output_tokens": 201,
    "name": "",
    "content": {},
    "is_error": false
@@ -208,22 +389,6 @@
    "tool_calls": [],
    "input_tokens": null,
    "output_tokens": null,
-   "name": "get_trades",
-   "content": {
-    "account_id": "acc_000061",
-    "trades": [],
-    "total_staked": 0,
-    "total_paid_out": 0,
-    "truncated": false
-   },
-   "is_error": false
-  },
-  {
-   "kind": "tool_result",
-   "text": "",
-   "tool_calls": [],
-   "input_tokens": null,
-   "output_tokens": null,
    "name": "get_login_history",
    "content": {
     "account_id": "acc_000061",
@@ -238,6 +403,22 @@
       "ip": "10.10.110.250"
      }
     ],
+    "truncated": false
+   },
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "get_trades",
+   "content": {
+    "account_id": "acc_000061",
+    "trades": [],
+    "total_staked": 0,
+    "total_paid_out": 0,
     "truncated": false
    },
    "is_error": false
@@ -266,25 +447,17 @@
       "account_ids": [
        "acc_000061"
       ],
-      "confidence": 0.98,
+      "confidence": 0.95,
       "findings": [
        {
-        "claim": "Beginning 2.3 seconds after account creation, the account attempted 9 deposits across 9 distinct card fingerprints over 20.9 seconds (2.0 to 3.5 seconds between attempts), a cadence consistent with automated card testing rather than manual entry.",
+        "claim": "Account acc_000061 was opened and immediately began attempting card deposits 2.3 seconds later.",
         "evidence_event_ids": [
          "evt_01KT16JPMWDD7P7B",
-         "evt_01KT16JRWR0YWMMF",
-         "evt_01KT16JTYC40AXX5",
-         "evt_01KT16JWWWFNS7GP",
-         "evt_01KT16JZMC9KR7BN",
-         "evt_01KT16K2BW4YFQXQ",
-         "evt_01KT16K5082Y6RRJ",
-         "evt_01KT16K7MMD5NEG5",
-         "evt_01KT16K9WG9AFDNV",
-         "evt_01KT16KD9W15H7PC"
+         "evt_01KT16JRWR0YWMMF"
         ]
        },
        {
-        "claim": "The first 8 deposit attempts were small probing amounts ($1, $2, $5, and $10) that failed across multiple decline types: 4 authentication_failed, 3 issuer_declined, and 1 insufficient_funds.",
+        "claim": "Within 17.4 seconds, 8 small deposit attempts ($1 to $10) failed across 8 distinct card instruments due to authentication failures, issuer declines, and insufficient funds.",
         "evidence_event_ids": [
          "evt_01KT16JRWR0YWMMF",
          "evt_01KT16JTYC40AXX5",
@@ -297,89 +470,45 @@
         ]
        },
        {
-        "claim": "The 9th attempt succeeded for $15.00 on card_fp_6fc1b1, and none of the 9 attempted card fingerprints match the card registered on the account profile (card_fp_56ba62).",
+        "claim": "A 9th distinct card instrument (card_fp_6fc1b1) succeeded for a $15 deposit 3.5 seconds after the 8th failure, completing 9 card attempts in 20.9 seconds with no subsequent trading activity.",
         "evidence_event_ids": [
-         "evt_01KT16JPMWDD7P7B",
-         "evt_01KT16KD9W15H7PC"
-        ]
-       },
-       {
-        "claim": "No trades, withdrawals, subsequent logins, or linked accounts were observed for acc_000061, indicating the account has only been used to test cards.",
-        "evidence_event_ids": [
-         "evt_01KT16JPMWDD7P7B",
          "evt_01KT16KD9W15H7PC"
         ]
        }
       ],
-      "innocent_explanation": "A legitimate new customer might have a card declined and try one or two backup payment methods to fund their account. This explanation is ruled out because the account submitted 9 different card fingerprints in 20.9 seconds (2.0–3.5 seconds apart), starting just 2.3 seconds after sign-up, using small probing amounts ($1–$10) that failed with authentication_failed, issuer_declined, and insufficient_funds before a $15 deposit succeeded—none of which used the card registered on the profile (card_fp_56ba62)—and placed zero trades afterward.",
-      "recommended_action": "restrict_account",
-      "summary": "Account acc_000061 submitted 8 failed small-value card deposits ($1–$10) followed by 1 successful $15 deposit across 9 distinct, unregistered card fingerprints within 20.9 seconds, starting just 2.3 seconds after sign-up. No trades, withdrawals, or linked accounts were observed. This is textbook automated card testing; the account should be restricted pending human review of the $15 deposit on card_fp_6fc1b1 and the 8 declined card fingerprints.",
+      "innocent_explanation": "A legitimate customer might try multiple personal cards if their primary bank blocks a gambling or trading transaction. This is ruled out because attempting 9 distinct card instruments in 20.9 seconds—starting 2.3 seconds after sign-up with small $1–$10 amounts and hitting authentication failures, issuer declines, and insufficient funds—is inconsistent with human card entry and strongly indicates automated or rapid card testing.",
+      "recommended_action": "escalate",
+      "summary": "Immediately after sign-up, acc_000061 attempted 8 failed small deposits ($1–$10) across 8 different card instruments within 17.4 seconds before succeeding with a $15 deposit on a 9th card 3.5 seconds later. No trades or linked accounts are present. This rapid sequence of 9 distinct cards in 20.9 seconds is classic card testing and should be escalated.",
       "timeline": [
        {
-        "description": "Account acc_000061 opened from IN (IP 10.10.110.250, device dev_fp_61d168) with registered card fingerprint card_fp_56ba62.",
+        "description": "Account acc_000061 opened from India on device dev_fp_61d168 and IP 10.10.110.250.",
         "event_ids": [
          "evt_01KT16JPMWDD7P7B"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "Failed card deposit attempt of $5.00 on card_fp_738eea (authentication_failed).",
+        "description": "First failed deposit attempt ($5, authentication_failed) on card_fp_738eea.",
         "event_ids": [
          "evt_01KT16JRWR0YWMMF"
         ],
         "time": "2026-06-01T09:00:05.400000Z"
        },
        {
-        "description": "Failed card deposit attempt of $10.00 on card_fp_e08214 (issuer_declined).",
+        "description": "Seven further failed deposit attempts ($1–$10) across seven additional card instruments (issuer_declined, authentication_failed, insufficient_funds).",
         "event_ids": [
-         "evt_01KT16JTYC40AXX5"
-        ],
-        "time": "2026-06-01T09:00:07.500000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $10.00 on card_fp_facdbc (authentication_failed).",
-        "event_ids": [
-         "evt_01KT16JWWWFNS7GP"
-        ],
-        "time": "2026-06-01T09:00:09.500000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $1.00 on card_fp_436653 (insufficient_funds).",
-        "event_ids": [
-         "evt_01KT16JZMC9KR7BN"
-        ],
-        "time": "2026-06-01T09:00:12.300000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $2.00 on card_fp_5510de (issuer_declined).",
-        "event_ids": [
-         "evt_01KT16K2BW4YFQXQ"
-        ],
-        "time": "2026-06-01T09:00:15.100000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $2.00 on card_fp_3dd0d3 (issuer_declined).",
-        "event_ids": [
-         "evt_01KT16K5082Y6RRJ"
-        ],
-        "time": "2026-06-01T09:00:17.800000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $5.00 on card_fp_5002db (authentication_failed).",
-        "event_ids": [
-         "evt_01KT16K7MMD5NEG5"
-        ],
-        "time": "2026-06-01T09:00:20.500000Z"
-       },
-       {
-        "description": "Failed card deposit attempt of $2.00 on card_fp_693af0 (authentication_failed).",
-        "event_ids": [
+         "evt_01KT16JTYC40AXX5",
+         "evt_01KT16JWWWFNS7GP",
+         "evt_01KT16JZMC9KR7BN",
+         "evt_01KT16K2BW4YFQXQ",
+         "evt_01KT16K5082Y6RRJ",
+         "evt_01KT16K7MMD5NEG5",
          "evt_01KT16K9WG9AFDNV"
         ],
         "time": "2026-06-01T09:00:22.800000Z"
        },
        {
-        "description": "Succeeded card deposit attempt of $15.00 on card_fp_6fc1b1.",
+        "description": "Successful $15 deposit on a 9th card instrument (card_fp_6fc1b1).",
         "event_ids": [
          "evt_01KT16KD9W15H7PC"
         ],
@@ -390,8 +519,8 @@
      }
     }
    ],
-   "input_tokens": 3734,
-   "output_tokens": 3881,
+   "input_tokens": 5745,
+   "output_tokens": 2473,
    "name": "",
    "content": {},
    "is_error": false

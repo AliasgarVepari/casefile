@@ -6,11 +6,14 @@ own, with no background traffic, so its accounts hold only what the scenario did
 investigated the moment it is raised, as the app does, while the simulated clock waits.
 
 A recording is kept only if every investigation ended with a case file that passed the
-validator first time, and, for a look-alike, recommended nothing stronger than `monitor`
-(acceptance criterion 3). It is then replayed offline before it is written, so a recording that
-cannot be replayed never reaches the app. Each scenario gets two attempts.
+validator first time, named the right typology for fraud, and, for a look-alike, recommended
+nothing stronger than `monitor` (acceptance criterion 3). Levels 1 and 2 are recorded; level 3
+raises no flag. Every investigation consults the committed seed memory, as replays will.
+A recording is then replayed offline before it is written, so one that cannot be replayed
+never reaches the app. Each scenario gets two attempts.
 
-It spends money: about a dozen live investigations, roughly $1. Ask the owner first.
+It spends money: about thirty live investigations, a few dollars at most. Ask the owner
+first.
 
 The two halves are written apart: the scenario to `app/simulator/scenarios/recorded/<code>.json`
 and each investigation to `app/agent/recordings/`, named by the flag's rule and severity, so the
@@ -33,9 +36,12 @@ from app.agent.loop import Investigator, Limits, Outcome
 from app.agent.tools import InvestigationTools
 from app.agent.validator import CaseValidator
 from app.domain.flags import Flag
+from app.learning.memory import FrozenMemory, MemoryLookup
+from app.learning.seed import frozen_seed
+from app.learning.similarity import MemoryConfig
 from app.scoring.evaluate import START, EvalConfig, _World
 from app.scoring.scorecard import STRONGER_THAN_MONITOR
-from app.simulator.scenarios.catalogue import CATALOGUE
+from app.simulator.scenarios.levels import SCENARIOS
 from app.simulator.scenarios.recorded import DIRECTORY as SCENARIO_DIRECTORY
 from app.simulator.scenarios.recorded import RecordedScenario
 from app.simulator.scenarios.script import Script
@@ -47,6 +53,8 @@ RECORD_SEED = 77_003
 WARM_UP_S = 3.0
 # A replay is checked in another place and time, so nothing can match by accident.
 REPLAY_START = START + timedelta(days=3, hours=7, minutes=13, seconds=17)
+# Levels 1 and 2. Level 3 raises no flag, so there is no investigation to record.
+RECORDABLE = [code for code, spec in SCENARIOS.items() if spec.level <= 2]
 
 
 @dataclass
@@ -119,8 +127,10 @@ async def play(
     start: datetime = START,
     recording: RecordedScenario | None = None,
     limits: Limits | None = None,
+    memory: FrozenMemory | None = None,
 ) -> Played:
-    """One scenario on its own (or a recording of it), every flag investigated when raised."""
+    """One scenario on its own (or a recording of it), every flag investigated when raised.
+    The investigator consults `memory` (by default the committed seed) as the live one must."""
     config = EvalConfig(seed=seed, population=60)
     sim = _World(
         config,
@@ -134,9 +144,16 @@ async def play(
         db = Database(Path(folder) / "record.db")
         await db.create_schema(fresh=True)
         events, accounts, ticks = EventStore(db), AccountStore(db), TickStore(db)
+        lookup = MemoryLookup(
+            memory if memory is not None else frozen_seed(),
+            events,
+            accounts,
+            _no_other_flag,
+            MemoryConfig(),
+        )
         investigator = Investigator(
             capture,
-            InvestigationTools(events, accounts, ticks),
+            InvestigationTools(events, accounts, ticks, memory=lookup),
             CaseValidator(events, accounts),
             limits,
         )
@@ -150,7 +167,7 @@ async def play(
         try:
             sim.run_for(WARM_UP_S)
             existing = set(sim.world.states)
-            script = sim.director.start(code, sim.clock())
+            script = sim.director.start_spec(SCENARIOS[code], sim.clock())
             seen = set(sim.flags)
             tail = round(config.tail_s / config.dt)
             for _ in range(round(300 / config.dt)):
@@ -175,6 +192,10 @@ async def play(
         finally:
             await db.dispose()
     return Played(script, existing, investigations)
+
+
+async def _no_other_flag(_flag_id: str) -> Flag | None:
+    return None  # the memory tool is only ever asked about the flag under investigation
 
 
 async def flagged_seed(code: str, seed: int, *, tries: int = 30) -> int:
@@ -212,6 +233,9 @@ def problems(played: Played) -> list[str]:
         action = outcome.report.recommended_action
         if not spec.fraud and action in STRONGER_THAN_MONITOR:
             found.append(f"{name}: recommended {action} on a look-alike")
+        typology = outcome.report.typology
+        if spec.fraud and typology != spec.typology:
+            found.append(f"{name}: named {typology}, the answer is {spec.typology}")
     return found
 
 
@@ -337,7 +361,9 @@ async def _main(codes: list[str], cap_usd: float) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="make record", description=__doc__.splitlines()[0])
-    parser.add_argument("codes", nargs="*", default=list(CATALOGUE), help="default: all nine")
+    parser.add_argument(
+        "codes", nargs="*", default=RECORDABLE, help="default: levels 1 and 2 (F, D and H)"
+    )
     parser.add_argument(
         "--max-usd",
         type=float,
@@ -345,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
         help="stop asking the model once this much is spent (default 1.85; owner approved $2)",
     )
     options = parser.parse_args(argv)
-    unknown = [code for code in options.codes if code not in CATALOGUE]
+    unknown = [code for code in options.codes if code not in RECORDABLE]
     if unknown:
         parser.error(f"unknown scenario {', '.join(unknown)}")
     return asyncio.run(_main(options.codes, options.max_usd))

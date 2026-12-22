@@ -4,11 +4,11 @@ A record stands alone: it names no event, because events belong to one world and
 wipes them. A past case is context for the investigator, never evidence.
 """
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import JSON, Column, MetaData, String, Table, func, select
@@ -156,26 +156,59 @@ class MemoryStore:
 
     async def similar(self, rule_id: str, features: Features, config: MemoryConfig) -> SimilarCases:
         """Past cases of the same rule, most alike first."""
-        scored = [
-            Match(record, score(rule_id, features, record.features, config))
-            for record in await self.all(rule_id)
-        ]
-        scored.sort(
-            key=lambda m: (
-                -round(m.score, 6),
-                _REVIEWER_RANK[m.record.reviewer],
-                -m.record.investigated_at.timestamp(),
-                m.record.case_id,
-            )
+        return rank(await self.all(rule_id), rule_id, features, config)
+
+
+class FrozenMemory:
+    """A memory that never changes, for replays: the committed seed, read once.
+
+    A recorded investigation consulted this memory when it was recorded. The scenario replays
+    exactly, so its features, and so the past cases found, are the same as when it was
+    recorded, and the replay can check the tool's result like any other. A memory that grows
+    with the site's own cases would find different ones, and no recording could replay."""
+
+    def __init__(self, records: Iterable[MemoryRecord]) -> None:
+        self._records = sorted(records, key=lambda r: r.case_id)
+
+    def __len__(self) -> int:
+        return len(self._records)
+
+    async def all(self, rule_id: str | None = None) -> list[MemoryRecord]:
+        return [r for r in self._records if rule_id is None or r.rule_id == rule_id]
+
+    async def similar(self, rule_id: str, features: Features, config: MemoryConfig) -> SimilarCases:
+        return rank(await self.all(rule_id), rule_id, features, config)
+
+
+class Remembers(Protocol):
+    async def similar(
+        self, rule_id: str, features: Features, config: MemoryConfig
+    ) -> SimilarCases: ...
+
+
+def rank(
+    records: list[MemoryRecord], rule_id: str, features: Features, config: MemoryConfig
+) -> SimilarCases:
+    """Past cases of the same rule, most alike first."""
+    scored = [
+        Match(record, score(rule_id, features, record.features, config)) for record in records
+    ]
+    scored.sort(
+        key=lambda m: (
+            -round(m.score, 6),
+            _REVIEWER_RANK[m.record.reviewer],
+            -m.record.investigated_at.timestamp(),
+            m.record.case_id,
         )
-        closest = scored[: config.count_k]
-        return SimilarCases(
-            matches=scored[: config.top_k],
-            counted=len(closest),
-            approved=sum(m.record.decision == "approve" for m in closest),
-            rejected=sum(m.record.decision == "reject" for m in closest),
-            undecided=sum(m.record.decision is None for m in closest),
-        )
+    )
+    closest = scored[: config.count_k]
+    return SimilarCases(
+        matches=scored[: config.top_k],
+        counted=len(closest),
+        approved=sum(m.record.decision == "approve" for m in closest),
+        rejected=sum(m.record.decision == "reject" for m in closest),
+        undecided=sum(m.record.decision is None for m in closest),
+    )
 
 
 FindFlag = Callable[[str], Awaitable[Flag | None]]
@@ -186,7 +219,7 @@ class MemoryLookup:
 
     def __init__(
         self,
-        memory: MemoryStore,
+        memory: Remembers,
         events: EventStore,
         accounts: AccountStore,
         find_flag: FindFlag,

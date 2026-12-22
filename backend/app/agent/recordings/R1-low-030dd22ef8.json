@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:45:07.700015Z",
+ "recorded_at": "2026-12-22T05:45:40.801246Z",
  "flag": {
   "flag_id": "flg_01KT16KME0AAG6H8",
   "rule": "R1 low-trade cash-out",
@@ -23,6 +23,190 @@
   "raised_at": "2026-06-01T09:00:33.600000Z"
  },
  "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KME0AAG6H8"
+     }
+    }
+   ],
+   "input_tokens": 2418,
+   "output_tokens": 190,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT5HRTNW4JDPR6",
+      "similarity": 0.948,
+      "severity": "low",
+      "flag_reason": "Deposited 1,150.00 USD by card, staked 85% of it in trades, then asked to withdraw 2,669.46 USD to card 28s after depositing.",
+      "features": {
+       "account_age_days": 485.275,
+       "accounts": 1.0,
+       "amount": 2669.46,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 28.4,
+       "trades": 7.0,
+       "turnover": 0.851,
+       "withdrawal_share": 2.321
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT6ANBHM2BA7DF",
+      "similarity": 0.942,
+      "severity": "low",
+      "flag_reason": "Deposited 800.00 USD by card, staked 93% of it in trades, then asked to withdraw 1,881.27 USD to card 28s after depositing.",
+      "features": {
+       "account_age_days": 114.595,
+       "accounts": 1.0,
+       "amount": 1881.27,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 28.3,
+       "trades": 7.0,
+       "turnover": 0.929,
+       "withdrawal_share": 2.352
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTBMKKC475H1QK",
+      "similarity": 0.935,
+      "severity": "low",
+      "flag_reason": "Deposited 700.00 USD by ewallet, staked 89% of it in trades, then asked to withdraw 1,845.53 USD to ewallet 28s after depositing.",
+      "features": {
+       "account_age_days": 383.675,
+       "accounts": 1.0,
+       "amount": 1845.53,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 28.3,
+       "trades": 6.0,
+       "turnover": 0.89,
+       "withdrawal_share": 2.636
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTFQXTVMF7DRQY",
+      "similarity": 0.906,
+      "severity": "low",
+      "flag_reason": "Deposited 1,350.00 USD by card, staked 85% of it in trades, then asked to withdraw 4,009.86 USD to card 27s after depositing.",
+      "features": {
+       "account_age_days": 711.961,
+       "accounts": 1.0,
+       "amount": 4009.86,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 27.3,
+       "trades": 7.0,
+       "turnover": 0.852,
+       "withdrawal_share": 2.97
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTG32ZJCB9ZPKE",
+      "similarity": 0.903,
+      "severity": "low",
+      "flag_reason": "Deposited 600.00 USD by card, staked 88% of it in trades, then asked to withdraw 1,979.56 USD to card 30s after depositing.",
+      "features": {
+       "account_age_days": 673.459,
+       "accounts": 1.0,
+       "amount": 1979.56,
+       "bonuses": 0.0,
+       "credentials_changed": 0.0,
+       "devices": 0.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 0.0,
+       "span_s": 29.8,
+       "trades": 6.0,
+       "turnover": 0.882,
+       "withdrawal_share": 3.299
+      },
+      "investigator_typology": "no_fraud_found",
+      "investigator_action": "monitor",
+      "investigator_confidence": 0.2,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, ordinary customer activity: the withdrawal went back to the method the money came from.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
   {
    "kind": "model",
    "text": "",
@@ -58,8 +242,8 @@
      }
     }
    ],
-   "input_tokens": 2067,
-   "output_tokens": 216,
+   "input_tokens": 4295,
+   "output_tokens": 198,
    "name": "",
    "content": {},
    "is_error": false
@@ -286,122 +470,6 @@
    "text": "",
    "tool_calls": [
     {
-     "name": "get_market_context",
-     "arguments": {
-      "end": "2026-06-01T09:01:00Z",
-      "start": "2026-06-01T09:00:00Z",
-      "symbol": "R_100"
-     }
-    },
-    {
-     "name": "get_market_context",
-     "arguments": {
-      "end": "2026-06-01T09:01:00Z",
-      "start": "2026-06-01T09:00:00Z",
-      "symbol": "R_50"
-     }
-    },
-    {
-     "name": "get_market_context",
-     "arguments": {
-      "end": "2026-06-01T09:01:00Z",
-      "start": "2026-06-01T09:00:00Z",
-      "symbol": "R_75"
-     }
-    }
-   ],
-   "input_tokens": 4469,
-   "output_tokens": 624,
-   "name": "",
-   "content": {},
-   "is_error": false
-  },
-  {
-   "kind": "tool_result",
-   "text": "",
-   "tool_calls": [],
-   "input_tokens": null,
-   "output_tokens": null,
-   "name": "get_market_context",
-   "content": {
-    "symbol": "R_100",
-    "start": "2026-06-01T09:00:00Z",
-    "end": "2026-06-01T09:01:00Z",
-    "padded_by_s": 5,
-    "first_epoch": 1780304400,
-    "last_epoch": 1780304433,
-    "tick_count": 34,
-    "open": 1401.85,
-    "close": 1392.15,
-    "high": 1404.17,
-    "low": 1392.15,
-    "change": -9.7,
-    "change_pct": -0.6919,
-    "sources": [
-     "simulated"
-    ]
-   },
-   "is_error": false
-  },
-  {
-   "kind": "tool_result",
-   "text": "",
-   "tool_calls": [],
-   "input_tokens": null,
-   "output_tokens": null,
-   "name": "get_market_context",
-   "content": {
-    "symbol": "R_50",
-    "start": "2026-06-01T09:00:00Z",
-    "end": "2026-06-01T09:01:00Z",
-    "padded_by_s": 5,
-    "first_epoch": 1780304400,
-    "last_epoch": 1780304433,
-    "tick_count": 34,
-    "open": 249.9924,
-    "close": 250.2217,
-    "high": 250.7407,
-    "low": 249.8396,
-    "change": 0.2293,
-    "change_pct": 0.0917,
-    "sources": [
-     "simulated"
-    ]
-   },
-   "is_error": false
-  },
-  {
-   "kind": "tool_result",
-   "text": "",
-   "tool_calls": [],
-   "input_tokens": null,
-   "output_tokens": null,
-   "name": "get_market_context",
-   "content": {
-    "symbol": "R_75",
-    "start": "2026-06-01T09:00:00Z",
-    "end": "2026-06-01T09:01:00Z",
-    "padded_by_s": 5,
-    "first_epoch": 1780304400,
-    "last_epoch": 1780304433,
-    "tick_count": 34,
-    "open": 61036.9735,
-    "close": 61114.4111,
-    "high": 61286.6368,
-    "low": 61032.4489,
-    "change": 77.4376,
-    "change_pct": 0.1269,
-    "sources": [
-     "simulated"
-    ]
-   },
-   "is_error": false
-  },
-  {
-   "kind": "model",
-   "text": "",
-   "tool_calls": [
-    {
      "name": "submit_case_file",
      "arguments": {
       "account_ids": [
@@ -410,20 +478,20 @@
       "confidence": 0.85,
       "findings": [
        {
-        "claim": "Account acc_000007 logged in from its registered device (dev_fp_e21512), home IP (10.5.65.201), and registered country (BR) with no linked accounts or credential changes.",
+        "claim": "The session began with a login from the account's registered device (dev_fp_e21512), home IP (10.5.65.201), and registered country (BR), with no credential changes or new device/country anomalies.",
         "evidence_event_ids": [
          "evt_01KT16JPMWCQHBNR"
         ]
        },
        {
-        "claim": "The customer deposited 600.00 USD using their registered card (card_fp_4dc342) and subsequently requested a 1,217.46 USD withdrawal back to the exact same card, rather than cashing out via a different method.",
+        "claim": "The customer deposited 600.00 USD using their registered card (card_fp_4dc342) and requested a withdrawal of 1,217.46 USD back to the exact same card (card_fp_4dc342), showing no payment method switching.",
         "evidence_event_ids": [
          "evt_01KT16JS64F4F64S",
          "evt_01KT16KME0AAG6H7"
         ]
        },
        {
-        "claim": "Between the deposit and withdrawal request, the account placed seven genuine short-duration trades across R_100, R_50, and R_75, staking 546.00 USD (91% of the deposit) and incurring a net trading loss of 401.70 USD (144.30 USD total payout).",
+        "claim": "Before requesting the withdrawal, the customer staked 546.00 USD (91% of the deposit) across seven short-duration trades on R_50, R_75, and R_100, incurring a net trading loss of 401.70 USD (144.30 USD total payout).",
         "evidence_event_ids": [
          "evt_01KT16JWKGEQFHMX",
          "evt_01KT16K2J46CGY2Y",
@@ -442,26 +510,26 @@
         ]
        }
       ],
-      "innocent_explanation": "An established customer (account opened in August 2024, likely holding a prior balance) logged in from their usual device and home IP, deposited 600.00 USD on their registered card, actively traded 91% of the deposit across seven trades that resulted in a net loss, and decided to withdraw their remaining funds back to the same card. The evidence supports this innocent explanation and does not indicate low-trade cash-out or payment layering, because substantial market risk was taken and funds are returning to the same card.",
+      "innocent_explanation": "An established customer (signed up in August 2024) logged in from their usual device, home IP, and country, deposited 600.00 USD by card, placed seven short-duration trades staking 91% of the deposit, and withdrew 1,217.46 USD (including existing balance) back to the same card. This innocent explanation is accepted because there is no method switch, no linked accounts, no bonus abuse, and no account takeover indicators.",
       "recommended_action": "no_action",
-      "summary": "Account acc_000007 triggered a low-severity low-trade cash-out flag after depositing 600.00 USD by card, placing seven trades totaling 546.00 USD in stakes (91% of the deposit), and requesting a 1,217.46 USD withdrawal 28 seconds after depositing. Investigation shows the account logged in from its registered device and home IP in Brazil, has no linked accounts, took real market risk resulting in a 401.70 USD net trading loss, and requested the withdrawal back to the same registered card. The activity is consistent with legitimate trading by an established account rather than fraud.",
+      "summary": "Account acc_000007 logged in from its registered device and home IP, deposited 600.00 USD by card, staked 546.00 USD (91%) across seven trades, and requested a 1,217.46 USD withdrawal back to the same card. There are no linked accounts, no payment method switch, and no signs of account takeover or abuse. The flag reflects ordinary customer activity rather than low-trade cash-out fraud.",
       "timeline": [
        {
-        "description": "Account acc_000007 logged in from registered device dev_fp_e21512 and home IP 10.5.65.201 in BR.",
+        "description": "Customer logged in from registered device dev_fp_e21512, home IP 10.5.65.201, country BR.",
         "event_ids": [
          "evt_01KT16JPMWCQHBNR"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "Succeeded deposit of 600.00 USD using registered card card_fp_4dc342.",
+        "description": "Deposited 600.00 USD via card card_fp_4dc342 (succeeded).",
         "event_ids": [
          "evt_01KT16JS64F4F64S"
         ],
         "time": "2026-06-01T09:00:05.700000Z"
        },
        {
-        "description": "Opened seven short-duration trades across R_100, R_50, and R_75 totaling 546.00 USD in stakes.",
+        "description": "Placed seven short-duration trades on R_50, R_75, and R_100 totaling 546.00 USD staked, with one winning trade paying 144.30 USD.",
         "event_ids": [
          "evt_01KT16JWKGEQFHMX",
          "evt_01KT16JXS0AW4A54",
@@ -474,7 +542,7 @@
         "time": "2026-06-01T09:00:09.200000Z"
        },
        {
-        "description": "All seven trades settled with one win (144.30 USD payout on R_50) and six losses, for a net loss of 401.70 USD.",
+        "description": "Final trades settled with total session payouts of 144.30 USD.",
         "event_ids": [
          "evt_01KT16K2J46CGY2Y",
          "evt_01KT16K4GM3JZ4AR",
@@ -487,7 +555,7 @@
         "time": "2026-06-01T09:00:22.700000Z"
        },
        {
-        "description": "Requested a withdrawal of 1,217.46 USD back to the same registered card card_fp_4dc342.",
+        "description": "Requested withdrawal of 1,217.46 USD to the same card card_fp_4dc342.",
         "event_ids": [
          "evt_01KT16KME0AAG6H7"
         ],
@@ -498,8 +566,8 @@
      }
     }
    ],
-   "input_tokens": 5744,
-   "output_tokens": 6404,
+   "input_tokens": 6679,
+   "output_tokens": 4439,
    "name": "",
    "content": {},
    "is_error": false

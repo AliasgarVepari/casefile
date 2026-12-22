@@ -31,7 +31,7 @@ from app.domain.market import PriceSource
 from app.learning.collected import CollectedWriter
 from app.learning.drafts import LessonDrafter
 from app.learning.memory import MemoryLookup, MemoryStore
-from app.learning.seed import load_seed
+from app.learning.seed import frozen_seed, load_seed
 from app.learning.similarity import MemoryConfig
 from app.learning.writer import MemoryWriter
 from app.market import DerivConfig, MarketFeed, PriceBook, fallback_specs
@@ -246,8 +246,16 @@ class Runtime:
             None if console is None else CollectedWriter(self.bus, console.collected)
         )
         tools = InvestigationTools(self.events, self.accounts, self.ticks, memory=memory)
-        # Recorded runs were made without memory, so they replay with the tools they had.
-        recorded_tools = InvestigationTools(self.events, self.accounts, self.ticks)
+        # Recorded runs consulted the committed seed memory, never the site's own, so their
+        # replays consult it too and find the same past cases (`FrozenMemory`).
+        recorded_tools = InvestigationTools(
+            self.events,
+            self.accounts,
+            self.ticks,
+            memory=MemoryLookup(
+                frozen_seed(), self.events, self.accounts, self.flags.get, MemoryConfig()
+            ),
+        )
         validator = CaseValidator(self.events, self.accounts)
         limits = Limits(
             max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s

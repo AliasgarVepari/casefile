@@ -14,7 +14,9 @@ and the case file's structured fields and its prose. The validator checks the re
 other case file.
 
 Market context is not compared: prices are never replayed, so a recorded remark about the
-market may not match the ticks shown now.
+market may not match the ticks shown now. Past cases are compared: replays consult the
+committed seed memory, which the recording consulted too, and an ID that is the same in both
+(a past case's) stands for itself.
 """
 
 import json
@@ -201,6 +203,8 @@ class _Translation:
                 self.align(old, new, f"{where}[{index}]")
         elif isinstance(recorded, str) and isinstance(current, str):
             if recorded == current:
+                if _WHOLE_TOKEN.fullmatch(recorded):
+                    self._learn_token(recorded, current)  # a past case's ID stands for itself
                 return
             if _WHOLE_TOKEN.fullmatch(recorded) and _WHOLE_TOKEN.fullmatch(current):
                 self._learn_token(recorded, current)

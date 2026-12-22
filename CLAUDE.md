@@ -4,8 +4,8 @@ Demo AI fraud and risk investigator for an online trading platform. Scope, miles
 acceptance criteria live in [PROJECT_BRIEF.md](PROJECT_BRIEF.md): read it before any non-trivial
 change. Current state: M0 to M9 done (scaffold, event backbone, market data, scenarios and ground
 truth, detection, agent, UI, review and scorecard, demo hardening, write-up, deploy), and
-M10 to M14 of `docs/design.md` (memory, fast-forward, scenario levels, playbooks and the
-console, rule proposals); M15 (recordings and write-up) is next. The
+M10 to M15 of `docs/design.md` (memory, fast-forward, scenario levels, playbooks and the
+console, rule proposals, recordings). Nothing of M10 to M15 is pushed or deployed yet. The
 site is live at https://casefile-jxrp.onrender.com. The README is written for the hackathon reviewer; `docs/architecture.md` holds the
 detail and the design decisions. Keep both current when behaviour changes. A `GEMINI_API_KEY` is in the local, git-ignored `.env`, so `make dev` / `make run` use
 the real model. Its project is on the paid tier, so live requests cost money.
@@ -17,7 +17,7 @@ the real model. Its project is on the paid tier, so live requests cost money.
 | `make dev` | Backend on :8000 and Vite on :5173, both with reload. Open http://localhost:5173 |
 | `make run` | Build the frontend and serve everything from the backend on :8000 (production shape) |
 | `make test` | Ruff, pytest, `tsc`, vitest. Must pass with no network and no API key |
-| `make record` | Records F1 to F5 and D1 to D4 (or `CODES="F1 D4"`) with the real model for replay mode, checks each replays offline, then writes it. Costs money (all nine: $0.43 on 12 Dec 2026; stops at `MAX_USD`, default $1.85): ask the owner first |
+| `make record` | Records levels 1 and 2 (F, D and H; or `CODES="F1 D4"`) with the real model for replay mode, consulting the seed memory; keeps a run only if the model got it right, checks it replays offline, then writes it. Costs money (all seventeen: $1.55 on 22 Dec 2026, six H scenarios not kept; stops at `MAX_USD`, default $1.85): ask the owner first |
 | `make fmt` | Auto-fix and format Python |
 | `make fastforward` | A simulated week (`DAYS=7`) of scenarios in about 15 s, each case reviewed by the simulated reviewer, written to the memory seed `backend/app/learning/seed/memory.json`. Free with the baseline; `AGENT=live` costs money (stops at `MAX_USD`): ask the owner first |
 | `make eval` | Offline scorecard from a fixed seed, no-model baseline (about 2 s). `make eval AGENT=live` uses the real model and costs money (the full run: 150 requests, about $3.60 and 23 minutes on 12 Dec 2026): ask the owner first |
@@ -87,8 +87,9 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     proposer's read-only views) and `proposals.py` (a round: the model explores, tests and
     submits; code checks and backtests each change; waiting proposals are merged, conflicts
     stated; the trigger schedule). Blind like `detection` and `agent`. The live investigator must call the memory
-    tool before submitting and gets the playbooks in its prompt; the replay investigator keeps
-    the six tools and the prompt its recordings were made with.
+    tool before submitting and gets the playbooks in its prompt. Recordings and their replays
+    consult the committed seed as a `FrozenMemory` and have no playbooks, so after
+    `make fastforward` rewrites the seed, run `make record` again.
   - `console` — `Console` (built once in the app's lifespan, given to every world: playbooks,
     drafts, settings, rules, collected data, proposals, change log; approving a proposed change
     applies it here) and `settings.py` (every setting the console can change, its
@@ -179,7 +180,9 @@ written straight to their own table, never published on the bus.
   scenario is a recorded one instead: its exact events are played again with new IDs and times,
   and the investigation recorded with them is replayed onto them. Claims then match the
   evidence, and the validator still checks every ID. One recording per scenario (F1 to F5,
-  D1 to D4); recording them live was approved up to $2.
+  D1 to D4); recording them live was approved up to $2. M15 (owner's go-ahead, 22 Dec 2026):
+  levels 1 and 2 recorded again with memory for $1.55; H1 to H5 and H8 were not kept, since
+  Gemini agreed with the rules' wrong grading twice each.
 - Hosting (chosen 12 Dec 2026): Render's free tier, from `render.yaml`, built from the
   Dockerfile. It sleeps after 15 minutes without visitors and takes about a minute to wake,
   too long for a reviewer to wait (owner, 13 Dec 2026), so an AWS Lambda in the owner's account

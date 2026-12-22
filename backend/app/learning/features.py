@@ -67,7 +67,10 @@ async def flag_features(flag: Flag, events: EventStore, accounts: AccountStore) 
             method_switch = 1.0
 
     signed_up = [p.signed_up_at for p in profiles.values() if p is not None]
-    age_days = _days(flag.created_at, min(signed_up)) if signed_up else 0.0
+    # Up to the flag's last event, not the moment the flag was raised: that depends on how
+    # quickly it was processed, and a replay must find the same past cases as its recording.
+    as_of = found[-1].occurred_at if found else flag.created_at
+    age_days = _days(as_of, min(signed_up)) if signed_up else 0.0
     span = (found[-1].occurred_at - found[0].occurred_at).total_seconds() if found else 0.0
     return {
         "accounts": float(len(flag.account_ids)),

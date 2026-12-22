@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:44:35.545656Z",
+ "recorded_at": "2026-12-22T05:45:19.660280Z",
  "flag": {
   "flag_id": "flg_01KT16KFY8CR7H5C",
   "rule": "R5 account takeover",
@@ -18,6 +18,190 @@
   "raised_at": "2026-06-01T09:00:29Z"
  },
  "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16KFY8CR7H5C"
+     }
+    }
+   ],
+   "input_tokens": 2307,
+   "output_tokens": 178,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT47PT0WCHMTES",
+      "similarity": 0.994,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (AE); 2 credential changes; withdrawal 24s later to a destination never used before.",
+      "features": {
+       "account_age_days": 401.713,
+       "accounts": 1.0,
+       "amount": 242.64,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 24.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT34GVER8VKHMF",
+      "similarity": 0.992,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (ZA); 2 credential changes; withdrawal 29s later to a destination never used before.",
+      "features": {
+       "account_age_days": 487.933,
+       "accounts": 1.0,
+       "amount": 245.77,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 29.1,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT4J0E2C31VCDM",
+      "similarity": 0.988,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (AU); 2 credential changes; withdrawal 26s later to a destination never used before.",
+      "features": {
+       "account_age_days": 239.656,
+       "accounts": 1.0,
+       "amount": 301.92,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 25.6,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT291RK8CFQT5G",
+      "similarity": 0.986,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (KE); 2 credential changes; withdrawal 23s later to a destination never used before.",
+      "features": {
+       "account_age_days": 322.344,
+       "accounts": 1.0,
+       "amount": 346.79,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 23.1,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT622F587AKQ6G",
+      "similarity": 0.984,
+      "severity": "high",
+      "flag_reason": "Logged in from a new device and a new country (FR); 2 credential changes; withdrawal 24s later to a destination never used before.",
+      "features": {
+       "account_age_days": 705.14,
+       "accounts": 1.0,
+       "amount": 414.24,
+       "bonuses": 0.0,
+       "credentials_changed": 2.0,
+       "devices": 1.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 1.0,
+       "new_country": 1.0,
+       "new_device": 1.0,
+       "severity": 2.0,
+       "span_s": 23.9,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "account_takeover",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is an account takeover: an unfamiliar login, then money out.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
   {
    "kind": "model",
    "text": "",
@@ -56,8 +240,8 @@
      }
     }
    ],
-   "input_tokens": 1956,
-   "output_tokens": 210,
+   "input_tokens": 4064,
+   "output_tokens": 208,
    "name": "",
    "content": {},
    "is_error": false
@@ -199,38 +383,38 @@
       "confidence": 0.95,
       "findings": [
        {
-        "claim": "Account acc_000033, registered in ES with device dev_fp_a9a42a and home IP 10.4.67.68, logged in from a new device (dev_fp_f2da33), new IP (10.11.14.196), and new country (ID) on 2026-06-01.",
+        "claim": "An unfamiliar login occurred from device dev_fp_f2da33 and IP 10.11.14.196 in Indonesia (ID), differing from acc_000033's registered country (ES), home IP (10.4.67.68), and registered device (dev_fp_a9a42a).",
         "evidence_event_ids": [
          "evt_01KT16JPMW0XGY25"
         ]
        },
        {
-        "claim": "Both the account password and two-factor authentication settings were changed from the new device and IP within 10 seconds of the initial login.",
+        "claim": "Within 10 seconds of the unfamiliar login, both the account password and two-factor authentication were changed from the same new device and IP.",
         "evidence_event_ids": [
          "evt_01KT16JVQC9C8CTR",
          "evt_01KT16K07463SDQA"
         ]
        },
        {
-        "claim": "A pending withdrawal of 197.04 via ewallet to a previously unused destination (wallet_fp_739852), different from the account's registered card instrument (card_fp_c46520), was requested 25.9 seconds after login.",
+        "claim": "Twenty-six seconds after the login, a pending withdrawal of 197.04 was requested to a previously unused e-wallet (wallet_fp_739852), rather than the account's registered card instrument (card_fp_c46520), with no prior trades.",
         "evidence_event_ids": [
          "evt_01KT16KFY8CR7H5B"
         ]
        }
       ],
-      "innocent_explanation": "The legitimate account owner could have traveled from Spain to Indonesia, acquired a new device, updated their security credentials, and chosen to withdraw funds to a new e-wallet. This is ruled out by the 26-second total elapsed time from first login on an unrecognized device and country through changing both password and 2FA to requesting a withdrawal to an unlinked e-wallet, which indicates automated or scripted account takeover rather than genuine user behavior.",
-      "recommended_action": "hold_withdrawal",
-      "summary": "Account acc_000033 experienced a rapid login from an unrecognized device and country (ID), followed within seconds by password and two-factor authentication changes. Twenty-six seconds after the login, a pending withdrawal of 197.04 was requested to a previously unused e-wallet destination. This sequence strongly indicates an account takeover, and the pending withdrawal (evt_01KT16KFY8CR7H5B) should be held immediately.",
+      "innocent_explanation": "The account holder could be traveling in Indonesia on a new device, updating security credentials, and cashing out to a new e-wallet. This is ruled out by the rapid, automated-looking sequence—login from an unfamiliar country and device, password and 2FA resets within 9.8 seconds, and a full method-switching withdrawal request 25.9 seconds after login without any trading activity.",
+      "recommended_action": "escalate",
+      "summary": "Account acc_000033, registered in Spain (ES) with device dev_fp_a9a42a and card card_fp_c46520, experienced a login from an unfamiliar device (dev_fp_f2da33) in Indonesia (ID) on 2026-06-01. Within 10 seconds both the password and two-factor authentication were changed, and 26 seconds after login a withdrawal of 197.04 was requested to an unregistered e-wallet (wallet_fp_739852). The rapid sequence strongly indicates an account takeover and should be escalated immediately while holding the pending withdrawal.",
       "timeline": [
        {
-        "description": "Login to acc_000033 from new device dev_fp_f2da33 and IP 10.11.14.196 in ID (account country is ES).",
+        "description": "Login from new device dev_fp_f2da33 and IP 10.11.14.196 in country ID (profile country ES).",
         "event_ids": [
          "evt_01KT16JPMW0XGY25"
         ],
         "time": "2026-06-01T09:00:03.100000Z"
        },
        {
-        "description": "Password changed from device dev_fp_f2da33 and IP 10.11.14.196.",
+        "description": "Account password changed from device dev_fp_f2da33 and IP 10.11.14.196.",
         "event_ids": [
          "evt_01KT16JVQC9C8CTR"
         ],
@@ -244,7 +428,7 @@
         "time": "2026-06-01T09:00:12.900000Z"
        },
        {
-        "description": "Pending ewallet withdrawal of 197.04 requested to previously unused destination wallet_fp_739852.",
+        "description": "Pending withdrawal of 197.04 requested via ewallet to new destination wallet_fp_739852.",
         "event_ids": [
          "evt_01KT16KFY8CR7H5B"
         ],
@@ -255,8 +439,8 @@
      }
     }
    ],
-   "input_tokens": 2949,
-   "output_tokens": 2179,
+   "input_tokens": 5055,
+   "output_tokens": 2692,
    "name": "",
    "content": {},
    "is_error": false

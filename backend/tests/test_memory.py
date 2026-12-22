@@ -72,6 +72,15 @@ async def test_features_are_computed_by_code_from_the_flags_events(story: Story)
     assert features["account_age_days"] == pytest.approx(30, abs=0.01)
 
 
+async def test_features_do_not_depend_on_how_late_the_flag_was_raised(story: Story) -> None:
+    # A replay must find the same past cases as its recording; processing time varies.
+    late = story.flag.model_copy(update={"created_at": story.flag.created_at + timedelta(hours=1)})
+
+    assert await flag_features(late, story.events, story.accounts) == await flag_features(
+        story.flag, story.events, story.accounts
+    )
+
+
 # Similarity
 
 

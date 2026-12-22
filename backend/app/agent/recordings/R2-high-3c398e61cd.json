@@ -1,6 +1,6 @@
 {
  "model": "gemini-4-hydrogen",
- "recorded_at": "2026-12-12T12:43:47.921934Z",
+ "recorded_at": "2026-12-22T05:44:09.654255Z",
  "flag": {
   "flag_id": "flg_01KT16K5K0FMNR9H",
   "rule": "R2 linked new accounts",
@@ -25,6 +25,190 @@
   "raised_at": "2026-06-01T09:00:18.400000Z"
  },
  "items": [
+  {
+   "kind": "model",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "find_similar_cases",
+     "arguments": {
+      "flag_id": "flg_01KT16K5K0FMNR9H"
+     }
+    }
+   ],
+   "input_tokens": 2420,
+   "output_tokens": 192,
+   "name": "",
+   "content": {},
+   "is_error": false
+  },
+  {
+   "kind": "tool_result",
+   "text": "",
+   "tool_calls": [],
+   "input_tokens": null,
+   "output_tokens": null,
+   "name": "find_similar_cases",
+   "content": {
+    "similar_cases": [
+     {
+      "case_id": "case_01KT91B8P0APSRB0",
+      "similarity": 0.995,
+      "severity": "high",
+      "flag_reason": "3 accounts used the same payment instrument within 300s; 3 of them opened in that time and 3 collected a signup bonus.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 3.0,
+       "amount": 60.0,
+       "bonuses": 3.0,
+       "credentials_changed": 0.0,
+       "devices": 3.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 15.6,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "bonus_abuse",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is bonus abuse: linked new accounts collecting sign-up bonuses.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT2YGHMWAD1HXD",
+      "similarity": 0.993,
+      "severity": "high",
+      "flag_reason": "3 accounts used the same payment instrument within 300s; 3 of them opened in that time and 3 collected a signup bonus.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 3.0,
+       "amount": 60.0,
+       "bonuses": 3.0,
+       "credentials_changed": 0.0,
+       "devices": 3.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 16.0,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "bonus_abuse",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is bonus abuse: linked new accounts collecting sign-up bonuses.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KT7FJ8DCF9Y0FZ",
+      "similarity": 0.992,
+      "severity": "high",
+      "flag_reason": "3 accounts used the same payment instrument within 300s; 3 of them opened in that time and 3 collected a signup bonus.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 3.0,
+       "amount": 50.0,
+       "bonuses": 3.0,
+       "credentials_changed": 0.0,
+       "devices": 3.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 15.2,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "bonus_abuse",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is bonus abuse: linked new accounts collecting sign-up bonuses.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTDWPNY4634NY6",
+      "similarity": 0.992,
+      "severity": "high",
+      "flag_reason": "3 accounts used the same payment instrument within 300s; 3 of them opened in that time and 3 collected a signup bonus.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 3.0,
+       "amount": 70.0,
+       "bonuses": 3.0,
+       "credentials_changed": 0.0,
+       "devices": 3.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 16.7,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "bonus_abuse",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is bonus abuse: linked new accounts collecting sign-up bonuses.",
+      "reviewed_by": "simulated"
+     },
+     {
+      "case_id": "case_01KTAC8JS05DN179",
+      "similarity": 0.991,
+      "severity": "high",
+      "flag_reason": "3 accounts used the same payment instrument within 300s; 3 of them opened in that time and 3 collected a signup bonus.",
+      "features": {
+       "account_age_days": 0.0,
+       "accounts": 3.0,
+       "amount": 60.0,
+       "bonuses": 3.0,
+       "credentials_changed": 0.0,
+       "devices": 3.0,
+       "failed_deposits": 0.0,
+       "instruments": 1.0,
+       "method_switch": 0.0,
+       "new_country": 0.0,
+       "new_device": 0.0,
+       "severity": 2.0,
+       "span_s": 16.4,
+       "trades": 0.0,
+       "turnover": 0.0,
+       "withdrawal_share": 0.0
+      },
+      "investigator_typology": "bonus_abuse",
+      "investigator_action": "escalate",
+      "investigator_confidence": 0.8,
+      "reviewer_decision": "approve",
+      "reviewer_reason": "Agreed, this is bonus abuse: linked new accounts collecting sign-up bonuses.",
+      "reviewed_by": "simulated"
+     }
+    ],
+    "closest_counted": 20,
+    "approved": 20,
+    "rejected": 0,
+    "undecided": 0
+   },
+   "is_error": false
+  },
   {
    "kind": "model",
    "text": "",
@@ -72,8 +256,8 @@
      }
     }
    ],
-   "input_tokens": 2069,
-   "output_tokens": 782,
+   "input_tokens": 4151,
+   "output_tokens": 531,
    "name": "",
    "content": {},
    "is_error": false
@@ -324,8 +508,8 @@
      }
     }
    ],
-   "input_tokens": 4332,
-   "output_tokens": 727,
+   "input_tokens": 6163,
+   "output_tokens": 229,
    "name": "",
    "content": {},
    "is_error": false
@@ -390,10 +574,10 @@
        "acc_000062",
        "acc_000063"
       ],
-      "confidence": 0.95,
+      "confidence": 0.9,
       "findings": [
        {
-        "claim": "Three new accounts (acc_000061, acc_000062, and acc_000063) were opened within a 12-second span from three different countries (NG, MX, IN), distinct IP addresses, and distinct device fingerprints.",
+        "claim": "Three new accounts (acc_000061, acc_000062, and acc_000063) were created within a 12-second window from three different countries (NG, MX, IN), IPs, and device fingerprints.",
         "evidence_event_ids": [
          "evt_01KT16JPMW4CA7A8",
          "evt_01KT16JW3W7RJYV2",
@@ -401,7 +585,7 @@
         ]
        },
        {
-        "claim": "All three accounts funded their initial deposits using the exact same card fingerprint (card_fp_86f960) within 11.2 seconds of each other ($30.00, $25.00, and $20.00).",
+        "claim": "All three accounts deposited funds ($30.00, $25.00, and $20.00 respectively) within 11.2 seconds using the same payment card fingerprint (card_fp_86f960).",
         "evidence_event_ids": [
          "evt_01KT16JRD4DPR3JX",
          "evt_01KT16JXZ85J5N5Q",
@@ -409,7 +593,7 @@
         ]
        },
        {
-        "claim": "Each account immediately received a $10.00 signup bonus ($30.00 total) and none of the three accounts have placed any trades or requested withdrawals.",
+        "claim": "Immediately after each deposit, each of the three accounts was credited with a $10.00 signup bonus ($30.00 total across the cluster), with zero trades placed across any of the accounts.",
         "evidence_event_ids": [
          "evt_01KT16JSZ4CXC25D",
          "evt_01KT16JZE4EQQR5E",
@@ -417,19 +601,19 @@
         ]
        }
       ],
-      "innocent_explanation": "The most plausible innocent explanation is that three family members or associates shared a single payment card to open separate trading accounts. This is ruled out because the accounts were registered within 12 seconds from three different countries (Nigeria, Mexico, and India) on separate IPs and devices, yet used the exact same card within 11.2 seconds to collect three separate signup bonuses without placing any trades.",
-      "recommended_action": "restrict_account",
-      "summary": "Three accounts (acc_000061, acc_000062, and acc_000063) were opened within 12 seconds across three different countries, IPs, and devices, and all three deposited using the same card (card_fp_86f960) within 11.2 seconds. Each account collected a $10.00 signup bonus immediately after depositing and none have placed any trades. The speed, shared payment instrument, and cross-country profile discrepancies strongly indicate coordinated bonus abuse, warranting account restriction.",
+      "innocent_explanation": "Three friends or family members sharing a single payment card to fund separate personal accounts. This explanation is ruled out because the three accounts were registered sequentially within 12 seconds from three different countries (NG, MX, IN), distinct IP addresses, and distinct devices while using the exact same card exclusively to claim three signup bonuses with no trading activity.",
+      "recommended_action": "escalate",
+      "summary": "Three newly registered accounts (acc_000061, acc_000062, and acc_000063) were opened within 12 seconds of each other from disparate countries and devices, and all deposited using the same card (card_fp_86f960) to collect $10.00 signup bonuses each. None of the accounts have placed any trades or requested withdrawals yet. The rapid, coordinated onboarding and shared payment instrument across ostensibly unrelated geographies strongly indicate signup bonus abuse.",
       "timeline": [
        {
-        "description": "acc_000061 signed up from Nigeria (IP 10.8.16.216, device dev_fp_763cbf).",
+        "description": "acc_000061 opened from NG (IP 10.8.16.216, device dev_fp_763cbf).",
         "event_ids": [
          "evt_01KT16JPMW4CA7A8"
         ],
         "time": "2026-06-01T09:00:03Z"
        },
        {
-        "description": "acc_000061 deposited $30.00 using card card_fp_86f960.",
+        "description": "acc_000061 deposited $30.00 via card_fp_86f960.",
         "event_ids": [
          "evt_01KT16JRD4DPR3JX"
         ],
@@ -443,14 +627,14 @@
         "time": "2026-06-01T09:00:06.500000Z"
        },
        {
-        "description": "acc_000062 signed up from Mexico (IP 10.6.161.151, device dev_fp_7226ce).",
+        "description": "acc_000062 opened from MX (IP 10.6.161.151, device dev_fp_7226ce).",
         "event_ids": [
          "evt_01KT16JW3W7RJYV2"
         ],
         "time": "2026-06-01T09:00:08.641916Z"
        },
        {
-        "description": "acc_000062 deposited $25.00 using the same card card_fp_86f960.",
+        "description": "acc_000062 deposited $25.00 via the same card_fp_86f960.",
         "event_ids": [
          "evt_01KT16JXZ85J5N5Q"
         ],
@@ -464,14 +648,14 @@
         "time": "2026-06-01T09:00:12.100000Z"
        },
        {
-        "description": "acc_000063 signed up from India (IP 10.10.147.13, device dev_fp_583bfe).",
+        "description": "acc_000063 opened from IN (IP 10.10.147.13, device dev_fp_583bfe).",
         "event_ids": [
          "evt_01KT16K28R8WA7RD"
         ],
         "time": "2026-06-01T09:00:14.925352Z"
        },
        {
-        "description": "acc_000063 deposited $20.00 using the same card card_fp_86f960.",
+        "description": "acc_000063 deposited $20.00 via the same card_fp_86f960.",
         "event_ids": [
          "evt_01KT16K3B4717DMX"
         ],
@@ -489,8 +673,8 @@
      }
     }
    ],
-   "input_tokens": 5248,
-   "output_tokens": 3357,
+   "input_tokens": 6581,
+   "output_tokens": 3535,
    "name": "",
    "content": {},
    "is_error": false
