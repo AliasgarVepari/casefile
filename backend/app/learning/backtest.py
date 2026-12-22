@@ -103,6 +103,20 @@ class Backtester:
         self._lock = asyncio.Lock()
         self._cache: dict[tuple[object, ...], list[Flag]] = {}
         self._cache_seq = -1
+        self._data: Collected | None = None
+        self._data_at = -1
+
+    async def data(self) -> Collected:
+        """The collected data, read again only after something was written since.
+
+        Flags depend on events only, so their cache is kept until the events change."""
+        if self._data is None or self._collected.changes != self._data_at:
+            self._data_at = self._collected.changes
+            self._data = await self._collected.snapshot()
+            if self._data.last_seq != self._cache_seq:
+                self._cache.clear()
+                self._cache_seq = self._data.last_seq
+        return self._data
 
     async def new_rule(self, definition: RuleDefinition, now: Setup) -> BacktestResult:
         rule = ActiveRule(NEW_RULE_ID, 1, definition, "live")
@@ -151,10 +165,7 @@ class Backtester:
     ) -> BacktestResult:
         started = time.perf_counter()
         async with self._lock:
-            data = await self._collected.snapshot()
-            if data.last_seq != self._cache_seq:
-                self._cache.clear()
-                self._cache_seq = data.last_seq
+            data = await self.data()
             flags_before = await self._flags(data, before)
             flags_after = await self._flags(data, after)
         mine_before = [f for f in flags_before if f.rule_id == rule_id]

@@ -544,7 +544,7 @@ class Proposer:
     async def run(self, cause: Cause) -> Proposal:
         started = self.clock()
         proposal_id = f"prop_{uuid.uuid4().hex[:10]}"
-        data = await self.context.collected.snapshot()
+        data = await self.context.backtester.data()
         flags = await asyncio.to_thread(replay, data, self.context.setup)
         self._explorer = Explorer(data, flags, self.context.rules.all(), self.context.memory)
         about = {

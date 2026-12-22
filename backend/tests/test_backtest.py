@@ -122,7 +122,8 @@ async def test_what_reviewers_decided_is_split_from_what_the_ai_alone_decided(
     tmp_path: Path, x2: Played
 ) -> None:
     collected = await collected_from(tmp_path / "learning.db", [x2])
-    plain = await Backtester(collected).new_rule(definition(STRUCTURING), Setup(DetectionConfig()))
+    backtester = Backtester(collected)  # one, so its cached copy must notice each new case
+    plain = await backtester.new_rule(definition(STRUCTURING), Setup(DetectionConfig()))
     (example,) = plain.examples_gained
     flag = Flag(
         flag_id="flg_x2",
@@ -134,13 +135,11 @@ async def test_what_reviewers_decided_is_split_from_what_the_ai_alone_decided(
         created_at=example.at,
     )
     await collected.add_case(_case(flag, fraud=True, decision=None))
-    by_ai = await Backtester(collected).new_rule(definition(STRUCTURING), Setup(DetectionConfig()))
+    by_ai = await backtester.new_rule(definition(STRUCTURING), Setup(DetectionConfig()))
     assert by_ai.flagged.ai_fraud == 1 and by_ai.flagged.not_investigated == 0
 
     await collected.add_case(_case(flag, fraud=False, decision="reject"))
-    by_person = await Backtester(collected).new_rule(
-        definition(STRUCTURING), Setup(DetectionConfig())
-    )
+    by_person = await backtester.new_rule(definition(STRUCTURING), Setup(DetectionConfig()))
     assert by_person.flagged.person_fraud == 1 and by_person.flagged.ai_fraud == 0
 
 

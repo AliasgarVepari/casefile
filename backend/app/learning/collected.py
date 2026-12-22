@@ -113,6 +113,8 @@ class CollectedData:
     def __init__(self, engine: AsyncEngine, *, max_events: int = 200_000) -> None:
         self._engine = engine
         self.max_events = max_events
+        self.changes = 0
+        """Goes up on every write in this process, so a reader can tell its copy is stale."""
         self._inserted_since_prune = 0
 
     async def create_schema(self) -> None:
@@ -140,6 +142,7 @@ class CollectedData:
             )
             added = max(result.rowcount or 0, 0)
             await _bump(connection, "events", added)
+        self.changes += 1
         self._inserted_since_prune += added
         if self._inserted_since_prune >= 1_000:
             await self.prune()
@@ -161,6 +164,7 @@ class CollectedData:
                 )
             ).scalar_one()
             await connection.execute(_events.delete().where(_events.c.seq <= cutoff))
+        self.changes += 1
         return extra
 
     async def add_accounts(self, accounts: Iterable[Account]) -> None:
@@ -175,6 +179,7 @@ class CollectedData:
         )
         async with self._engine.begin() as connection:
             await connection.execute(statement, rows)
+        self.changes += 1
 
     async def add_case(self, case: CaseFile) -> None:
         """Keep a case's latest outcome. Counts it as investigated, then reviewed, once each."""
@@ -206,6 +211,7 @@ class CollectedData:
                 await _bump(connection, "investigated", 1)
             if row["decision"] is not None and (before is None or before.decision is None):
                 await _bump(connection, "reviewed", 1)
+        self.changes += 1
 
     # --- reading ---
 
