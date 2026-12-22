@@ -109,6 +109,10 @@ class Settings(BaseSettings):
     # and AI lesson drafts a day, each also using one live investigation.
     playbook_max_tokens: int = 600
     lesson_drafts_per_day: int = 20
+    # Rule proposals (docs/design.md, section 7): events kept for backtests (about 5.5 hours of
+    # the live world at 10 a second), and rounds a day, each also using one live investigation.
+    collected_max_events: int = 200_000
+    proposal_rounds_per_day: int = 3
 
     @property
     def learning_path(self) -> Path:

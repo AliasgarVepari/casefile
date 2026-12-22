@@ -10,7 +10,7 @@ sees it only inside a tool result, and code checks the lesson it writes (`check_
 import asyncio
 import logging
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Literal
 
@@ -158,7 +158,7 @@ class DraftStore:
             if final is None:
                 raise LessonRefused("the draft has no text; write the lesson first")
             target = playbook or draft.playbook
-            if target not in PLAYBOOKS:
+            if target not in playbooks.titles:
                 raise UnknownPlaybook(f"no playbook {target}")
             edited = check_lesson(final) != (draft.text or "")
             lesson = await playbooks.add(
@@ -250,8 +250,8 @@ GET_CASE = ToolSpec(
 )
 
 
-def submit_spec(rule_id: str) -> ToolSpec:
-    choices = [rule_id, GENERAL] if rule_id in PLAYBOOKS and rule_id != GENERAL else [GENERAL]
+def submit_spec(rule_id: str, titles: Mapping[str, str] = PLAYBOOKS) -> ToolSpec:
+    choices = [rule_id, GENERAL] if rule_id in titles and rule_id != GENERAL else [GENERAL]
     return ToolSpec(
         name="submit_lesson",
         description="Submit the one lesson.",
@@ -282,6 +282,7 @@ class LessonDrafter:
         take_model: TakeModel,
         *,
         clock: Clock = utcnow,
+        titles: Mapping[str, str] = PLAYBOOKS,
     ) -> None:
         # Lossless, subscribed now: consumers subscribe before producers start.
         self._cases = bus.subscribe(CASES, name="lesson-drafts")
@@ -290,6 +291,8 @@ class LessonDrafter:
         self._accounts = accounts
         self._take_model = take_model
         self._clock = clock
+        # The playbooks there are, which grow as rules are approved from proposals.
+        self._titles = titles
         self._seen: set[str] = set()
         self.handled = 0
 
@@ -316,7 +319,7 @@ class LessonDrafter:
             draft_id=f"draft_{uuid.uuid4().hex[:12]}",
             case_id=case.case_id,
             rule_id=case.flag.rule_id,
-            playbook=case.flag.rule_id if case.flag.rule_id in PLAYBOOKS else GENERAL,
+            playbook=case.flag.rule_id if case.flag.rule_id in self._titles else GENERAL,
             status="needs_writing",
             created_at=self._clock(),
             case=snapshot,
@@ -340,7 +343,7 @@ class LessonDrafter:
                 "to read it, then call submit_lesson once."
             )
         ]
-        tools = [GET_CASE, submit_spec(rule_id)]
+        tools = [GET_CASE, submit_spec(rule_id, self._titles)]
         tokens_in = tokens_out = 0
         submitted: dict[str, Any] | None = None
         try:
@@ -378,7 +381,7 @@ class LessonDrafter:
             )
         text = str(submitted.get("lesson", ""))
         playbook = str(submitted.get("playbook", draft.playbook))
-        if playbook not in (rule_id, GENERAL) or playbook not in PLAYBOOKS:
+        if playbook not in (rule_id, GENERAL) or playbook not in self._titles:
             playbook = draft.playbook
         update.update(text=" ".join(text.split()) or None, playbook=playbook, status="waiting")
         try:

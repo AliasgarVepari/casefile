@@ -23,7 +23,15 @@ from app.agent.llm.base import (
     ToolResult,
     UserText,
 )
-from app.agent.prompts import NUDGE, SUBMIT, SUBMIT_SPEC, SYSTEM, SYSTEM_WITH_MEMORY, opening
+from app.agent.prompts import (
+    NUDGE,
+    SUBMIT,
+    SUBMIT_SPEC,
+    SUBMIT_SPEC_WITH_MEMORY,
+    SYSTEM,
+    SYSTEM_WITH_MEMORY,
+    opening,
+)
 from app.agent.tools import MEMORY_TOOL, InvestigationTools, ToolError
 from app.agent.validator import CaseValidator
 from app.domain.cases import CaseReport, CaseStatus, TraceEntry
@@ -33,6 +41,12 @@ from app.domain.flags import Flag
 class PlaybookSource(Protocol):
     async def prompt_section(self, rule_id: str) -> tuple[str, dict[str, int]]:
         """Prompt text for a flag of this rule, and the playbook versions it holds."""
+        ...
+
+
+class RuleSource(Protocol):
+    def prompt_section(self, rule_id: str) -> str:
+        """What a rule approved from a proposal looks for, in words; empty for R1 to R5."""
         ...
 
 
@@ -181,26 +195,33 @@ class Investigator:
         timer: Callable[[], float] = time.perf_counter,
         *,
         playbooks: PlaybookSource | None = None,
+        rules: RuleSource | None = None,
     ) -> None:
-        """With `playbooks`, the rule's playbook and the general one join the system prompt."""
+        """With `playbooks`, the rule's playbook and the general one join the system prompt;
+        with `rules`, what a rule approved from a proposal looks for."""
         self.llm = llm
         self.playbooks = playbooks
+        self.rules = rules
         self.tools = tools
         self.validator = validator
         self.limits = limits or Limits()
         self.timer = timer
-        self.specs = [*tools.specs, SUBMIT_SPEC]
         # With a memory, the model is told about it and must consult it before submitting.
+        # Recorded runs were made without one, and keep the prompt and schema they had.
         self.requires_memory = getattr(tools, "has_memory", False)
         self.system = SYSTEM_WITH_MEMORY if self.requires_memory else SYSTEM
+        submit = SUBMIT_SPEC_WITH_MEMORY if self.requires_memory else SUBMIT_SPEC
+        self.specs = [*tools.specs, submit]
 
     async def investigate(self, flag: Flag) -> Outcome:
         run = _Run(self, flag)
         try:
             async with asyncio.timeout(self.limits.timeout_s):
+                if self.rules is not None:
+                    run.system += self.rules.prompt_section(flag.rule_id)
                 if self.playbooks is not None:
                     section, run.playbooks = await self.playbooks.prompt_section(flag.rule_id)
-                    run.system = self.system + section
+                    run.system += section
                 return await run.run()
         except TimeoutError:
             return run.outcome("needs_manual", f"timed out after {self.limits.timeout_s:g} s")

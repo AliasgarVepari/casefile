@@ -143,6 +143,14 @@ class PlaybookStore:
         # Per playbook; enabled lessons only. A setting in the console.
         self.max_tokens = max_tokens
         self._lock = asyncio.Lock()
+        # R1 to R5 and general, then one per rule approved from a proposal.
+        self.titles: dict[str, str] = dict(PLAYBOOKS)
+
+    def register(self, name: str, title: str) -> None:
+        """A playbook for a rule approved from a proposal (its lessons start empty)."""
+        general = self.titles.pop(GENERAL)
+        self.titles[name] = title
+        self.titles[GENERAL] = general
 
     async def create_schema(self) -> None:
         async with self._engine.begin() as connection:
@@ -151,7 +159,7 @@ class PlaybookStore:
     # --- reading ---
 
     async def current(self, name: str) -> Playbook:
-        _known(name)
+        self._known(name)
         async with self._engine.connect() as connection:
             row = (
                 await connection.execute(
@@ -164,10 +172,10 @@ class PlaybookStore:
         return self._playbook(name, row)
 
     async def all(self) -> list[Playbook]:
-        return [await self.current(name) for name in PLAYBOOKS]
+        return [await self.current(name) for name in self.titles]
 
     async def version(self, name: str, version: int) -> Playbook:
-        _known(name)
+        self._known(name)
         async with self._engine.connect() as connection:
             row = (
                 await connection.execute(
@@ -181,7 +189,7 @@ class PlaybookStore:
         return self._playbook(name, row)
 
     async def versions(self, name: str) -> list[VersionInfo]:
-        _known(name)
+        self._known(name)
         async with self._engine.connect() as connection:
             rows = (
                 await connection.execute(
@@ -205,7 +213,7 @@ class PlaybookStore:
         """The playbooks for a flag of this rule, as prompt text, and the versions used."""
         used: dict[str, int] = {}
         parts: list[str] = []
-        for name in (rule_id, GENERAL) if rule_id in PLAYBOOKS else (GENERAL,):
+        for name in (rule_id, GENERAL) if rule_id in self.titles else (GENERAL,):
             playbook = await self.current(name)
             used[name] = playbook.version
             lines: list[str] = []
@@ -339,14 +347,22 @@ class PlaybookStore:
 
     # --- inside ---
 
+    def _known(self, name: str) -> None:
+        if name not in self.titles:
+            raise UnknownPlaybook(f"no playbook {name}")
+
     def _playbook(self, name: str, row: object | None) -> Playbook:
         if row is None:
             return Playbook(
-                name=name, title=PLAYBOOKS[name], version=0, lessons=[], max_tokens=self.max_tokens
+                name=name,
+                title=self.titles[name],
+                version=0,
+                lessons=[],
+                max_tokens=self.max_tokens,
             )
         return Playbook(
             name=name,
-            title=PLAYBOOKS[name],
+            title=self.titles[name],
             version=row.version,  # type: ignore[attr-defined]
             lessons=[Lesson.model_validate(item) for item in row.lessons],  # type: ignore[attr-defined]
             created_at=row.created_at,  # type: ignore[attr-defined]
@@ -390,11 +406,6 @@ class PlaybookStore:
             after=after,
         )
         return await self.current(playbook.name)
-
-
-def _known(name: str) -> None:
-    if name not in PLAYBOOKS:
-        raise UnknownPlaybook(f"no playbook {name}")
 
 
 def _find(playbook: Playbook, lesson_id: str) -> Lesson:

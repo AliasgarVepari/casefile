@@ -6,7 +6,7 @@ out of reach, the table is not part of the shared schema in `app.store.db`, and 
 written straight to the database, never published on the bus.
 """
 
-from typing import Any, Literal, get_args
+from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
 from sqlalchemy import JSON, Boolean, Column, Integer, MetaData, String, Table, select
@@ -23,15 +23,9 @@ ScenarioCode = Literal[
     # Level 3: fraud no rule flags.
     "X1", "X2", "X3", "X4", "X5",
 ]  # fmt: skip
-# The answers can name patterns a case file cannot yet: level 3's, which no rule flags. They
-# join the case file's typologies once a rule catches them (docs/design.md, section 5).
-ScenarioTypology = Literal[
-    Typology,
-    "hedging_ring",
-    "structuring",
-    "multi_accounting",
-]
-assert set(get_args(Typology)) < set(get_args(ScenarioTypology))
+# Level 3's patterns (hedging_ring, structuring, multi_accounting) joined the case file's
+# typologies with rule proposals (M14), so the answers use the same list.
+ScenarioTypology = Typology
 # Look-alikes are recorded as "no_fraud_found", the answer a correct case file gives.
 Origin = Literal["injected", "random"]
 

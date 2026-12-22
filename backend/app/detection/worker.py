@@ -1,8 +1,13 @@
 import logging
+from collections.abc import Awaitable, Callable
 
 from app.bus.base import EventBus
 from app.bus.topics import ACCOUNTS, EVENTS, FLAGS
 from app.detection.detector import Detector
+from app.domain.flags import Flag
+
+# Records what rules in dry run would have flagged (outside the world: no flag is raised).
+DryRunSink = Callable[[list[Flag]], Awaitable[None]]
 
 logger = logging.getLogger(__name__)
 
@@ -14,8 +19,11 @@ class DetectionWorker:
     it skip any. It also learns the profile of each account opened while it runs.
     """
 
-    def __init__(self, bus: EventBus, detector: Detector) -> None:
+    def __init__(
+        self, bus: EventBus, detector: Detector, *, dry_runs: DryRunSink | None = None
+    ) -> None:
         self.detector = detector
+        self._dry_runs = dry_runs
         self.events_seen = 0
         self._bus = bus
         self._events = bus.subscribe(EVENTS, name="detection")
@@ -32,6 +40,12 @@ class DetectionWorker:
                 continue
             for flag in flags:
                 await self._bus.publish(FLAGS, flag)
+            would = self.detector.take_dry_runs()
+            if would and self._dry_runs is not None:
+                try:
+                    await self._dry_runs(would)
+                except Exception:
+                    logger.exception("could not record %d dry-run flags", len(would))
 
     async def run_accounts(self) -> None:
         async for account in self._accounts:

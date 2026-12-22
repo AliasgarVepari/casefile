@@ -12,14 +12,14 @@ from datetime import datetime, timedelta
 from app.detection.config import DetectionConfig
 from app.detection.history import History
 from app.domain.events import Event, EventType
-from app.domain.flags import RuleId, Severity
+from app.domain.flags import BuiltinRuleId, Severity
 
 E = EventType
 
 
 @dataclass(frozen=True)
 class Candidate:
-    rule_id: RuleId
+    rule_id: str
     account_ids: list[str]
     evidence: list[Event]
     severity: Severity
@@ -44,7 +44,7 @@ def _money(amount: float) -> str:
 class LowTradeCashout:
     """R1: deposit, little trading, withdrawal soon after; worse if it leaves by another method."""
 
-    rule_id: RuleId = "R1"
+    rule_id: BuiltinRuleId = "R1"
 
     def check(self, event: Event, history: History, config: DetectionConfig) -> list[Candidate]:
         if event.type is not E.WITHDRAWAL_REQUESTED:
@@ -87,7 +87,7 @@ class LinkedNewAccounts:
     """R2: new accounts sharing a device, address or payment instrument; worst when a ring of
     them all collected a signup bonus."""
 
-    rule_id: RuleId = "R2"
+    rule_id: BuiltinRuleId = "R2"
     _TRIGGERS = (
         E.ACCOUNT_OPENED,
         E.LOGIN,
@@ -137,7 +137,7 @@ class LinkedNewAccounts:
 class MirrorTrading:
     """R3: two accounts repeatedly taking opposite sides of the same trade, seconds apart."""
 
-    rule_id: RuleId = "R3"
+    rule_id: BuiltinRuleId = "R3"
 
     def __init__(self) -> None:
         self._pairs: dict[tuple[str, str], deque[tuple[Event, Event]]] = {}
@@ -188,7 +188,7 @@ class MirrorTrading:
 class CardTesting:
     """R4: failed deposits, then one that works; worst when the failures used many cards."""
 
-    rule_id: RuleId = "R4"
+    rule_id: BuiltinRuleId = "R4"
 
     def check(self, event: Event, history: History, config: DetectionConfig) -> list[Candidate]:
         if event.type is not E.DEPOSIT_ATTEMPT or event.payload["status"] != "succeeded":
@@ -217,7 +217,7 @@ class AccountTakeover:
     """R5: a withdrawal soon after a login from an unfamiliar device or country; worse with
     changed credentials and a destination the account has never used."""
 
-    rule_id: RuleId = "R5"
+    rule_id: BuiltinRuleId = "R5"
 
     def check(self, event: Event, history: History, config: DetectionConfig) -> list[Candidate]:
         if event.type is not E.WITHDRAWAL_REQUESTED:

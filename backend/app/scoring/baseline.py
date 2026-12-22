@@ -53,7 +53,8 @@ def case_file(facts: dict[str, Any]) -> dict[str, Any]:
             {"time": facts["raised_at"], "description": "Flag raised", "event_ids": events}
         ],
         "findings": [{"claim": facts["reason"], "evidence_event_ids": events}],
-        "typology": "no_fraud_found" if severity == "low" else TYPOLOGY[rule_id],
+        # A rule approved from a proposal names its typology only in the console.
+        "typology": (severity != "low" and TYPOLOGY.get(rule_id)) or "no_fraud_found",
         "innocent_explanation": "Not assessed: the baseline does not investigate.",
         "confidence": CONFIDENCE[severity],
         "recommended_action": ACTION[severity],

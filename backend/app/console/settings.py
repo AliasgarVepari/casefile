@@ -103,6 +103,14 @@ def _drafts_per_day(_runtime: "Runtime | None", console: "Console", value: float
     console.draft_budget.limit = int(value)
 
 
+def _collected_cap(_runtime: "Runtime | None", console: "Console", value: float) -> None:
+    console.collected.max_events = int(value)
+
+
+def _rounds_per_day(_runtime: "Runtime | None", console: "Console", value: float) -> None:
+    console.proposal_budget.limit = int(value)
+
+
 def _detection(runtime: "Runtime | None", console: "Console", _value: float) -> None:
     if runtime is not None:
         runtime.detection.detector.reconfigure(console.detection_config())
@@ -113,6 +121,7 @@ _SCENARIOS = "Scenarios"
 _MEMORY = "Memory"
 _PLAYBOOKS = "Playbooks"
 _DETECTION = "Detection rules"
+_PROPOSALS = "Rule proposals"
 
 _GENERAL = (
     SettingSpec(
@@ -169,6 +178,18 @@ _GENERAL = (
         "AI lesson drafts a day",
         "Drafts written by the model after a rejection. Each also uses one live investigation.",
         _PLAYBOOKS, "int", 0, 1_000, "settings", _drafts_per_day,
+    ),
+    SettingSpec(
+        "collected_max_events",
+        "Events kept for backtests",
+        "Collected events that proposals read and backtests replay; the oldest go first.",
+        _PROPOSALS, "int", 10_000, 2_000_000, "settings", _collected_cap,
+    ),
+    SettingSpec(
+        "proposal_rounds_per_day",
+        "AI proposal rounds a day",
+        "Rounds of rule proposals the model may run. Each also uses one live investigation.",
+        _PROPOSALS, "int", 0, 100, "settings", _rounds_per_day,
     ),
 )  # fmt: skip
 

@@ -28,6 +28,7 @@ from app.detection import Detector
 from app.detection.worker import DetectionWorker
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
+from app.learning.collected import CollectedWriter
 from app.learning.drafts import LessonDrafter
 from app.learning.memory import MemoryLookup, MemoryStore
 from app.learning.seed import load_seed
@@ -172,6 +173,8 @@ class Runtime:
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
         self._consumers: list[asyncio.Task[None]] = []
+        self._helpers: list[asyncio.Task[None]] = []
+        self.collected_writer: CollectedWriter | None = None
         # Told to the page when this world's stream ends (a reset sets its own reason).
         self.ended_because = "the server is restarting"
 
@@ -224,9 +227,23 @@ class Runtime:
         self.world = World(population, factory, rng)
         # One ID sequence for everyone, so IDs sort in the order things happened.
         ids = IdGenerator()
-        detection = None if self.console is None else self.console.detection_config()
+        console = self.console
+        detection = None if console is None else console.detection_config()
+        running, off = ([], set()) if console is None else console.rules.active()
         self.detection = DetectionWorker(
-            self.bus, Detector(ids, config=detection, profiles=population)
+            self.bus,
+            Detector(
+                ids,
+                config=detection,
+                profiles=population,
+                data_rules=running,
+                switched_off=off,
+            ),
+            dry_runs=None if console is None else console.record_dry_runs,
+        )
+        # Everything the world does, kept for rule proposals and backtests. Lossless.
+        self.collected_writer = (
+            None if console is None else CollectedWriter(self.bus, console.collected)
         )
         tools = InvestigationTools(self.events, self.accounts, self.ticks, memory=memory)
         # Recorded runs were made without memory, so they replay with the tools they had.
@@ -236,11 +253,12 @@ class Runtime:
             max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s
         )
         llm = self._llm or build_llm(settings)
-        playbooks = None if self.console is None else self.console.playbooks
+        playbooks = None if console is None else console.playbooks
+        rules = None if console is None else console.rules
         live = (
             None
             if llm is None
-            else Investigator(llm, tools, validator, limits, playbooks=playbooks)
+            else Investigator(llm, tools, validator, limits, playbooks=playbooks, rules=rules)
         )
         replay = None
         self.recorded_scenarios: dict[str, RecordedScenario] = {}
@@ -256,18 +274,21 @@ class Runtime:
             pause_s=settings.live_pause_after_refusal_s,
             spare_share=settings.spare_budget_share,
             visitors=self.visitor_keys,
-            lend=lambda client: Investigator(client, tools, validator, limits, playbooks=playbooks),
+            lend=lambda client: Investigator(
+                client, tools, validator, limits, playbooks=playbooks, rules=rules
+            ),
         )
         # Lossless on CASES, so built before the queue that publishes them.
         self.drafter: LessonDrafter | None = None
-        if self.console is not None:
-            console, agents = self.console, self.agents
+        if console is not None:
+            agents = self.agents
             self.drafter = LessonDrafter(
                 self.bus,
                 console.drafts,
                 self.events,
                 self.accounts,
                 lambda: console.take_draft_model(agents),
+                titles=console.playbooks.titles,
             )
         self.investigations = InvestigationQueue(
             self.bus,
@@ -337,6 +358,16 @@ class Runtime:
             self._consumers.append(self._spawn(self.memory_writer.run(), "memory"))
         if self.drafter is not None:
             self._consumers.append(self._spawn(self.drafter.run(), "lesson-drafts"))
+        if self.collected_writer is not None:
+            writer = self.collected_writer
+            self._consumers += [
+                self._spawn(writer.run_events(), "collected-events"),
+                self._spawn(writer.run_accounts(), "collected-accounts"),
+                self._spawn(writer.run_cases(), "collected-cases"),
+            ]
+            self._helpers.append(self._spawn(writer.run_flusher(), "collected-flush"))
+        if self.console is not None:
+            self._helpers.append(self._spawn(self._proposal_trigger(), "proposal-trigger"))
         if settings.simulator_enabled:
             self._producers = [
                 self._spawn(self.feed.run(), "price-feed"),
@@ -346,18 +377,34 @@ class Runtime:
 
     async def stop(self) -> None:
         # Producers first, then let consumers finish what is already queued.
-        for task in self._producers:
+        for task in (*self._producers, *self._helpers):
             task.cancel()
-        await asyncio.gather(*self._producers, return_exceptions=True)
+        await asyncio.gather(*self._producers, *self._helpers, return_exceptions=True)
         await self.bus.close()
         if self._consumers:
             _, unfinished = await asyncio.wait(self._consumers, timeout=5)
             for task in unfinished:
                 task.cancel()
             await asyncio.gather(*unfinished, return_exceptions=True)
+        if self.collected_writer is not None:
+            await self.collected_writer.flush()
         await self.db.dispose()
         if self.memory is not None:
             await self.memory.dispose()
+
+    async def _proposal_trigger(self, every_s: float = 30.0) -> None:
+        """Starts a round of rule proposals when the trigger the console chose is due."""
+        console = self.console
+        assert console is not None
+        while True:
+            await asyncio.sleep(every_s)
+            try:
+                totals = await console.collected.totals()
+                schedule = await console.proposals.schedule(console.now(), totals)
+                if schedule.due(console.now(), totals):
+                    console.start_round(schedule.trigger, self)
+            except Exception:
+                logger.exception("could not check the rule proposal trigger")
 
     def _recording_for(self, code: str) -> RecordedScenario | None:
         """Replay mode: when the live model cannot investigate, scenarios are recordings."""

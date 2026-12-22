@@ -185,9 +185,10 @@ def honest(request: Request) -> ModelTurn:
     if severity == "low":
         typology, action = "no_fraud_found", "monitor"
     elif severity == "medium":
-        typology, action = TYPOLOGY[rule], "request_documents"
+        typology, action = TYPOLOGY.get(rule, "no_fraud_found"), "request_documents"
     else:
-        typology, action = TYPOLOGY[rule], "hold_withdrawal" if withdrawal else "escalate"
+        typology = TYPOLOGY.get(rule, "no_fraud_found")
+        action = "hold_withdrawal" if withdrawal else "escalate"
     report = {
         "account_ids": facts["account_ids"],
         "summary": f"Flag {facts['flag_id']} was investigated. {facts['reason']}",

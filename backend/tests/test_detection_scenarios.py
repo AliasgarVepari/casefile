@@ -5,11 +5,13 @@ sees which accounts are fraudulent.
 """
 
 import random
+from collections.abc import Iterable
 from datetime import timedelta
 
 import pytest
 
 from app.detection import Detector
+from app.detection.data_rules import ActiveRule
 from app.domain.events import Event
 from app.domain.flags import Flag, Severity
 from app.domain.ids import IdGenerator
@@ -26,14 +28,26 @@ LOOK_ALIKE_RULE = {"D1": "R1", "D2": "R2", "D3": "R5", "D4": "R4"}
 class Watched:
     """A scenario played into background traffic, with a detector reading every event."""
 
-    def __init__(self, code: str | LevelSpec, seed: int, warm_up_s: float = 60) -> None:
+    def __init__(
+        self,
+        code: str | LevelSpec,
+        seed: int,
+        warm_up_s: float = 60,
+        data_rules: Iterable[ActiveRule] = (),
+        switched_off: Iterable[str] = (),
+    ) -> None:
         clock = FakeClock()
         config = ScenarioConfig(random_per_hour=0, max_active=9)
         self.stage = Stage(clock, seed=seed, traffic=True, config=config)
         profiles = [s.account for s in self.stage.world.states.values()]
         self.detector = Detector(
-            IdGenerator(clock, random.Random(seed)), clock=clock, profiles=profiles
+            IdGenerator(clock, random.Random(seed)),
+            clock=clock,
+            profiles=profiles,
+            data_rules=data_rules,
+            switched_off=switched_off,
         )
+        self.dry_runs: list[Flag] = []
         self.flags: list[Flag] = []
         self._seen = 0
         for _ in range(round(warm_up_s / 0.1)):
@@ -57,6 +71,7 @@ class Watched:
         self._seen = len(self.stage.background)
         for event in sorted(background + scenario_events, key=lambda e: e.event_id):
             self.flags += self.detector.process(event)
+            self.dry_runs += self.detector.take_dry_runs()
 
     def on_scenario(self) -> list[Flag]:
         """Flags raised since the scenario started that touch its accounts."""

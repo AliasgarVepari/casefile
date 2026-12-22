@@ -26,6 +26,10 @@ Typology = Literal[
     "mirror_trading",
     "card_testing",
     "account_takeover",
+    # Added with rule proposals (M14): patterns only a rule approved from a proposal flags.
+    "hedging_ring",
+    "structuring",
+    "multi_accounting",
     "no_fraud_found",
 ]
 RecommendedAction = Literal[

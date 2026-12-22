@@ -1,9 +1,14 @@
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict
+from pydantic import AwareDatetime, BaseModel, ConfigDict, StringConstraints
 
-RuleId = Literal["R1", "R2", "R3", "R4", "R5"]
+# R1 to R5 are code; N1, N2 and on are rules a person approved from an AI proposal, kept as
+# data (docs/design.md, section 7).
+BuiltinRuleId = Literal["R1", "R2", "R3", "R4", "R5"]
+BUILTIN_RULES: tuple[BuiltinRuleId, ...] = ("R1", "R2", "R3", "R4", "R5")
+RULE_ID_PATTERN = r"^(R[1-5]|N[1-9][0-9]{0,3})$"
+RuleId = Annotated[str, StringConstraints(pattern=RULE_ID_PATTERN)]
 FlagStatus = Literal["open", "superseded", "closed"]
 
 

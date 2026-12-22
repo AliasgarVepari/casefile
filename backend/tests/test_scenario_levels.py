@@ -127,12 +127,11 @@ async def test_the_answer_key_records_level_2_and_3_runs(clock: FakeClock, tmp_p
     )
 
 
-def test_the_case_file_typologies_are_a_subset_of_the_answer_keys_and_the_reviewer_knows_all() -> (
-    None
-):
+def test_the_case_file_names_every_answer_and_the_reviewer_knows_all() -> None:
+    """Level 3's typologies joined the case file with rule proposals (M14)."""
     case_file, answer_key = set(get_args(Typology)), set(get_args(ScenarioTypology))
 
-    assert case_file < answer_key
+    assert case_file == answer_key
     assert {s.typology for s in SCENARIOS.values()} <= answer_key
     assert answer_key - {"no_fraud_found"} <= set(PATTERN)
 
