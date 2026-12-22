@@ -348,6 +348,27 @@ test("in replay mode the page says injected scenarios are recorded ones, and why
   expect(screen.queryByTestId("agent-off")).toBeNull();
 });
 
+test("in replay mode the page says the case files are the model's own work and how to watch it live", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "recorded", agent_note: "no model key is configured" }));
+
+  const banner = screen.getByTestId("agent-recorded").textContent ?? "";
+  expect(banner).toContain("Every case file was written by the AI model");
+  expect(banner).toContain('To watch the model investigate live, click "Use your own model key"');
+  expect(screen.getByRole("button", { name: "Use your own model key" })).toBeTruthy();
+});
+
+test("the replay banner does not point to a key panel that is switched off", () => {
+  render(<App />);
+
+  emit("status", status({ agent: "recorded", visitor_keys_allowed: false }));
+
+  const banner = screen.getByTestId("agent-recorded").textContent ?? "";
+  expect(banner).toContain("Every case file was written by the AI model");
+  expect(banner).not.toContain("Use your own model key");
+});
+
 test("in replay mode a case with no recording waits and offers no button", () => {
   render(<App />);
   emit("status", status({ agent: "recorded", agent_note: "no model key is configured" }));

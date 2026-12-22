@@ -134,7 +134,9 @@ export function App() {
         )}
         {agent === "recorded" && (
           <p className="agent-note" data-testid="agent-recorded">
-            Recorded run mode{note ? ` (${note})` : ""}: injected scenarios are recorded ones. {RECORDED_RUN_NOTE}
+            Recorded run mode{note ? ` (${note})` : ""}: injected scenarios are recorded ones.{" "}
+            <strong>Every case file was written by the AI model.</strong> {RECORDED_RUN_NOTE}
+            {live.status?.visitor_keys_allowed && ' To watch the model investigate live, click "Use your own model key".'}
           </p>
         )}
       </div>
