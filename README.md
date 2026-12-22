@@ -86,6 +86,13 @@ flowchart LR
   evidence. Those records are marked as the simulated reviewer's, not a person's.
   This is the first step of a plan to let the system learn without training a model
   ([docs/design.md](docs/design.md)).
+- **Playbooks.** Rejecting a case file needs a reason. The AI turns it into a draft lesson, and a
+  person approves, edits or rejects it in the console at `/console`. Approved lessons for the
+  flag's rule, and general ones, are added to the live investigator's prompt, within a size
+  limit. Code refuses a lesson that copies an ID or a customer's name. Every change makes a new
+  playbook version that can be restored. The console also holds the settings (budgets,
+  scenarios, every detection threshold, applied at once), the memory and a change log. It has
+  no login, so anyone who can open the site can change these.
 - **Review.** Only a person's approval applies the recommended action, to the simulated
   account. Events are never edited.
 

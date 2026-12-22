@@ -77,6 +77,9 @@ export function TopBar({ status, prices, connection, now }: Props) {
         <span className={`pill connection-${connection}`} role="status">
           {CONNECTION_LABELS[connection]}
         </span>
+        <a className="pill console-link" href="/console" title="Settings, playbooks, lesson drafts, memory and the change log">
+          Console
+        </a>
       </div>
     </header>
   );

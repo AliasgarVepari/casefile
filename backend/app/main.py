@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
-from starlette.responses import Response
+from starlette.responses import FileResponse, Response
 from starlette.types import Scope
 
 from app import __version__
@@ -123,6 +123,13 @@ def create_app(
 
     # Mounted last so it never shadows an API route. No CORS middleware: same-origin only.
     if settings.frontend_dist.is_dir():
+        page = settings.frontend_dist / "index.html"
+
+        # The console is a second view of the same page, chosen by its path.
+        @app.get("/console", include_in_schema=False)
+        async def console_page() -> Response:
+            return FileResponse(page, headers={"cache-control": "no-cache"})
+
         app.mount("/", FrontendFiles(directory=settings.frontend_dist, html=True), name="frontend")
 
     return app

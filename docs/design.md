@@ -1,7 +1,8 @@
 # Design: a fraud investigator that learns
 
 Status: design, agreed with the owner by voice on 21 Dec 2026. Built so far: M10 (memory),
-M11 (fast-forward, simulated reviewer, seed), M12 (scenario levels).
+M11 (fast-forward, simulated reviewer, seed), M12 (scenario levels), M13 (playbooks,
+lesson drafts, the console).
 `docs/architecture.md` describes what exists today; this file describes what comes next.
 
 ## 1. What changes

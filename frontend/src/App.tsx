@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaseDetail } from "./components/CaseDetail";
 import { CaseQueue } from "./components/CaseQueue";
 import { EventFeed } from "./components/EventFeed";
+import { Footer } from "./components/Footer";
 import { InjectMenu } from "./components/InjectMenu";
 import { ModelKey } from "./components/ModelKey";
 import { ScorecardPanel } from "./components/ScorecardPanel";
 import { TopBar } from "./components/TopBar";
-import { ARCHITECTURE_URL, DISCLAIMER, REPOSITORY_URL } from "./constants";
 import { RECORDED_RUN_NOTE, RULE_NAMES } from "./format";
 import { useLive } from "./live";
 import { useModelKey } from "./modelKey";
@@ -165,15 +165,7 @@ export function App() {
         {announcement}
       </p>
 
-      <footer className="footer">
-        <p data-testid="disclaimer">{DISCLAIMER}</p>
-        {(REPOSITORY_URL || ARCHITECTURE_URL) && (
-          <p className="links">
-            {REPOSITORY_URL && <a href={REPOSITORY_URL}>Source code</a>}
-            {ARCHITECTURE_URL && <a href={ARCHITECTURE_URL}>Architecture</a>}
-          </p>
-        )}
-      </footer>
+      <Footer />
     </div>
   );
 }

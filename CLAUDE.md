@@ -68,13 +68,19 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     (`ReplayLLM`: finds a recording in `agent/recordings/` by the flag's signature, never by
     scenario, maps recorded IDs and values to current ones through the tool results, and
     replays the recorded turns translated; anything else raises `NotRecorded`).
-  - `learning` — memory of past cases (`docs/design.md` holds the plan for the rest: fast-forward,
-    playbooks, rule proposals). `features.py` (a flag's features, computed by code),
-    `similarity.py` (weights per rule), `memory.py` (`MemoryStore` in its own `learning.db`,
-    which outlives worlds; `MemoryLookup` behind the `find_similar_cases` tool), `writer.py`
-    (remembers finished cases and reviews from the `CASES` topic). Blind like `detection` and
-    `agent`. The live investigator must call the memory tool before submitting; the replay
-    investigator keeps the six tools and the prompt its recordings were made with.
+  - `learning` — what outlives worlds, in `learning.db` (`db.py`; `docs/design.md` holds the plan,
+    rule proposals still to come). `features.py` (a flag's features, computed by code),
+    `similarity.py` (weights per rule), `memory.py` (`MemoryStore`; `MemoryLookup` behind the
+    `find_similar_cases` tool), `writer.py` (remembers finished cases and reviews from the
+    `CASES` topic), `playbooks.py` (versioned lessons per rule and a general playbook,
+    `check_lesson`, the prompt section), `drafts.py` (`LessonDrafter`: an AI lesson draft for
+    each rejected case, with a snapshot of what it was shown), `changes.py` (the change log),
+    `seed.py`. Blind like `detection` and `agent`. The live investigator must call the memory
+    tool before submitting and gets the playbooks in its prompt; the replay investigator keeps
+    the six tools and the prompt its recordings were made with.
+  - `console` — `Console` (built once in the app's lifespan, given to every world: playbooks,
+    drafts, settings, change log) and `settings.py` (every setting the console can change, its
+    range and how it applies to a running world; overrides live in `learning.db`).
   - `cases` — `queue.py`: one case file per flag; high and medium investigated on arrival, two
     at a time; low ones on `POST /api/cases/{id}/investigate`. `GET /api/cases` lists them.
     Case models live in `domain/cases.py`. `review.py`: approve / reject
@@ -100,10 +106,13 @@ Add dependencies with `cd backend && uv add <pkg>` or `cd frontend && npm instal
     `STREAM_MAX_CLIENTS`; `events.py` serves event lookups for evidence; `guards.py`
     (`InjectLimit`: one inject per visitor every 20 s, six a minute overall);
     `model_key.py` (`PUT` / `DELETE /api/model-key/{visitor}`: lend or delete a visitor's key;
-    no response ever repeats the key).
+    no response ever repeats the key); `console.py` (`/api/console`: settings, playbooks,
+    lesson drafts, memory, change log; no login, by the owner's decision).
 - `backend/tests/` — pytest.
 - `frontend/` — React, Vite, TypeScript (strict), plain CSS. Tests sit next to the code as
-  `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`).
+  `*.test.tsx` (a fake `EventSource` drives `App.test.tsx`). `Root.tsx` picks the live view or,
+  at `/console`, the console (`console/`: Zustand for page state in `store.ts`, TanStack Query
+  for server data in `queries.ts`; lesson queue, playbooks, memory, settings, change log).
   - `live.ts` — one reducer for everything the stream sends; `format.ts` — every label that must
     stay honest (price source, "Recorded run" and the other case modes); `types.ts` mirrors the
     backend models; `components/` — top bar, feed, queue, case file (with the review
@@ -199,7 +208,8 @@ written straight to their own table, never published on the bus.
   `gemini_api_key=None`.
 - Text from the world (display names, payloads) reaches the model only inside tool results,
   never in the system prompt or the opening message. Keep tool summaries free of it too.
-  `tests/test_prompt_injection.py` checks this.
+  `tests/test_prompt_injection.py` checks this. The one exception is a playbook lesson, which a
+  person wrote or approved and `check_lesson` checked (no IDs, fingerprints, addresses or names).
 - Gemini goes through `google-genai`'s Interactions API in stateless mode (`store=False`); the
   model's steps are sent back unchanged. The SDK's own retries are off: a 429 is final and the
   case becomes `rate_limited`. The SDKs and FastAPI's test client use `httpx2`, not `httpx`.

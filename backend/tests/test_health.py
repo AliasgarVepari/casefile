@@ -55,3 +55,13 @@ def test_api_works_without_a_built_frontend(tmp_path: Path) -> None:
 
     assert client.get("/").status_code == 404
     assert client.get("/api/health").status_code == 200
+
+
+def test_the_console_is_the_same_page_at_its_own_path(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("<!doctype html><title>Casefile</title>")
+
+    response = make_client(tmp_path).get("/console")
+
+    assert response.status_code == 200
+    assert "<title>Casefile</title>" in response.text
+    assert response.headers["cache-control"] == "no-cache"
