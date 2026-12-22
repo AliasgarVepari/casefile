@@ -121,7 +121,7 @@ function Decide({ file, onCase }: { file: CaseFile; onCase: (file: CaseFile) => 
   return (
     <section className="decide" aria-labelledby="decide-title">
       <h3 id="decide-title">Your decision</h3>
-      <label htmlFor="review-reason">Reason (optional)</label>
+      <label htmlFor="review-reason">Reason (needed to reject)</label>
       <textarea
         id="review-reason"
         rows={2}
@@ -133,11 +133,20 @@ function Decide({ file, onCase }: { file: CaseFile; onCase: (file: CaseFile) => 
         <button type="button" className="primary" disabled={state.sending} onClick={() => send("approve")}>
           {approve}
         </button>
-        <button type="button" className="ghost" disabled={state.sending} onClick={() => send("reject")}>
+        <button
+          type="button"
+          className="ghost"
+          disabled={state.sending || !reason.trim()}
+          title={reason.trim() ? undefined : "Say why first: a lesson is drafted from your reason"}
+          onClick={() => send("reject")}
+        >
           Reject
         </button>
       </div>
-      <p className="muted small">Approving acts on the simulated accounts only. Rejecting applies nothing.</p>
+      <p className="muted small">
+        Approving acts on the simulated accounts only. Rejecting applies nothing, and the AI drafts a lesson
+        from your reason for a person to approve in the console.
+      </p>
       {state.error && (
         <p className="error" role="alert">
           {state.error}

@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from app.cases.queue import AgentOff, CaseNotFound, CaseNotQueued
-from app.cases.review import REASON_MAX, NotReviewable
+from app.cases.review import REASON_MAX, NotReviewable, ReasonRequired
 from app.domain.cases import CaseFile, CaseStatus, Decision
 from app.runtime import Runtime
 
@@ -65,3 +65,5 @@ async def review(case_id: str, body: ReviewRequest, request: Request) -> CaseFil
         raise HTTPException(404, f"no case {case_id}") from None
     except NotReviewable as status:
         raise HTTPException(409, f"the case is {status}, not awaiting review") from None
+    except ReasonRequired as missing:
+        raise HTTPException(422, str(missing)) from None

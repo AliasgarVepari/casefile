@@ -3,6 +3,7 @@ the ground truth."""
 
 import asyncio
 import contextlib
+import dataclasses
 import logging
 import random
 from collections.abc import Callable
@@ -77,6 +78,12 @@ class ScenarioDirector:
         self._recorded = recorded
         self.level = min(max(self.config.start_level, 1), TOP_LEVEL)
         self._at_level = 0
+
+    def reconfigure(self, **changes: float) -> None:
+        """A console setting changed while the world runs."""
+        self.config = dataclasses.replace(self.config, **changes)  # type: ignore[arg-type]
+        if "random_per_hour" in changes:
+            self._next_random = None
 
     @property
     def next_level_in(self) -> int | None:

@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from datetime import timedelta
 
 from app.detection.config import DetectionConfig
 from app.detection.history import History
@@ -47,6 +48,12 @@ class Detector:
             CardTesting(),
             AccountTakeover(),
         )
+
+    def reconfigure(self, config: DetectionConfig) -> None:
+        """A console setting changed: thresholds apply to the next event. A longer window keeps
+        more history from now on; what was already dropped stays dropped."""
+        self.config = config
+        self.history.keep = timedelta(seconds=config.longest_window_s)
 
     @property
     def open_flags(self) -> list[Flag]:

@@ -105,6 +105,10 @@ class Settings(BaseSettings):
     memory_seed_path: Path = BACKEND / "app" / "learning" / "seed" / "memory.json"
     memory_top_k: int = 5
     memory_count_k: int = 20
+    # Playbooks (docs/design.md, section 6): per playbook, in tokens of switched-on lessons;
+    # and AI lesson drafts a day, each also using one live investigation.
+    playbook_max_tokens: int = 600
+    lesson_drafts_per_day: int = 20
 
     @property
     def learning_path(self) -> Path:

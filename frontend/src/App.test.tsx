@@ -692,7 +692,7 @@ test("approving a case file sends the decision and shows the action applied", as
   emit("case", caseFile());
   openCase();
 
-  fireEvent.change(screen.getByLabelText("Reason (optional)"), { target: { value: "Clear cash-out." } });
+  fireEvent.change(screen.getByLabelText("Reason (needed to reject)"), { target: { value: "Clear cash-out." } });
   fireEvent.click(screen.getByRole("button", { name: "Approve: hold withdrawal" }));
 
   const detail = screen.getByRole("region", { name: "R1 Low-trade cash-out" });
@@ -707,22 +707,25 @@ test("approving a case file sends the decision and shows the action applied", as
   expect(within(detail).queryByRole("button", { name: /Approve/ })).toBeNull();
 });
 
-test("rejecting a case file applies nothing", async () => {
+test("rejecting a case file needs a reason and applies nothing", async () => {
   routes["/api/cases/case_0001/review"] = () =>
     Response.json(
-      caseFile({ status: "rejected", review: { decision: "reject", reason: null, reviewed_at: "2026-12-12T10:02:00Z", actions: [] } }),
+      caseFile({ status: "rejected", review: { decision: "reject", reason: "Salary.", reviewed_at: "2026-12-12T10:02:00Z", actions: [] } }),
     );
   render(<App />);
   emit("case", caseFile());
   openCase();
 
-  fireEvent.click(screen.getByRole("button", { name: "Reject" }));
+  const reject = screen.getByRole("button", { name: "Reject" }) as HTMLButtonElement;
+  expect(reject.disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText("Reason (needed to reject)"), { target: { value: " Salary. " } });
+  fireEvent.click(reject);
 
   expect(await screen.findByText(/Rejected .* nothing was applied/)).toBeTruthy();
   expect(requests).toContainEqual({
     url: "/api/cases/case_0001/review",
     method: "POST",
-    body: { decision: "reject", reason: null },
+    body: { decision: "reject", reason: "Salary." },
   });
 });
 
@@ -733,6 +736,7 @@ test("a refused review shows the server's reason", async () => {
   emit("case", caseFile());
   openCase();
 
+  fireEvent.change(screen.getByLabelText("Reason (needed to reject)"), { target: { value: "No." } });
   fireEvent.click(screen.getByRole("button", { name: "Reject" }));
 
   expect(await screen.findByText("the case is approved, not awaiting review")).toBeTruthy();

@@ -4,7 +4,7 @@ import asyncio
 import logging
 import random
 from collections.abc import Coroutine, Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel
 
@@ -28,6 +28,7 @@ from app.detection import Detector
 from app.detection.worker import DetectionWorker
 from app.domain.ids import IdGenerator
 from app.domain.market import PriceSource
+from app.learning.drafts import LessonDrafter
 from app.learning.memory import MemoryLookup, MemoryStore
 from app.learning.seed import load_seed
 from app.learning.similarity import MemoryConfig
@@ -50,6 +51,9 @@ from app.store import (
     TickStore,
 )
 from app.store.writer import FlagWriter, StoreWriter, TickWriter
+
+if TYPE_CHECKING:
+    from app.console import Console
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +157,7 @@ class Runtime:
         metrics: Metrics | None = None,
         budget: DailyBudget | None = None,
         visitor_keys: VisitorKeys | None = None,
+        console: "Console | None" = None,
     ) -> None:
         """`llm` replaces the configured model (tests pass a scripted one). `metrics`,
         `budget` and `visitor_keys` outlive the world, so a reset neither clears counters nor
@@ -161,6 +166,8 @@ class Runtime:
         self.metrics = metrics or Metrics()
         self.budget = budget or DailyBudget(settings.daily_investigation_budget)
         self.visitor_keys = visitor_keys or VisitorKeys(None)
+        # Playbooks, lesson drafts and settings, shared by every world. None: no console.
+        self.console = console
         self._connect = connect
         self._llm = llm
         self._producers: list[asyncio.Task[None]] = []
@@ -192,6 +199,7 @@ class Runtime:
         self.flag_writer = FlagWriter(self.bus, self.flags)
         self.metrics_worker = MetricsWorker(self.bus, self.metrics)
         self.memory: MemoryStore | None = None
+        self.memory_lookup: MemoryLookup | None = None
         memory: MemoryLookup | None = None
         self.memory_writer: MemoryWriter | None = None
         if settings.memory_enabled:
@@ -208,6 +216,7 @@ class Runtime:
                 MemoryConfig(top_k=settings.memory_top_k, count_k=settings.memory_count_k),
             )
             self.memory_writer = MemoryWriter(self.bus, self.memory, self.events, self.accounts)
+            self.memory_lookup = memory
 
         factory = AccountFactory(rng)
         population = factory.generate(settings.population_size)
@@ -215,7 +224,10 @@ class Runtime:
         self.world = World(population, factory, rng)
         # One ID sequence for everyone, so IDs sort in the order things happened.
         ids = IdGenerator()
-        self.detection = DetectionWorker(self.bus, Detector(ids, profiles=population))
+        detection = None if self.console is None else self.console.detection_config()
+        self.detection = DetectionWorker(
+            self.bus, Detector(ids, config=detection, profiles=population)
+        )
         tools = InvestigationTools(self.events, self.accounts, self.ticks, memory=memory)
         # Recorded runs were made without memory, so they replay with the tools they had.
         recorded_tools = InvestigationTools(self.events, self.accounts, self.ticks)
@@ -224,7 +236,12 @@ class Runtime:
             max_tool_calls=settings.agent_max_tool_calls, timeout_s=settings.agent_timeout_s
         )
         llm = self._llm or build_llm(settings)
-        live = None if llm is None else Investigator(llm, tools, validator, limits)
+        playbooks = None if self.console is None else self.console.playbooks
+        live = (
+            None
+            if llm is None
+            else Investigator(llm, tools, validator, limits, playbooks=playbooks)
+        )
         replay = None
         self.recorded_scenarios: dict[str, RecordedScenario] = {}
         if settings.replay_enabled:
@@ -239,8 +256,19 @@ class Runtime:
             pause_s=settings.live_pause_after_refusal_s,
             spare_share=settings.spare_budget_share,
             visitors=self.visitor_keys,
-            lend=lambda client: Investigator(client, tools, validator, limits),
+            lend=lambda client: Investigator(client, tools, validator, limits, playbooks=playbooks),
         )
+        # Lossless on CASES, so built before the queue that publishes them.
+        self.drafter: LessonDrafter | None = None
+        if self.console is not None:
+            console, agents = self.console, self.agents
+            self.drafter = LessonDrafter(
+                self.bus,
+                console.drafts,
+                self.events,
+                self.accounts,
+                lambda: console.take_draft_model(agents),
+            )
         self.investigations = InvestigationQueue(
             self.bus,
             self.cases,
@@ -307,6 +335,8 @@ class Runtime:
         ]
         if self.memory_writer is not None:
             self._consumers.append(self._spawn(self.memory_writer.run(), "memory"))
+        if self.drafter is not None:
+            self._consumers.append(self._spawn(self.drafter.run(), "lesson-drafts"))
         if settings.simulator_enabled:
             self._producers = [
                 self._spawn(self.feed.run(), "price-feed"),

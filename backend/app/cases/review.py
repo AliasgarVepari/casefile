@@ -16,6 +16,10 @@ from app.store import ActionStore, EventStore
 REASON_MAX = 500
 
 
+class ReasonRequired(ValueError):
+    """A rejection must say why: the lesson drafted from it starts from the reason."""
+
+
 class NotReviewable(Exception):
     """Only a case file awaiting review can be approved or rejected."""
 
@@ -58,6 +62,8 @@ class Reviews:
         async def decide(case: CaseFile) -> dict[str, Any]:
             if case.status != "awaiting_review" or case.report is None:
                 raise NotReviewable(case.status)
+            if decision == "reject" and reason is None:
+                raise ReasonRequired("say why you reject it: a lesson is drafted from the reason")
             now = self._clock()
             actions: list[AppliedAction] = []
             if decision == "approve":

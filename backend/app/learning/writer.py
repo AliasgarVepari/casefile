@@ -71,5 +71,6 @@ def record_of(case: CaseFile, features: Features) -> MemoryRecord:
         recommended_action=report.recommended_action,
         confidence=report.confidence,
         model=case.model,
+        playbooks=dict(case.playbooks),
         investigated_at=case.finished_at or case.updated_at,
     )

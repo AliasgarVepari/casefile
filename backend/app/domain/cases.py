@@ -161,6 +161,8 @@ class CaseFile(BaseModel):
     # Why the case needs manual investigation, or what the validator rejected.
     errors: list[str] = []
     trace: list[TraceEntry] = []
+    # The playbook versions in the investigator's prompt, by playbook (docs/design.md, s. 6).
+    playbooks: dict[str, int] = {}
     # When the investigation ended, whatever its outcome. A review does not change it.
     finished_at: AwareDatetime | None = None
     review: Review | None = None

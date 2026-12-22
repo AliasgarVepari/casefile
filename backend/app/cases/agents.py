@@ -86,7 +86,8 @@ class Agents:
         self.visitors = visitors
         self._lend = lend
         self._pause = timedelta(seconds=pause_s)
-        self._spare_share = spare_share
+        # A console setting: may change while the world runs.
+        self.spare_share = spare_share
         self._clock = clock
         self._paused_until: datetime | None = None
 
@@ -162,7 +163,7 @@ class Agents:
             return True
         if self.on_a_visitors_key():
             return False  # a visitor's money: only for what somebody asked for
-        return self.budget.remaining() > self._spare_share * self.budget.limit
+        return self.budget.remaining() > self.spare_share * self.budget.limit
 
     def choose(self, flag: Flag) -> Investigator | None:
         """The investigator for this case, using up one live investigation if it is live."""

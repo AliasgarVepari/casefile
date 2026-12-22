@@ -239,6 +239,7 @@ class InvestigationQueue:
             report=outcome.report,
             errors=outcome.errors,
             trace=outcome.trace,
+            playbooks=outcome.playbooks,
             finished_at=self._clock(),
         )
 

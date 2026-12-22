@@ -11,6 +11,7 @@ from starlette.types import Scope
 from app import __version__
 from app.agent.llm.base import LLMClient
 from app.api.cases import router as cases_router
+from app.api.console import router as console_router
 from app.api.events import router as events_router
 from app.api.flags import router as flags_router
 from app.api.guards import InjectLimit
@@ -23,6 +24,7 @@ from app.api.stream import router as stream_router
 from app.cases.agents import DailyBudget
 from app.cases.visitor_keys import KeyedModels
 from app.config import Settings, get_settings
+from app.console import Console
 from app.metrics import Metrics
 from app.runtime import Runtime, build_visitor_keys
 from app.world_reset import WorldKeeper
@@ -56,22 +58,35 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # Outlives every world: playbooks, lesson drafts, settings and the change log.
+        console = Console(settings)
+        await console.open()
+        budget.limit = int(console.settings.value("daily_investigation_budget"))
+        app.state.console = console
         keeper = WorldKeeper(
             app.state,
             lambda: Runtime(
-                settings, llm=llm, metrics=metrics, budget=budget, visitor_keys=visitor_keys
+                console.world_settings(),
+                llm=llm,
+                metrics=metrics,
+                budget=budget,
+                visitor_keys=visitor_keys,
+                console=console,
             ),
             settings,
         )
-        await keeper.start()
-        app.state.world = keeper
-        resets = asyncio.create_task(keeper.run(), name="world-reset")
         try:
-            yield
+            await keeper.start()
+            app.state.world = keeper
+            resets = asyncio.create_task(keeper.run(), name="world-reset")
+            try:
+                yield
+            finally:
+                resets.cancel()
+                await asyncio.gather(resets, return_exceptions=True)
+                await keeper.stop()
         finally:
-            resets.cancel()
-            await asyncio.gather(resets, return_exceptions=True)
-            await keeper.stop()
+            await console.close()
 
     app = FastAPI(
         title="Casefile",
@@ -89,6 +104,7 @@ def create_app(
     app.include_router(stream_router, prefix="/api")
     app.include_router(scorecard_router, prefix="/api")
     app.include_router(model_key_router, prefix="/api")
+    app.include_router(console_router, prefix="/api")
     app.state.stream_limit = StreamLimit(settings.stream_max_clients)
     app.state.trusted_proxies = settings.trusted_proxies
     app.state.visitor_keys = visitor_keys

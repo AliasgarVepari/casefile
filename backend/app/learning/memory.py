@@ -8,15 +8,16 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import JSON, Column, MetaData, String, Table, event, func, select
+from sqlalchemy import JSON, Column, MetaData, String, Table, func, select
 from sqlalchemy.dialects.sqlite import insert
-from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.domain.cases import Decision
 from app.domain.flags import Flag, Severity
+from app.learning.db import learning_engine
 from app.learning.features import Features, flag_features
 from app.learning.similarity import MemoryConfig, score
 from app.store import AccountStore, EventStore
@@ -39,6 +40,8 @@ class MemoryRecord(BaseModel):
     recommended_action: str
     confidence: float
     model: str | None = None
+    # The playbook versions the investigator had (none before playbooks, or in fast-forward).
+    playbooks: dict[str, int] = {}
     investigated_at: AwareDatetime
     decision: Decision | None = None
     # Written by the reviewer: untrusted text, shown to the model only inside a tool result.
@@ -77,15 +80,8 @@ class MemoryStore:
     """Its own SQLite file, which outlives every world."""
 
     def __init__(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
-        self._engine: AsyncEngine = create_async_engine(f"sqlite+aiosqlite:///{path}")
-
-        @event.listens_for(self._engine.sync_engine, "connect")
-        def _configure(connection: Any, _record: Any) -> None:
-            cursor = connection.cursor()
-            cursor.execute("PRAGMA journal_mode=WAL")
-            cursor.close()
+        self._engine: AsyncEngine = learning_engine(path)
 
     async def create_schema(self) -> None:
         async with self._engine.begin() as connection:

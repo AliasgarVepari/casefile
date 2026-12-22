@@ -10,7 +10,7 @@ import pytest
 
 from app.bus.topics import CASES
 from app.cases.queue import CaseNotFound
-from app.cases.review import NotReviewable, Reviews, actions_for
+from app.cases.review import NotReviewable, ReasonRequired, Reviews, actions_for
 from app.domain.cases import CaseFile, CaseReport
 from app.domain.events import Login, new_event
 from app.domain.ids import IdGenerator
@@ -109,11 +109,13 @@ async def test_approving_applies_the_action_and_records_the_decision(
 async def test_rejecting_applies_nothing(harness: Harness) -> None:
     case, reviews, actions = await finished(harness)
 
-    reviewed = await reviews.review(case.case_id, "reject", "")
+    with pytest.raises(ReasonRequired):
+        await reviews.review(case.case_id, "reject", "  ")
+    reviewed = await reviews.review(case.case_id, "reject", " A salary withdrawal. ")
 
     assert reviewed.status == "rejected"
     assert reviewed.review is not None
-    assert reviewed.review.reason is None
+    assert reviewed.review.reason == "A salary withdrawal."
     assert reviewed.review.actions == []
     assert not await actions.withdrawal_held(harness.story.withdrawal.event_id)
     assert await actions.for_account("acc_a") == []
@@ -121,7 +123,7 @@ async def test_rejecting_applies_nothing(harness: Harness) -> None:
 
 async def test_only_a_case_awaiting_review_can_be_reviewed(harness: Harness) -> None:
     case, reviews, _ = await finished(harness)
-    await reviews.review(case.case_id, "reject", None)
+    await reviews.review(case.case_id, "reject", "Not fraud.")
 
     with pytest.raises(NotReviewable):
         await reviews.review(case.case_id, "approve", None)

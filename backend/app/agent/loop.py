@@ -10,6 +10,7 @@ import asyncio
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Protocol
 
 from app.agent.llm.base import (
     Item,
@@ -29,6 +30,12 @@ from app.domain.cases import CaseReport, CaseStatus, TraceEntry
 from app.domain.flags import Flag
 
 
+class PlaybookSource(Protocol):
+    async def prompt_section(self, rule_id: str) -> tuple[str, dict[str, int]]:
+        """Prompt text for a flag of this rule, and the playbook versions it holds."""
+        ...
+
+
 @dataclass(frozen=True)
 class Limits:
     max_tool_calls: int = 12
@@ -43,6 +50,8 @@ class Outcome:
     report: CaseReport | None = None
     errors: list[str] = field(default_factory=list)
     trace: list[TraceEntry] = field(default_factory=list)
+    # The playbook versions in the prompt, by playbook (none without playbooks).
+    playbooks: dict[str, int] = field(default_factory=dict)
 
 
 def _ms(seconds: float) -> int:
@@ -55,6 +64,8 @@ class _Run:
     def __init__(self, investigator: "Investigator", flag: Flag) -> None:
         self.investigator = investigator
         self.flag = flag
+        self.system = investigator.system
+        self.playbooks: dict[str, int] = {}
         self.history: list[Item] = [opening(flag)]
         self.trace: list[TraceEntry] = []
         self.tool_calls = 0
@@ -64,12 +75,12 @@ class _Run:
     def outcome(
         self, status: CaseStatus, *errors: str, report: CaseReport | None = None
     ) -> Outcome:
-        return Outcome(status, report, list(errors), list(self.trace))
+        return Outcome(status, report, list(errors), list(self.trace), dict(self.playbooks))
 
     async def turn(self) -> ModelTurn:
         llm, timer = self.investigator.llm, self.investigator.timer
         started = timer()
-        turn = await llm.next_turn(self.investigator.system, self.history, self.investigator.specs)
+        turn = await llm.next_turn(self.system, self.history, self.investigator.specs)
         names = ", ".join(c.name for c in turn.tool_calls)
         self.trace.append(
             TraceEntry(
@@ -168,8 +179,12 @@ class Investigator:
         validator: CaseValidator,
         limits: Limits | None = None,
         timer: Callable[[], float] = time.perf_counter,
+        *,
+        playbooks: PlaybookSource | None = None,
     ) -> None:
+        """With `playbooks`, the rule's playbook and the general one join the system prompt."""
         self.llm = llm
+        self.playbooks = playbooks
         self.tools = tools
         self.validator = validator
         self.limits = limits or Limits()
@@ -183,6 +198,9 @@ class Investigator:
         run = _Run(self, flag)
         try:
             async with asyncio.timeout(self.limits.timeout_s):
+                if self.playbooks is not None:
+                    section, run.playbooks = await self.playbooks.prompt_section(flag.rule_id)
+                    run.system = self.system + section
                 return await run.run()
         except TimeoutError:
             return run.outcome("needs_manual", f"timed out after {self.limits.timeout_s:g} s")
