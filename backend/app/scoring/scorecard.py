@@ -14,7 +14,9 @@ The same calculation serves the live panel (`GET /api/scorecard`) and the offlin
 - False-alarm rate: case files with a report on finished look-alike runs that recommend
   anything stronger than `monitor` (acceptance criterion 3).
 - First-pass validation: investigations that submitted a case file, first one accepted.
-- Latency: median seconds from a fraud run's last event to its case file being finished.
+- Latency: median seconds from a fraud run's last event to its case file being finished. A rule
+  can fire before that event; a case file finished before it too counts as 0, since nobody
+  waited. Recorded runs are not timed: a replay takes no model time.
 - Tokens and cost: per investigated case (at least one model turn). Cost uses `Pricing`
   (set it to zero on the free tier) and counts live runs only: scripted and recorded turns
   never reach the provider. Each model turn is priced at the rates of the model that made it,
@@ -142,8 +144,8 @@ def score(
         if run.fraud:
             typology.append(case.report.typology == run.typology)
             last = last_event_at.get(run.run_id)
-            if last is not None and case.finished_at is not None:
-                seconds.append((case.finished_at - last).total_seconds())
+            if case.mode != "recorded" and last is not None and case.finished_at is not None:
+                seconds.append(max(0.0, (case.finished_at - last).total_seconds()))
         else:
             false_alarms.append(case.report.recommended_action in STRONGER_THAN_MONITOR)
 

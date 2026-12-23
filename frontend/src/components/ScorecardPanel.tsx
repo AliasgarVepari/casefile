@@ -14,6 +14,14 @@ function outOf(rate: Rate, what: string): string {
   return `${rate.hits} of ${rate.total} ${what}`;
 }
 
+// The server leaves recorded runs out of the time, since a replay takes no model time.
+function timed(card: Scorecard): string {
+  const basis = `${card.timed_cases} fraud case files, from the last scenario event`;
+  if (!card.agent_modes.recorded) return basis;
+  const note = "recorded runs are not timed";
+  return card.timed_cases > 0 ? `${basis} · ${note}` : note;
+}
+
 type Tile = { label: string; value: string; basis: string };
 
 function tiles(card: Scorecard): Tile[] {
@@ -46,7 +54,7 @@ function tiles(card: Scorecard): Tile[] {
     {
       label: "Median time to case file",
       value: seconds === null ? NONE : `${Math.round(seconds)} s`,
-      basis: `${card.timed_cases} fraud case files, from the last scenario event`,
+      basis: timed(card),
     },
     {
       label: "Tokens per case",

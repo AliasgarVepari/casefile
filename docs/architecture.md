@@ -563,7 +563,8 @@ each other.
 `scoring/scorecard.py` computes every measure, and its docstring defines each one: rule recall
 and precision (also for high flags alone), typology accuracy, false-alarm rate on look-alikes,
 first-pass validation, median seconds from a scenario's last event to its case file, and tokens
-and cost per case. Only live cases are priced.
+and cost per case. Only live cases are priced. Recorded runs are not timed, since a replay takes
+no model time, and a case file finished before the scenario's last event counts as 0 seconds.
 
 The same function serves the live panel (`GET /api/scorecard`) and `make eval`
 (`scoring/evaluate.py`). The evaluation plays 54 scenarios (each of the nine six times) into

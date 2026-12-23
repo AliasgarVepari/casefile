@@ -824,9 +824,41 @@ test("the scorecard shows each measure with what it is out of", async () => {
   expect(await tile("Typology accuracy")).toContain("90%");
   expect(await tile("False alarms on look-alikes")).toContain("5%");
   expect(await tile("Median time to case file")).toContain("21 s");
+  expect(await tile("Median time to case file")).not.toContain("recorded");
   expect(await tile("Tokens per case")).toContain("8.3K");
   expect(await tile("Tokens per case")).toContain("$0, free tier");
   expect(panel.textContent).toContain("against the simulator's ground truth");
+});
+
+test("the scorecard says that recorded runs are not timed", async () => {
+  routes["/api/scorecard"] = () =>
+    Response.json(scorecard({ fraud_runs: 7, investigations: 17, agent_modes: { recorded: 17 } }));
+  render(<App />);
+
+  const panel = screen.getByRole("region", { name: "Scorecard" });
+  const note = await within(panel).findByText("recorded runs are not timed");
+
+  expect(note.closest("div")?.textContent).toBe("Median time to case file–recorded runs are not timed");
+});
+
+test("with live and recorded runs, the scorecard times the live ones", async () => {
+  routes["/api/scorecard"] = () =>
+    Response.json(
+      scorecard({
+        fraud_runs: 9,
+        median_seconds_to_case_file: 17.2,
+        timed_cases: 3,
+        investigations: 13,
+        agent_modes: { recorded: 9, live: 4 },
+      }),
+    );
+  render(<App />);
+
+  const panel = screen.getByRole("region", { name: "Scorecard" });
+  const note = await within(panel).findByText(/recorded runs are not timed/);
+
+  expect(note.textContent).toBe("3 fraud case files, from the last scenario event · recorded runs are not timed");
+  expect(note.closest("div")?.textContent).toContain("17 s");
 });
 
 test("an empty scorecard says nothing has been scored yet", async () => {

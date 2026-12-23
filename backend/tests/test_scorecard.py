@@ -209,6 +209,28 @@ def test_median_seconds_from_last_scenario_event_to_finished_case_file() -> None
     assert card.median_seconds_to_case_file == pytest.approx(15.5)
 
 
+def test_a_case_file_ready_before_the_last_event_counts_as_no_wait() -> None:
+    # A rule can fire before the scenario's last event (f1's is at 29 s), so the case file can
+    # be finished before it too. Nobody waited for it: 0 s, never a negative time.
+    early = CASES[0].model_copy(update={"finished_at": at(16)})
+    card = scored(cases=[early])
+
+    assert card.timed_cases == 1
+    assert card.median_seconds_to_case_file == 0
+
+
+def test_recorded_runs_are_scored_but_not_timed() -> None:
+    # A replay takes no model time, so timing it would say nothing about the model.
+    replayed = CASES[0].model_copy(update={"mode": "recorded"})
+    mixed = scored(cases=[replayed, CASES[1]])
+    only = scored(cases=[replayed])
+
+    assert mixed.typology_accuracy.total == 2
+    assert mixed.timed_cases == 1
+    assert mixed.median_seconds_to_case_file == pytest.approx(20)
+    assert (only.timed_cases, only.median_seconds_to_case_file) == (0, None)
+
+
 def test_tokens_and_cost_per_investigated_case() -> None:
     free = scored()
     paid = scored(pricing=Pricing(input_usd_per_million=1.0, output_usd_per_million=10.0))

@@ -263,6 +263,8 @@ What replay mode does not do:
 - **Only eleven scenarios are recorded:** F1 to F5, D1 to D4, H6 and H7. A flag raised by
   background traffic, or a second flag on a scenario that the recording did not have, waits in
   the queue, and the page says why. Level 3 raises no flag, so there is nothing to record.
+- **Recorded runs are not timed.** A replay takes no model time, so the live scorecard leaves
+  them out of the median time to a case file.
 - **The budget is kept in memory.** It counts UTC days and starts again when the server
   restarts.
 
