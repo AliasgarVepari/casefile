@@ -1,14 +1,24 @@
 # Casefile
 
-An AI fraud investigator for an online trading platform, as a working demo. Synthetic customers
-trade on live market prices. Simple rules flag accounts that look suspicious. An LLM agent then
-investigates each flag with read-only tools and writes a case file in which every claim cites
-real events. A person approves or rejects it, and nothing happens to an account until they
-approve.
+Casefile is an AI fraud investigator for online trading platforms, as a working demo. It is for
+fraud and risk teams who review alerts by hand.
 
-Because the simulator knows which accounts are fraudulent, the app also scores itself: how many
-fraud runs the rules catch, and how often the agent names the right pattern or raises a false
-alarm.
+- **It investigates.** Rules flag suspicious accounts. For each case, an AI agent searches its
+  memory for similar past cases, investigates with read-only tools, and writes a case file in
+  which every finding cites real events. Code checks each citation.
+- **A person decides.** They approve or reject the case file, and nothing happens to an account
+  until they approve.
+- **It learns from those verdicts.** Each verdict goes into the memory, and the AI turns a
+  rejection into a draft lesson for later cases.
+- **The rules are dynamic.** From the verdicts and past data, the AI proposes new or changed
+  rules, and code backtests them. A person approves every lesson and every rule.
+
+Without the AI, only a list of alerts is left. Lessons and rule proposals need a model key and
+are not yet proven with a real model (see [Limitations](#limitations)).
+
+All customers are synthetic and trade on live market prices. Because the simulator knows which
+accounts are fraudulent, the app also scores itself: how many fraud runs the rules catch, and how
+often the agent names the right pattern or raises a false alarm.
 
 **Live demo: https://casefile-jxrp.onrender.com** (recorded run mode: see
 [Replay mode](#replay-mode)).
@@ -28,7 +38,7 @@ Market prices from Deriv's public API.**
    see the raw event and find it in the feed. Expand **Agent trace** to see every tool call it
    made, with its timing and token count.
 5. Approve it, and the recommended action (for F1, holding the withdrawal) is applied to the
-   simulated account. Reject it, and nothing happens.
+   simulated account. Reject it, and the account is left alone.
 
 Then try a look-alike, such as **D4 Fumbled card**: three failed deposits with the same card.
 The rules flag it too, graded low, and the agent should clear it.
