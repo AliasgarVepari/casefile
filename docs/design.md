@@ -41,8 +41,7 @@ The pieces, in the order they will be built:
 | 4 | Playbooks and the console | Approved lessons per rule, managed in a library in a new console. |
 | 5 | Rules as data and AI rule proposals | The AI proposes new or changed rules from collected data; a person approves. |
 
-Real customer data is allowed now (rule 1 was removed on 21 Dec 2026), but no way of bringing it
-in is built yet. For now every piece runs on the simulator (section 9).
+All customer data is synthetic: every piece runs on the simulator (section 9).
 
 ## 2. Decisions
 
@@ -329,14 +328,14 @@ hackathon.
 
 ## 9. Data sources
 
-For now, the simulator is the only source. Rule 1 is removed, so real data can be added later.
+The simulator is the only source, and all customer data is synthetic (rule 1 in `CLAUDE.md`).
 
-Ways in, for later: a signed webhook, API polling, file import (CSV or JSON), and a Deriv
-connector. Each source would have its own key and a field mapping to our event format. A Deriv
-connector can only read accounts whose holders grant access, such as the owner's own demo
-account; it is not a source of many customers. Public test data that could be imported (PaySim,
-SAML-D, IBM's AML generator, Plaid Sandbox, Stripe test mode) has no trades, so it fits only
-part of this project.
+Ways in for a production version, not part of this project: a signed webhook, API polling, file
+import (CSV or JSON), and a Deriv connector. Each source would have its own key and a field
+mapping to our event format. A Deriv connector can only read accounts whose holders grant
+access, such as the owner's own demo account; it is not a source of many customers. Public test
+data that could be imported (PaySim, SAML-D, IBM's AML generator, Plaid Sandbox, Stripe test
+mode) has no trades, so it fits only part of this project.
 
 ## 10. Risks
 
