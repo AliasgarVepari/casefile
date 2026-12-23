@@ -840,7 +840,7 @@ test("an empty scorecard says nothing has been scored yet", async () => {
 
 // --- a visitor's own model key (owner's decision, 13 Dec 2026) ---------------------------------
 
-const KEY = "AIzaSyD-visitor-key-0000000000000000001";
+const KEY = "not-a-real-key-000001";
 
 function visitorId(): string {
   return new URL(FakeEventSource.last.url, "http://localhost").searchParams.get("visitor") ?? "";

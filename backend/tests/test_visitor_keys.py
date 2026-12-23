@@ -14,8 +14,8 @@ from app.domain.flags import Severity
 from tests.helpers import FakeClock
 from tests.test_agents import flag, investigator, replaying
 
-KEY = "AIzaSyD-visitor-key-0000000000000000001"
-OTHER = "AIzaSyD-visitor-key-0000000000000000002"
+KEY = "not-a-real-key-000001"
+OTHER = "not-a-real-key-000002"
 
 pytestmark = pytest.mark.anyio
 

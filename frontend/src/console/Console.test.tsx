@@ -664,7 +664,7 @@ const KEY_STATUS = {
 
 test("the console holds the tab's model key, so drafts and proposal rounds can run on it", async () => {
   vi.stubGlobal("EventSource", OpenEventSource);
-  window.sessionStorage.setItem("casefile.modelKey", "AIza-a-key-the-visitor-lent-earlier");
+  window.sessionStorage.setItem("casefile.modelKey", "not-a-real-key-lent-earlier");
   window.sessionStorage.setItem("casefile.modelKeyProvider", "gemini");
   routes["GET /api/console/drafts"] = () => Response.json([]);
   try {
@@ -679,7 +679,7 @@ test("the console holds the tab's model key, so drafts and proposal rounds can r
     act(() => stream.open());
     await waitFor(() => expect(sent("PUT", `/api/model-key/${visitor}`)).toHaveLength(1));
     expect(sent("PUT", `/api/model-key/${visitor}`)[0]?.body).toEqual({
-      key: "AIza-a-key-the-visitor-lent-earlier",
+      key: "not-a-real-key-lent-earlier",
       provider: "gemini",
     });
 
