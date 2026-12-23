@@ -2,7 +2,8 @@
 
 Which AI tools built Casefile, what each one did, and what the owner did. Every claim here can
 be checked against the commit history: all 62 commits made before this log was added (8 to
-22 Dec 2026) carry a `Co-Authored-By` line naming the model that wrote them.
+22 Dec 2026) carry a `Co-Authored-By` line naming the model that wrote them. Claude's later
+commits do too, and add Claude Opus 5.6 from 23 Dec 2026.
 
 ## Tools and what each did
 
@@ -28,7 +29,7 @@ be checked against the commit history: all 62 commits made before this log was a
 ## How the AI's work was checked
 
 - **Tests first.** A failing test was written before the code for rules, the validator and
-  scenarios. `make test` runs 988 backend tests and 94 frontend tests, with no network and no
+  scenarios. `make test` runs 992 backend tests and 99 frontend tests, with no network and no
   API key; a guard fails any test that opens a real connection.
 - **The model in the product is not trusted either.** Plain code checks every event a case file
   cites. Tests keep the investigator from importing the simulator's answers, and plant a prompt
